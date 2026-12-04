@@ -22,6 +22,7 @@ logger = logging.getLogger(__name__)
 
 def _start() -> int:
     """System entry point"""
+    from pydtnn import package_name
     from pydtnn.autoinit import rank
     from pydtnn.utils.debug import traceback_context
     from pydtnn.utils.parser import ArgumentParser
@@ -33,6 +34,13 @@ def _start() -> int:
     if not config.trace_ranks and rank != 0:
         sys.stdout = sys.stderr = open(os.devnull, "w")
         tracer = nullcontext
+
+    if config.trace_ranks or rank == 0:
+        log_conf = yaml.safe_load(resources.read_text("pydtnn", "logger.yaml"))
+        if not config.logger:
+            log_conf["loggers"][package_name]["handlers"].remove("file")
+            log_conf["handlers"].pop("file")
+        logging.config.dictConfig(log_conf)
 
     if libtrace := os.environ.get("PYEXTRAE"):
         import pyextrae.common.extrae as pyextrae
@@ -46,20 +54,13 @@ def _start() -> int:
 def main(config: Namespace) -> None:  # noqa: C901
     """Application entry point"""
     from pydtnn import package_name, timestamp
-    from pydtnn.autoinit import rank, metadata
+    from pydtnn.autoinit import metadata
     from pydtnn.model import Model
     from pydtnn.utils import header, map_factor, rand
 
-    rand.seed(config.random_seed)
-
     # Initialize
-    if rank == 0:
-        log_conf = yaml.safe_load(resources.read_text("pydtnn", "logger.yaml"))
-        if not config.logger:
-            log_conf["loggers"][package_name]["handlers"].remove("file")
-            log_conf["handlers"].pop("file")
-        logging.config.dictConfig(log_conf)
     header("PyDTNN benchmark")
+    rand.seed(config.random_seed)
 
     # Environment
     environ, diffs = map_factor(*metadata)
@@ -78,8 +79,7 @@ def main(config: Namespace) -> None:  # noqa: C901
 
     # First (or unique) evaluation
     if model.evaluate_on_train or model.evaluate_only:
-        if model.comm_rank == 0:
-            header("Testing...")
+        header("Testing...")
         tic = time.time()
         _ = model.evaluate()
         toc = time.time()
@@ -90,8 +90,7 @@ def main(config: Namespace) -> None:  # noqa: C901
                 f"Testing throughput: {model.dataset.test_nsamples / delta:5.4f} samples/s"
             )
         if model.evaluate_only:
-            if model.comm_rank == 0:
-                model.perf_counter.print_report()
+            model.perf_counter.print_report()
             raise SystemExit(0)
 
     # Barrier
@@ -140,11 +139,10 @@ def main(config: Namespace) -> None:  # noqa: C901
             )
 
     # Print model reports
-    if model.comm_rank == 0:
-        if model.profile:
-            model.profiler.dump_stats(f"{package_name}-{timestamp}.prof")
-        model.history_append(model.perf_counter._show_props())
-        model.perf_counter.print_report()
+    if model.profile:
+        model.profiler.dump_stats(f"{package_name}-{timestamp}.prof")
+    model.history_append(model.perf_counter._show_props())
+    model.perf_counter.print_report()
 
     # Barrier and finalize
     if model.comm:

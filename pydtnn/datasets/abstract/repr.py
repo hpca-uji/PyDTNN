@@ -42,11 +42,10 @@ class Repr(Init, Baser):
     def _print_report(self) -> None:
         """Print a summary report of the dataset configuration."""
         report = list[str]()
-        if self.model.comm_rank == 0:
-            report.append("nsamples:")
-            report.append(f" train: {self._nsamples[self.Part.TRAIN]} ")
-            report.append(f" val: {self._nsamples[self.Part.VAL]} ")
-            report.append(f" test: {self._nsamples[self.Part.TEST]} ")
+        report.append("nsamples:")
+        report.append(f" train: {self._nsamples[self.Part.TRAIN]} ")
+        report.append(f" val: {self._nsamples[self.Part.VAL]} ")
+        report.append(f" test: {self._nsamples[self.Part.TEST]} ")
 
         desc = ["train", "val", "test"]
         for part in (self.Part.TRAIN, self.Part.VAL, self.Part.TEST):

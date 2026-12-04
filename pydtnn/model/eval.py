@@ -95,12 +95,18 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         """Generates a metrics status string"""
         string = []
         size = metric[-1]
-        if not size:
-            return "processing…"
-        for i in range(len(self.loss_and_metric_names)):
-            value = self.loss_and_metric_formats[i](metric[i] / size)
-            if "\n" not in value:
-                string.append(prefix + value)
+
+        if self.use_trace_ranks:
+            string.append(f"rank: {self.comm_rank}")
+
+        if size:
+            for i in range(len(self.loss_and_metric_names)):
+                value = self.loss_and_metric_formats[i](metric[i] / size)
+                if "\n" not in value:
+                    string.append(prefix + value)
+        else:
+            string.append("processing…")
+
         return ", ".join(string)
 
     def _evaluate_batch(
@@ -151,7 +157,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
     def _update_status(
         self,
-        pbar: tqdm | None,
+        pbar: tqdm,
         batch_loss: np.ndarray,
         global_loss: np.ndarray,
         part: Dataset.Part,
@@ -184,18 +190,15 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         if delta >= 0 and batch_loss[-1] > 0:
             self.perf_counter._add_time_and_batch_size(part, current_round, delta, batch_loss[-1])
 
-        if self.comm_rank == 0:
-            # NOTE: pbar is a 'tqdm', it only is None in self.comm_rank != 0
-            assert pbar
-            pbar.set_postfix_str(s=string, refresh=True)
-            # if part != Dataset.Part.VAL:
-            pbar.update(int(global_loss[-1]) - pbar.n)
+        pbar.set_postfix_str(s=string, refresh=True)
+        # if part != Dataset.Part.VAL:
+        pbar.update(int(global_loss[-1]) - pbar.n)
 
         return string
 
     def _evaluate_round(
         self,
-        pbar: tqdm | None,
+        pbar: tqdm,
         batch_generator: Generator[tuple[np.ndarray, np.ndarray]],
         batches_min: float,
         local_loss: np.ndarray,
@@ -325,13 +328,10 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         test_local_loss = np.zeros(len(self.metric_funcs) + 2, np.object_)
         test_global_loss = np.zeros(len(self.metric_funcs) + 2, np.object_)
 
-        if self.comm_rank == 0:
-            pbar = self._create_progress_bar(
-                total=sum(self.comm_nsamples[Dataset.Part.TEST]),
-                desc="Testing"
-            )
-        else:
-            pbar = None
+        pbar = self._create_progress_bar(
+            total=sum(self.comm_nsamples[Dataset.Part.TEST]),
+            desc="Testing"
+        )
 
         test_sync_epoch, delta = self._evaluate_round(
             pbar=pbar,
@@ -344,11 +344,9 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         if test_nsamples_loss := test_global_loss[-1]:
             test_global_loss[:-1] /= test_nsamples_loss
 
-        if self.comm_rank == 0:
-            assert pbar
-            pbar.close()
-            # Sleep for half a second to allow pbar to write its output before returning
-            time.sleep(0.5)
+        pbar.close()
+        # Sleep for half a second to allow pbar to write its output before returning
+        time.sleep(0.5)
 
         self.history_append(
             {

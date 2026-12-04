@@ -102,7 +102,7 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
 
     def _train_round(
         self,
-        pbar: tqdm | None,
+        pbar: tqdm,
         batch_generator: Generator[tuple[np.ndarray, np.ndarray]],
         batches_min: float,
         local_loss: np.ndarray,
@@ -242,15 +242,12 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
                 sched.on_epoch_begin()
 
             # --- TRAIN ---
-            if self.comm_rank == 0:
-                fmt = "%%0%dd" % (len(str(self.num_epochs)))
-                epoch_string = "Training   (%s/%s)" % (fmt, fmt)
-                pbar = self._create_progress_bar(
-                    total=sum(self.comm_nsamples[Dataset.Part.TRAIN]),
-                    desc=epoch_string % (epoch + 1, self.num_epochs)
-                )
-            else:
-                pbar = None
+            fmt = "%%0%dd" % (len(str(self.num_epochs)))
+            epoch_string = "Training   (%s/%s)" % (fmt, fmt)
+            pbar = self._create_progress_bar(
+                total=sum(self.comm_nsamples[Dataset.Part.TRAIN]),
+                desc=epoch_string % (epoch + 1, self.num_epochs)
+            )
 
             train_sync_epoch, delta = self._train_round(
                 pbar=pbar,
@@ -264,11 +261,9 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
                 train_global_loss[:-1] /= train_nsamples_loss
             sync_epoch = sync_epoch or train_sync_epoch
 
-            if self.comm_rank == 0:
-                assert pbar
-                pbar.close()
-                # Sleep for half a second to allow pbar to write its output before returning
-                time.sleep(0.5)
+            pbar.close()
+            # Sleep for half a second to allow pbar to write its output before returning
+            time.sleep(0.5)
 
             self.history_append(
                 {
@@ -279,15 +274,12 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
             )
 
             # --- VAL ---
-            if self.comm_rank == 0:
-                fmt = "%%0%dd" % (len(str(self.num_epochs)))
-                epoch_string = "Validating (%s/%s)" % (fmt, fmt)
-                pbar = self._create_progress_bar(
-                    total=sum(self.comm_nsamples[Dataset.Part.VAL]),
-                    desc=epoch_string % (epoch + 1, self.num_epochs)
-                )
-            else:
-                pbar = None
+            fmt = "%%0%dd" % (len(str(self.num_epochs)))
+            epoch_string = "Validating (%s/%s)" % (fmt, fmt)
+            pbar = self._create_progress_bar(
+                total=sum(self.comm_nsamples[Dataset.Part.VAL]),
+                desc=epoch_string % (epoch + 1, self.num_epochs)
+            )
 
             val_sync_epoch, delta = self._evaluate_round(
                 pbar=pbar,
@@ -301,11 +293,9 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
                 val_global_loss[:-1] /= val_nsamples_loss
             sync_epoch = sync_epoch or val_sync_epoch
 
-            if self.comm_rank == 0:
-                assert pbar
-                pbar.close()
-                # Sleep for half a second to allow pbar to write its output before returning
-                time.sleep(0.5)
+            pbar.close()
+            # Sleep for half a second to allow pbar to write its output before returning
+            time.sleep(0.5)
 
             self.history_append(
                 {

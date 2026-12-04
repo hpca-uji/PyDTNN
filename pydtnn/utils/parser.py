@@ -246,26 +246,23 @@ class ArgumentParser(argparse.ArgumentParser):
             default=ModelBase.model_state_file,
             help=(f"Load weights and bias from file. Default: {ModelBase.model_state_file!r}."),
         )
-        use_logger = True
         self.add_argument(
             "--logger",
             action=argparse.BooleanOptionalAction,
-            default=use_logger,
-            help=(f"Save output log file. Default: {use_logger!r}."),
+            default=ModelBase.use_logger,
+            help=(f"Save output log file. Default: {ModelBase.use_logger!r}."),
         )
-        use_traceback = True
         self.add_argument(
             "--traceback",
             action=argparse.BooleanOptionalAction,
-            default=use_traceback,
-            help=(f"Save traceback file. Default: {use_traceback!r}."),
+            default=ModelBase.use_traceback,
+            help=(f"Save traceback file. Default: {ModelBase.use_traceback!r}."),
         )
-        use_trace_ranks = True
         self.add_argument(
             "--trace-ranks",
             action=argparse.BooleanOptionalAction,
-            default=use_trace_ranks,
-            help=(f"Trace per rank. Default: {use_trace_ranks!r}."),
+            default=ModelBase.use_trace_ranks,
+            help=(f"Trace per rank. Default: {ModelBase.use_trace_ranks!r}."),
         )
         self.add_argument(
             "--history",
