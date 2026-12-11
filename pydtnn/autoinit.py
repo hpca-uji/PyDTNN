@@ -177,11 +177,11 @@ if pycuda_count > 0:
     pycuda_device = rank % pycuda_count
     os.environ["CUDA_VISIBLE_DEVICES"] = str(pycuda_device)
 
-    from pycuda.driver import Stream as PycudaStream
     _device = pycuda_driver.Device(pycuda_device)
     _context = _device.retain_primary_context()
     _context.push()
 
+    from pycuda.driver import Stream as PycudaStream
     pycuda_stream: PycudaStream = pycuda_driver.Stream()
     # stream_handle = stream.handle
 
@@ -189,6 +189,7 @@ if pycuda_count > 0:
         assert _context
         _context.pop()
 
+    _context.push()
     atexit.register(_destroy)
 
 
