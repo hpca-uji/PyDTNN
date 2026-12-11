@@ -182,6 +182,8 @@ if pycuda_count > 0:
     _context.push()
 
     from pycuda.driver import Stream as PycudaStream
+    _device = pycuda_driver.Device(pycuda_device)
+    _context = _device.retain_primary_context()
     pycuda_stream: PycudaStream = pycuda_driver.Stream()
     # stream_handle = stream.handle
 
