@@ -178,14 +178,16 @@ if pycuda_count > 0:
     os.environ["CUDA_VISIBLE_DEVICES"] = str(pycuda_device)
 
     from pycuda.driver import Stream as PycudaStream
-    device = pycuda_driver.Device(pycuda_device)
-    context = device.make_context()
+    _device = pycuda_driver.Device(pycuda_device)
+    _context = _device.retain_primary_context()
+    _context.push()
+
     pycuda_stream: PycudaStream = pycuda_driver.Stream()
     # stream_handle = stream.handle
 
     def _destroy() -> None:
-        assert context
-        context.pop()
+        assert _context
+        _context.pop()
 
     atexit.register(_destroy)
 
