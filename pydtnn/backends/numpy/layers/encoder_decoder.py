@@ -88,6 +88,14 @@ class EncoderDecoderNumpy(EncoderDecoder[np.ndarray], AbstractBlockLayerNumpy):
             x_mask = y_mask = None
         else:
             try:
+                # x_mask e y_mask son generadas dataset/iwslt.py
+                # x_mask es "src_mask[i, 0, j] = 1"
+                # y_mask es "tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)"
+                # Siendo:
+                #  - i: 1ª salida de "enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])"
+                #  - j: 1ª salida de "enumerate(doc)", siendo "doc" la 2ª salida del enumerate de arriba.
+
+
                 x, x_mask, y, y_mask = x
             except Exception as e:
                 # print(e)

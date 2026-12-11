@@ -46,10 +46,6 @@ class ForwardedOutput[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
         super()._model_init(prev_shape, x)
         self.shape = prev_shape
 
-    def set_forward_output(self, new_output: T) -> None:
-        """Method to set the forward's output."""
-        self.seted_forward_output = new_output
-
     def set_backward_output(self, new_output: T) -> None:
         """Method to set the backward's output."""
         self.seted_backward_output = new_output

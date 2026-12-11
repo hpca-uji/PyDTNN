@@ -129,6 +129,9 @@ class IWSLT(Dataset):
         #     eos = dictionary1(eos).vector
         # pad = dictionary(pad).vector  # No hace falta si inicializamos a 0s
 
+        # TODO: REMOVE:
+        self._data_generator(Dataset.Part.TEST)
+
     def get_dictionary(self, language: str) -> Language:
         """Load a spaCy language model for tokenization and embeddings."""
         import spacy
@@ -149,9 +152,11 @@ class IWSLT(Dataset):
             self.train_indices = s[: self.train_nsamples]
             self.val_indices = s[self.train_nsamples:]
             self.val_nsamples = len(self.val_indices)
-            self.test_nsamples = self.val_nsamples
+            # TODO: Check this.
+            self.test_nsamples = self.train_nsamples  # self.val_nsamples
             # Make test partition
             if self.test_as_validation:
+                # NOTE: TEST AS VALIDATION IS FORCED!!
                 self.test_indices = self.val_indices
             # print(len(self.train_indices), len(self.val_indices))
             if self.lines1 is not None:
@@ -181,6 +186,8 @@ class IWSLT(Dataset):
 
         for i in range(self.train_val_nsamples // batch_size):
             window = (i * batch_size, (i + 1) * batch_size)
+            self.max_sentence = 300
+            self.embedl = 300
             src_embeddings = np.zeros(
                 (batch_size, self.max_sentence, self.embedl), dtype=np.float32
             )
@@ -189,6 +196,7 @@ class IWSLT(Dataset):
             )
             src_mask = np.zeros((batch_size, 1, self.max_sentence), dtype=bool)
             tgt_mask = np.zeros((batch_size, self.max_sentence, self.max_sentence), dtype=bool)
+            # NOTE: pipe has "batch_size" parameter.
             for i, doc in enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])):
                 for j, word in enumerate(doc):
                     src_embeddings[i, j] = word.vector
@@ -197,7 +205,8 @@ class IWSLT(Dataset):
                 for j, word in enumerate(doc):
                     tgt_embeddings[i, j] = word.vector
                     tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)
-
+            breakpoint()
+            # NOTE: x = [x_enc, mask_enc, x_decoder, mask_decoder]
             x = [src_embeddings[0], src_mask[0], tgt_embeddings[0], tgt_mask[0]]
             y = tgt_embeddings[0]
             x = np.array(x, dtype=np.object_, ndmax=1)

@@ -22,6 +22,7 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generi
         self,
         scale_factor: float,
         with_masked_layer: bool = False,
+        mask: T | None = None,
         heads: int = 8,
         shape: ArrayShape = (),
         **kwargs: Any
@@ -34,7 +35,8 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generi
                 [ScaledDotProductAttention(
                     scale_factor=scale_factor,
                     with_masked_layer=with_masked_layer,
-                    mult_layers=([[FC(), FC()]], FC())
+                    mult_layers=([[FC(), FC()]], FC()),
+                    mask=mask
                 )]
             )
         multi_head_attention_paths.append(ConcatenationBlock[T](paths, multiple_inputs=True))

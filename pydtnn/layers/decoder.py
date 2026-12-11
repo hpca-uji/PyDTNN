@@ -27,6 +27,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
         dim_keys: int = 3,
         dim_feed_forward: int = 256,
         heads: int = 10,
+        mask: T | None = None,
         shape: ArrayShape = ()
     ) -> None:
         """
@@ -59,7 +60,8 @@ class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
                 AdditionBlock([
                     [MultiHeadAttention(scale_factor=scale_factor,
                                         with_masked_layer=True,
-                                        heads=self.heads)],
+                                        heads=self.heads,
+                                        mask=mask)],
                     []
                 ]),
                 LayerNormalization(),
@@ -96,7 +98,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
                 prev_y = layer.forward(prev_y)
             # NOTE: The following line is for setting the input of the next
             #    Multihead Attention layer and the "Add & Norm" that comes after.
-            self.masked_mha_output.set_forward_output(prev_y)
+            self.masked_mha_output.seted_forward_output = prev_y
 
         # From the 2nd Multi-Head Attention section to the end.
         y = x

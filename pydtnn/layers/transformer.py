@@ -46,7 +46,10 @@ class Transformer[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not 
 
         self.encoder = Encoder(scale_factor=self.scale_factor)
         self.decoder = Decoder(scale_factor=self.scale_factor,
-                               encoder_y=self.encoder.y)
+                               encoder_y=self.encoder.y,
+                               mask=None)
+
+        # NOTE: Nacho ponía como primera entrada del decoder la salida esperada en la primera iteración.
 
         # TODO: Add parameters and finish.
 
