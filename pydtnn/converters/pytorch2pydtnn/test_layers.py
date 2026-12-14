@@ -19,8 +19,8 @@ from torch import nn
 from torch.nn import Module as PyTorchModel
 
 from pydtnn.abstract.layerable import Layerable
+from pydtnn.converters.pytorch2pydtnn.const import TRANSPOSE_WEIGHTS_LAYERS
 from pydtnn.converters.pytorch2pydtnn.model_converter import convert_model
-from pydtnn.converters.pytorch2pydtnn.utils import TRANSPOSE_WEIGHTS_LAYERS
 from pydtnn.model import Model as PyDTNN_Model
 from pydtnn.model.base import ModelMode
 from pydtnn.utils import rand

@@ -37,7 +37,7 @@ class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):
             shape (int): Input shape.
 
         """
-        super().__init__(shape)
+        super().__init__([], multiple_inputs=True, shape=shape)
         self.embedl = embedl
         self.heads = heads
         self.d_k = d_k

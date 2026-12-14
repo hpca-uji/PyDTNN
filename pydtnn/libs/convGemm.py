@@ -741,7 +741,7 @@ def libc_free(pack: ctypes._Pointer) -> None:
 
     match sys.platform:
         case "win32":
-            msvcrt = ctypes.util.find_msvcrt()
+            msvcrt = ctypes.util.find_msvcrt()  # pyright: ignore[reportAttributeAccessIssue]
             assert msvcrt is not None, "MSVCRT not found!"
             libc = ctypes.cdll.LoadLibrary(msvcrt)
         case _:

@@ -673,15 +673,17 @@ class PytorchModelTestCaseAbstract(TestCase):
                     path = layer.paths[i]
 
                     if isinstance(layer, ConcatenationBlock):
+                        dx_to_split: np.ndarray
+
                         # Splitting the concatenation
                         if self.params.device == "cuda":
                             # NOTE: First moving the values to CPU, doing the split, then moving the values back to GPU.
                             assert isinstance(dx_base, TensorArray)
                             assert dx_base is not None
-                            dx_to_split: np.ndarray = dx_base.get().reshape(dx_base.host_shape)
+                            dx_to_split = dx_base.get().reshape(dx_base.host_shape)
                         else:
                             assert isinstance(dx_base, np.ndarray)
-                            dx_to_split: np.ndarray = dx_base.copy()
+                            dx_to_split = dx_base.copy()
 
                         dx_splitted = np.split(dx_to_split, layer.idx_co[:-1], axis=layer.concat_dim)[i]
 

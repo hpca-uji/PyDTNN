@@ -3,7 +3,7 @@
 import logging
 import math
 import types
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Literal, Self
 
 import pydtnn.libs.numpy as np
 from pydtnn.utils.constants import ArrayShape
@@ -33,7 +33,7 @@ class PrivateMemory:
         """Calculate the sum of provided memory sizes."""
         return sum(args)
 
-    def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: str = "C") -> np.ndarray:
+    def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: Literal["C"] | None = "C") -> np.ndarray:
         """Create a new numpy array."""
         return np.zeros(shape, dtype, order)
 
@@ -95,7 +95,7 @@ class PreallocMemory(PrivateMemory):
         super().__exit__(cls, exc, tb)
         self._used = self._stack.pop()
 
-    def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: str = "C") -> np.ndarray:
+    def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: Literal["C"] | None = "C") -> np.ndarray:
         """Create a numpy array backed by the preallocated buffer."""
         if order != "C":
             raise RuntimeError("PreallocMemory only supports C order")

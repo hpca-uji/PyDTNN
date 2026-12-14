@@ -5,7 +5,7 @@
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.layers.fc import FC
 
 __all__ = ("Linear",)
@@ -43,15 +43,15 @@ def Linear(args: dict[str, Any]) -> FC:
         pydtnn_shape
     ]
 
-    layer_args = cm.prepare_pydtnn_arguments(
-        arguments=args[cm.ARGUMENTS],
+    layer_args = utils.prepare_pydtnn_arguments(
+        arguments=args[const.ARGUMENTS],
         torch_dict_keys=torch_dict_keys,
         pydtnn_dict_keys=pydtnn_dict_keys,
     )
-    layer_args[pydtnn_bias] = args[cm.ARGUMENTS]["_parameters"]["bias"] is not None
+    layer_args[pydtnn_bias] = args[const.ARGUMENTS]["_parameters"]["bias"] is not None
 
-    initializers = cm.set_initializer_with_pytorch_values(
-        args[cm.ARGUMENTS]["_parameters"],
+    initializers = utils.set_initializer_with_pytorch_values(
+        args[const.ARGUMENTS]["_parameters"],
         vars_initiaizers_transpose={
             "weight": ("weights_initializer", ("ab", "ba")),
             "bias": ("biases_initializer", None),
@@ -62,7 +62,7 @@ def Linear(args: dict[str, Any]) -> FC:
     # PyDTNN expects the shape as a tuple instead of an int.
     if pydtnn_shape in layer_args and isinstance(layer_args[pydtnn_shape], int):
         layer_args[pydtnn_shape] = (layer_args[pydtnn_shape],)
-    elif cm.SHAPE in args:
-        layer_args[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    elif const.SHAPE in args:
+        layer_args[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return FC(**layer_args)

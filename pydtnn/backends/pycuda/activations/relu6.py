@@ -25,7 +25,6 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
         """Initialize the Relu6Pycuda layer."""
         super().__init__(*args, **kwargs)
         self.mask: TensorArray = None  # pyright: ignore[reportAttributeAccessIssue]
-        self.y: TensorArray = None  # pyright: ignore[reportAttributeAccessIssue]
 
     def _model_init(self, prev_shape: ArrayShape, x: TensorArray) -> None:
         """Initialize model parameters, CUDA kernels, and memory buffers."""

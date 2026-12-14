@@ -1,0 +1,20 @@
+{
+    "tab_size": 4,
+    "file_scan_exclusions": [
+        ".git",
+        ".venv",
+        ".ruff_cache",
+        ".pytest_cache",
+        "**/__pycache__",
+        "**/*.a",
+        "**/*.o",
+        "**/*.c",
+        "**/*.so",
+        "**/*.so[-._]*",
+        "**/*.dll",
+        "**/*.dylib",
+        "**/*.pyc",
+        "**/*.egg-info",
+        "**/*.idx",
+    ]
+}

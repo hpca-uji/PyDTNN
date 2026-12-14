@@ -52,9 +52,8 @@ PYDTNN_DST := $(DST)/pydtnn
 	build \
 	install \
 	dev \
-	format \
 	test \
-	lint \
+	audit \
 	clean \
 	sync \
 	env
@@ -70,9 +69,8 @@ help:
 		src \
 		build \
 		install \
-		format \
 		test \
-		lint \
+		audit \
 		clean
 	@echo
 	@echo Packages:
@@ -139,14 +137,11 @@ install: \
 dev: \
 	pydtnn-dev
 
-format: \
-	pydtnn-format
-
 test: \
 	pydtnn-test
-
-lint: \
-	pydtnn-lint
+	
+audit: \
+	pydtnn-audit
 
 clean: \
 	pydtnn-clean \
@@ -618,9 +613,8 @@ pmlib-clean:
 	pydtnn-build \
 	pydtnn-install \
 	pydtnn-dev \
-	pydtnn-format \
 	pydtnn-test \
-	pydtnn-lint \
+	pydtnn-audit \
 	pydtnn-clean
 
 pydtnn: pydtnn-build
@@ -668,10 +662,6 @@ pydtnn-dev:
 		--upgrade -C=editable_mode=compat --editable \
 		"$(PYDTNN_SRC)$(if $(PYDTNN_PKG),[$(PYDTNN_PKG)])"
 
-pydtnn-format: PYDTNN_PKG := pydtnn
-pydtnn-format:
-	"$(PYDTNN_SRC)/scripts/srcs/format.sh" "$(PYDTNN_PKG)"
-
 pydtnn-test: PYDTNN_PKG := pydtnn.tests.groups.all
 pydtnn-test:
 	mkdir -p "$(PYDTNN_DST)"
@@ -685,19 +675,26 @@ pydtnn-test:
 			--cov-report=term --cov-report="xml:$(PYDTNN_DST)/coverage.xml" \
 			--pyargs "$(PYDTNN_PKG)"
 
-pydtnn-lint: PYDTNN_PKG := pydtnn
-pydtnn-lint:
+pydtnn-audit: PYDTNN_PKG := pydtnn
+pydtnn-audit:
 	mkdir -p "$(PYDTNN_DST)"
 	cd "$(PYDTNN_SRC)" && \
-		rm -f "$(PYDTNN_DST)/lint.json" && \
+		rm -f "$(PYDTNN_DST)/quality.json" && \
+		basedpyright \
+			--outputjson \
+			--level error \
+			"$(PYDTNN_PKG)" | \
 		gitlab-cq \
 			--merge --echo \
-			--output "$(PYDTNN_DST)/lint.json" \
-			pyright "$(PYDTNN_PKG)" && \
+			--output "$(PYDTNN_DST)/quality.json" \
+			pyright && \
+		ruff check \
+			--output-format json \
+			"$(PYDTNN_PKG)" |\
 		gitlab-cq \
 			--merge --echo \
-			--output "$(PYDTNN_DST)/lint.json" \
-			ruff check "$(PYDTNN_PKG)"
+			--output "$(PYDTNN_DST)/quality.json" \
+			ruff
 
 pydtnn-clean:
 	cd "$(PYDTNN_SRC)" && \

@@ -87,20 +87,14 @@ class EncoderDecoderNumpy(EncoderDecoder[np.ndarray], AbstractBlockLayerNumpy):
             x, y = x
             x_mask = y_mask = None
         else:
-            try:
-                # x_mask e y_mask son generadas dataset/iwslt.py
-                # x_mask es "src_mask[i, 0, j] = 1"
-                # y_mask es "tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)"
-                # Siendo:
-                #  - i: 1ª salida de "enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])"
-                #  - j: 1ª salida de "enumerate(doc)", siendo "doc" la 2ª salida del enumerate de arriba.
-
-                x, x_mask, y, y_mask = x
-            except Exception as e:  # noqa: BLE001
-                # print(e)
-                # TODO: CHECK THIS!!
-                # breakpoint()
-                e  # pyright: ignore[reportUnusedExpression] # noqa: B018 # TODO REMOVE AFTER DEBUG!
+            # x_mask e y_mask son generadas dataset/iwslt.py
+            # x_mask es "src_mask[i, 0, j] = 1"
+            # y_mask es "tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)"
+            # Siendo:
+            #  - i: 1ª salida de "enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])"
+            #  - j: 1ª salida de "enumerate(doc)", siendo "doc" la 2ª salida del enumerate de arriba.
+            # TODO: CHECK THIS!
+            x, x_mask, y, y_mask = x
         # print(x.shape, x_mask.shape, y.shape, y_mask.shape)
         for i in range(self.enc_layers):  # Encoding layers
             x = self.encoder[i].forward(x, x_mask)  # pyright: ignore[reportCallIssue] (encoder has multiple parameters)

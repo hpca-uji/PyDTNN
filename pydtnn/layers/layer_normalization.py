@@ -40,10 +40,11 @@ class LayerNormalization[T: Array](Layer[T]):
 
         """
         super().__init__(shape)
+        self.axis: tuple
         if type(axis) is not tuple:
-            self.axis: tuple = (axis,)
+            self.axis = (axis,)
         else:
-            self.axis: tuple = axis
+            self.axis = axis
         self.gamma_init_val = gamma
         self.beta_init_val = beta
         self.epsilon = epsilon

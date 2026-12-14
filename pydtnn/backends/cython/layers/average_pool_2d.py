@@ -203,8 +203,8 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
     def _backward_nchw_i2c(self, dy: np.ndarray) -> np.ndarray:
         """Perform backward pass in NCHW format using col2im transformation."""
         pool_size = math.prod(self.pool_shape)
-        dy_cols: np.ndarray = np.tile(dy.flatten() / pool_size, (pool_size, 1))
-        dy_cols: np.ndarray = np.asarray(dy_cols, dtype=self.model.dtype, order="C")
+        dy_cols = np.tile(dy.flatten() / pool_size, (pool_size, 1))
+        dy_cols = np.asarray(dy_cols, dtype=self.model.dtype, order="C")
         dx: np.ndarray = np.zeros((dy.shape[0], self.hi, self.wi, self.ci), dtype=self.model.dtype)
 
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)

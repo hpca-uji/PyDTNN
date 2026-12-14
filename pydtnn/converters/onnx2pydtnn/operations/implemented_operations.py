@@ -578,7 +578,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
                 axis: Axes to expand.
 
             """
-            super().__init__(shape)
+            super().__init__([], multiple_inputs=False, shape=shape)
             self.axis = axis
 
         def _model_init(self, prev_shape: ArrayShape, x: np.ndarray) -> None:

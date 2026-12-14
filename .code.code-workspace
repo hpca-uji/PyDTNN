@@ -1,0 +1,25 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"editor.tabSize": 4,
+		"files.exclude": {
+			".ruff_cache": true,
+			".pytest_cache": true,
+			"**/__pycache__": true,
+			"**/*.a": true,
+			"**/*.o": true,
+			"**/*.c": true,
+			"**/*.so": true,
+			"**/*.so[-._]*": true,
+			"**/*.dll": true,
+			"**/*.dylib": true,
+			"**/*.pyc": true,
+			"**/*.egg-info": true,
+			"**/*.idx": true
+		}
+	}
+}

@@ -668,6 +668,7 @@ class Augment(Init):
             The array of images with some perspective change.
 
         """
+        assert Image, "pillow required"
         data = self.model.decode_tensor(data)
         _n, _c, _h, _w = data.shape
         # NOTE: _c not included so all channels in a sample rotate by the same amount

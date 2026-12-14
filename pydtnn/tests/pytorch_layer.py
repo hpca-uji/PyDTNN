@@ -316,23 +316,24 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
             for i in range(len(torch_layers)):
                 layer = layers[i]
                 torch_layer = torch_layers[i]
+                pydtnn_grad: np.ndarray
                 match layer:
                     case Conv2D() | Conv2DDepthwise():
                         for grad_var in layer.grad_vars:
-                            grad: np.ndarray = getattr(layer, grad_var)
-                            if grad_var == Parameters.WEIGHTS and grad is not None:
-                                grad = format_transpose(
-                                    grad,
+                            pydtnn_grad = getattr(layer, grad_var)
+                            if grad_var == Parameters.WEIGHTS and pydtnn_grad is not None:
+                                pydtnn_grad = format_transpose(
+                                    pydtnn_grad,
                                     {TensorFormat.NHWC: "ihwo", TensorFormat.NCHW: "oihw"}[model_pydtnn.tensor_format],
                                     "oihw",
                                 )
-                            PytorchLayerTestCase._copy_grad_vars(grad, grad_var, torch_layer)
+                            PytorchLayerTestCase._copy_grad_vars(pydtnn_grad, grad_var, torch_layer)
                     case Flatten():
                         continue
                     case _:
                         for grad_var in layer.grad_vars:
-                            grad: np.ndarray = getattr(layer, grad_var)
-                            PytorchLayerTestCase._copy_grad_vars(grad, grad_var, torch_layer)
+                            pydtnn_grad = getattr(layer, grad_var)
+                            PytorchLayerTestCase._copy_grad_vars(pydtnn_grad, grad_var, torch_layer)
 
     def compare_forward_mod_values(
         self,

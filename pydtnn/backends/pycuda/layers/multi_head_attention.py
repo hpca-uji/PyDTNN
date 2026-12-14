@@ -7,7 +7,7 @@ import logging
 from typing import Any
 
 import numpy as np
-from pycuda import driver as drv
+from pycuda import driver as pycuda_driver  # pyright: ignore[reportAttributeAccessIssue]
 
 from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
 from pydtnn.layers.multi_head_attention_nacho import MultiHeadAttentionNacho
@@ -175,7 +175,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.v_biases_cpu,
             self.o_biases_cpu,
         ]
-        drv.memcpy_htod(self.weights.ptr.value, np.concatenate([w.flatten() for w in _weights]))
+        pycuda_driver.memcpy_htod(self.weights.ptr.value, np.concatenate([w.flatten() for w in _weights]))
 
         # Memory Allocation for Outputs
         self.y = TensorArray.zeros(

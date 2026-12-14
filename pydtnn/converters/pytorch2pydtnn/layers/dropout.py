@@ -5,7 +5,7 @@
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.layers.dropout import Dropout as Dropout_PyDTNN
 
 __all__ = ("Dropout",)
@@ -33,13 +33,13 @@ def Dropout(args: dict[str, Any]) -> Dropout_PyDTNN:
     pdytnn_rate = "rate"
     pydtnn_dict_keys = [pdytnn_rate]
 
-    layer_args = cm.prepare_pydtnn_arguments(
-        arguments=args[cm.ARGUMENTS],
+    layer_args = utils.prepare_pydtnn_arguments(
+        arguments=args[const.ARGUMENTS],
         torch_dict_keys=torch_dict_keys,
         pydtnn_dict_keys=pydtnn_dict_keys,
     )
 
-    if cm.SHAPE in args:
-        layer_args[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        layer_args[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return Dropout_PyDTNN(**layer_args)

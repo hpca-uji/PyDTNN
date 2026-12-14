@@ -2,7 +2,6 @@
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.activations.log_sigmoid import LogSigmoid
 from pydtnn.activations.log_softmax import LogSoftmax
@@ -10,6 +9,7 @@ from pydtnn.activations.relu import Relu
 from pydtnn.activations.sigmoid import Sigmoid
 from pydtnn.activations.softmax import Softmax
 from pydtnn.activations.tanh import Tanh
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.converters.pytorch2pydtnn.layers import activation
 from pydtnn.layers.adaptive_average_pool_2d import AdaptiveAveragePool2D
 from pydtnn.layers.addition_block import AdditionBlock
@@ -49,7 +49,7 @@ def adaptive_avg_pool_2d(args: dict[str, Any]) -> tuple[AdaptiveAveragePool2D, s
 
     dict_params = {}
     # Example: torch.nn.functional.adaptive_avg_pool2d(relu, (1, 1)) | args = 'relu, (1, 1)'
-    params: list = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
+    params: list = args[const.PARAMETERS].split(const.ARGS_SEPARATOR)
     # removing the input layer:
     dict_params["input"] = params.pop(0)  # Situation after operation: [] or ['number'] or ['(number', 'number)']
 
@@ -64,10 +64,10 @@ def adaptive_avg_pool_2d(args: dict[str, Any]) -> tuple[AdaptiveAveragePool2D, s
             params = [int(param.replace("(", "").replace(")", "")) for param in params]
 
     if params:
-        dict_params[cm.ARGUMENTS] = {cm.PYTORCH_OUTPUT_SIZE: params}
+        dict_params[const.ARGUMENTS] = {const.PYTORCH_OUTPUT_SIZE: params}
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE]
 
     return (AdaptiveAveragePool2D(**dict_params), dict_params["input"])
 
@@ -86,14 +86,16 @@ def add(args: dict[str, Any]) -> tuple[AdditionBlock, str]:
     # https://pytorch.org/docs/stable/generated/torch.add.html
 
     # It should be prepared so the params have the following format: "[layer1,layer2]"
-    layer_name: str = args[cm.OPERATION_VAR]
-    dict_equivalent_layers = args[cm.EQUIVALENT_LAYERS]
-    params = cm.separate_function_params(args[cm.PARAMETERS])
+    layer_name: str = args[const.OPERATION_VAR]
+    dict_equivalent_layers = args[const.EQUIVALENT_LAYERS]
+    params = utils.separate_function_params(args[const.PARAMETERS])
 
-    params = cm.get_equivalent_layer(params, dict_equivalent_layers)
-    dict_layers: dict[str, tuple[Layerable, str]] = args[cm.LAYERS]
+    params = utils.get_equivalent_layer(params, dict_equivalent_layers)
+    dict_layers: dict[str, tuple[Layerable, str]] = args[const.LAYERS]
 
-    list_layers, to_remove, input_layer_name = cm.get_lists_operations_and_outputs(dict_layers=dict_layers, layer_inputs=params)
+    list_layers, to_remove, input_layer_name = utils.get_lists_operations_and_outputs(
+        dict_layers=dict_layers, layer_inputs=params
+    )
 
     to_remove = set(to_remove)  # Remove multiple ocurrences of a layer. Consecuence of "get_equivalent_layer".
     # The removed layers will be accesed through the AdditionBlock.
@@ -106,7 +108,7 @@ def add(args: dict[str, Any]) -> tuple[AdditionBlock, str]:
     for elem in to_remove:
         dict_equivalent_layers[elem] = layer_name
 
-    shape = args.get(cm.SHAPE, ())
+    shape = args.get(const.SHAPE, ())
 
     # AdditionBlock expects every "branch" (layer list) as a different argument.
     return (AdditionBlock(paths=list_layers, shape=shape), input_layer_name)
@@ -128,18 +130,20 @@ def concat(args: dict[str, Any]) -> tuple[ConcatenationBlock, str]:
     # TODO: es necesario hacer un diccionario que sustituya los parámetros que ya han sido introducidos
     #   por la capa de concatenación/adición.
     #   También hay que haer que solo aparezca una única vez.
-    layer_name: str = args[cm.OPERATION_VAR]
-    dict_equivalent_layers: dict[str, str] = args[cm.EQUIVALENT_LAYERS]
-    parameters: list[str] = args[cm.PARAMETERS].split("],")
+    layer_name: str = args[const.OPERATION_VAR]
+    dict_equivalent_layers: dict[str, str] = args[const.EQUIVALENT_LAYERS]
+    parameters: list[str] = args[const.PARAMETERS].split("],")
 
     # Since PyDTNN always concatenate in the same dimensions, the rest of the
     # PyTorch parameters can be ignored
     params = parameters.pop(0)
-    params = cm.separate_function_params(params)
-    params = cm.get_equivalent_layer(params, dict_equivalent_layers)
+    params = utils.separate_function_params(params)
+    params = utils.get_equivalent_layer(params, dict_equivalent_layers)
 
-    dict_layers: dict[str, tuple[Layerable, str]] = args[cm.LAYERS]
-    list_layers, to_remove, input_layer_name = cm.get_lists_operations_and_outputs(dict_layers=dict_layers, layer_inputs=params)
+    dict_layers: dict[str, tuple[Layerable, str]] = args[const.LAYERS]
+    list_layers, to_remove, input_layer_name = utils.get_lists_operations_and_outputs(
+        dict_layers=dict_layers, layer_inputs=params
+    )
 
     to_remove = set(to_remove)  # Remove multiple ocurrences of a layer. Consecuence of "get_equivalent_layer".
 
@@ -153,7 +157,7 @@ def concat(args: dict[str, Any]) -> tuple[ConcatenationBlock, str]:
     for elem in to_remove:
         dict_equivalent_layers[elem] = layer_name
 
-    shape = args.get(cm.SHAPE, ())
+    shape = args.get(const.SHAPE, ())
 
     # ConcatenationBlock expects every "branch" (layer list) as a different argument.
     return (ConcatenationBlock(list_layers, shape=shape), input_layer_name)
@@ -194,10 +198,10 @@ def flatten(args: dict[str, Any]) -> tuple[Flatten, str]:
             case _:
                 return dict_params
 
-    params = args[cm.PARAMETERS].strip()
-    dict_params = switch(params.split(cm.ARGS_SEPARATOR))
+    params = args[const.PARAMETERS].strip()
+    dict_params = switch(params.split(const.ARGS_SEPARATOR))
 
-    shape = args.get(cm.SHAPE, ())
+    shape = args.get(const.SHAPE, ())
 
     # return (Flatten(**dict_params), dict_params["input"])
     return (Flatten(shape=shape), dict_params["input"])
@@ -222,15 +226,15 @@ def log_sigmoid(args: dict[str, Any]) -> tuple[LogSigmoid, str]:
     dict_params = {}
 
     # Example: torch.nn.functional.relu(features_norm5, inplace = True)
-    params = args[cm.PARAMETERS].strip().split("inplace=")
+    params = args[const.PARAMETERS].strip().split("inplace=")
     inplace = bool(params.pop()) if len(params) > 0 else None
 
-    dict_params[cm.ARGUMENTS] = {"input": params[0].split(cm.ARGS_SEPARATOR)[0]}
+    dict_params[const.ARGUMENTS] = {"input": params[0].split(const.ARGS_SEPARATOR)[0]}
     if inplace is not None:
         dict_params["inplace"] = inplace
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE]
 
     return (activation.LogSigmoid(dict_params), dict_params["input"])
 
@@ -270,11 +274,11 @@ def log_softmax(args: dict[str, Any]) -> tuple[LogSoftmax, str]:
             case _:
                 return dict_params
 
-    params = args[cm.PARAMETERS].strip()
-    dict_params = switch(params.split(cm.ARGS_SEPARATOR))
+    params = args[const.PARAMETERS].strip()
+    dict_params = switch(params.split(const.ARGS_SEPARATOR))
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE]
 
     return (activation.LogSoftmax(dict_params), dict_params["input"])  # pyright: ignore[reportArgumentType]
 
@@ -299,17 +303,17 @@ def relu(args: dict[str, str]) -> tuple[Relu, str]:
     dict_params = {}
 
     # Example: torch.nn.functional.relu(features_norm5, inplace = True)
-    params = args[cm.PARAMETERS].strip().split("inplace=")
+    params = args[const.PARAMETERS].strip().split("inplace=")
     inplace = bool(params.pop()) if len(params) > 0 else None
 
-    dict_params[cm.ARGUMENTS] = {"input": params[0].split(cm.ARGS_SEPARATOR)[0]}
+    dict_params[const.ARGUMENTS] = {"input": params[0].split(const.ARGS_SEPARATOR)[0]}
     if inplace is not None:
         dict_params["inplace"] = inplace
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE]
 
-    return (activation.ReLU(dict_params), dict_params[cm.ARGUMENTS]["input"])
+    return (activation.ReLU(dict_params), dict_params[const.ARGUMENTS]["input"])
 
 
 def sigmoid(args: dict[str, Any]) -> tuple[Sigmoid, str]:
@@ -328,12 +332,12 @@ def sigmoid(args: dict[str, Any]) -> tuple[Sigmoid, str]:
 
     dict_params = {}
 
-    params: list[str] = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
+    params: list[str] = args[const.PARAMETERS].split(const.ARGS_SEPARATOR)
     # removing the input layer:
     dict_params["input"] = params.pop(0)
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return (activation.Sigmoid(dict_params), dict_params["input"])
 
@@ -373,11 +377,11 @@ def softmax(args: dict[str, Any]) -> tuple[Softmax, str]:
             case _:
                 return dict_params
 
-    params = args[cm.PARAMETERS].strip()
-    dict_params = switch(params.split(cm.ARGS_SEPARATOR))
+    params = args[const.PARAMETERS].strip()
+    dict_params = switch(params.split(const.ARGS_SEPARATOR))
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return (activation.Softmax(dict_params), dict_params["input"])  # pyright: ignore[reportArgumentType]
 
@@ -396,11 +400,11 @@ def tanh(args: dict[str, Any]) -> tuple[Tanh, str]:
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.tanh.html#torch.nn.functional.tanh
     dict_params = {}
 
-    params: list[str] = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
+    params: list[str] = args[const.PARAMETERS].split(const.ARGS_SEPARATOR)
     # removing the input layer:
     dict_params["input"] = params.pop(0)
 
-    if cm.SHAPE in args:
-        dict_params[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        dict_params[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return (activation.Tanh(dict_params), dict_params["input"])

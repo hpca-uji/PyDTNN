@@ -79,11 +79,11 @@ list_activations: list[tuple[str, Layer]] = [
 # list_optimizers = [Adam(), Nadam(), RMSProp(), SGD()]
 addition_test_layers = (
     "AdditionBlock",
-    AdditionBlock([Conv2D(), BatchNormalization()], [Conv2D()]),
+    AdditionBlock([[Conv2D(), BatchNormalization()], [Conv2D()]]),
 )
 concatenation_test_layers = (
     "ConcatenationBlock",
-    ConcatenationBlock([Conv2D(), BatchNormalization()], [Conv2D()]),
+    ConcatenationBlock([[Conv2D(), BatchNormalization()], [Conv2D()]]),
 )
 
 dict_test: dict[str, list[tuple[str, Layer]]] = {

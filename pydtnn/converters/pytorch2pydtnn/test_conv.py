@@ -94,12 +94,14 @@ def main() -> None:
     model_depth._model_init()
 
     model_point.add(Identity(SHAPE))
-    model_point.add(Conv2DPointwise(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias))
+    model_point.add(Conv2DPointwise(nfilters=CONV_OUT_CHANNELS, use_bias=use_bias))
     model_point._model_init()
 
     model_i2c.add(Identity(SHAPE))
     model_i2c.add(Conv2D(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias))
     model_i2c._model_init()
+
+    layer: Layerable
 
     for name, model in models:
         print(f"{name}")
@@ -122,7 +124,7 @@ def main() -> None:
         num_layers = len(model.layers)
         print("Forward")
         for i in range(num_layers):
-            layer: Layerable = model.layers[i]
+            layer = model.layers[i]
             print(f"{layer=}")
             x: np.ndarray | TensorArray = layer.forward(x)
             print(f"{x.shape=}")
@@ -131,13 +133,13 @@ def main() -> None:
         dy = x
         print("Backward")
         for i in range(num_layers - 1, 0, -1):
-            layer: Layerable = model.layers[i]
+            layer = model.layers[i]
             dy: np.ndarray | TensorArray = layer.backward(dy)
             print(f"{dy.shape=}")
         print("\n=========\n")
 
         for i in range(num_layers - 1, 0, -1):
-            layer: Layerable = model.layers[i]
+            layer = model.layers[i]
             layer.update_weights(model.optimizer)
 
 

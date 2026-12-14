@@ -48,7 +48,7 @@ class ConvDirectTestCase(ConvTestCase):
         c, kh, kw, kn = weights.shape
         # b, c, h, w = x.shape
         cg_biases = biases.copy() if biases is not None else None
-        conv_direct_result: np.ndarray = cls._compute(
+        conv_direct_result = cls._compute(
             weights,
             x.copy(),
             biases=cg_biases,
@@ -61,7 +61,7 @@ class ConvDirectTestCase(ConvTestCase):
             vdilation=vdilation,
             hdilation=hdilation,
         ).copy()
-        conv_direct_result: np.ndarray = conv_direct_result.reshape((-1, kn), copy=False)
+        conv_direct_result = conv_direct_result.reshape((-1, kn), copy=False)
 
         n, h, w, c = x.shape
 

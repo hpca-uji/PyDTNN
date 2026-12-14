@@ -30,7 +30,6 @@ class AbstractPool2DLayerPycuda(AbstractPool2DLayer[TensorArray], LayerPycuda):
         super().__init__(*args, **kwargs)
         # The following attributes will be initalized later.
         self.pool_desc: int = None  # pyright: ignore[reportAttributeAccessIssue]
-        self.ci: int = None  # pyright: ignore[reportAttributeAccessIssue]
         self.hi: int = None  # pyright: ignore[reportAttributeAccessIssue]
         self.wi: int = None  # pyright: ignore[reportAttributeAccessIssue]
         self.kh: int = None  # pyright: ignore[reportAttributeAccessIssue]

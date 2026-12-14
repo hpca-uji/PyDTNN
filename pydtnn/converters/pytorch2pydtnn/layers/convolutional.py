@@ -2,7 +2,7 @@
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.layers.conv_2d import Conv2D
 
 __all__ = ("Conv2d",)
@@ -62,12 +62,12 @@ def Conv2d(args: dict[str, Any]) -> Conv2D:
     # Not used: "activation" and "grouping"
     # Used, but in other place: "weights_initializer", "biases_initializer"
 
-    layer_args = cm.prepare_pydtnn_arguments(
-        arguments=args[cm.ARGUMENTS],
+    layer_args = utils.prepare_pydtnn_arguments(
+        arguments=args[const.ARGUMENTS],
         torch_dict_keys=torch_dict_keys,
         pydtnn_dict_keys=pydtnn_dict_keys,
     )
-    layer_args[pydtnn_use_bias] = args[cm.ARGUMENTS]["_parameters"]["bias"] is not None
+    layer_args[pydtnn_use_bias] = args[const.ARGUMENTS]["_parameters"]["bias"] is not None
 
     vars_initiaizers_transpose: dict[str, tuple[str, None | tuple[str, str]]]
     vars_initiaizers_transpose = {
@@ -75,8 +75,8 @@ def Conv2d(args: dict[str, Any]) -> Conv2D:
         "bias": ("biases_initializer", None),
     }
 
-    initializers = cm.set_initializer_with_pytorch_values(
-        args[cm.ARGUMENTS]["_parameters"], vars_initiaizers_transpose=vars_initiaizers_transpose
+    initializers = utils.set_initializer_with_pytorch_values(
+        args[const.ARGUMENTS]["_parameters"], vars_initiaizers_transpose=vars_initiaizers_transpose
     )
     layer_args.update(initializers)
 
@@ -87,7 +87,7 @@ def Conv2d(args: dict[str, Any]) -> Conv2D:
         # else: It must be a Tuple[int, int], so it's okay
     # else: Nothing special
 
-    if cm.SHAPE in args:
-        layer_args[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        layer_args[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return Conv2D(**layer_args)

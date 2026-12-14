@@ -49,7 +49,7 @@ class EncoderNacho[T: Array](AbstractBlockLayer[T]):
             shape (ArrayShape): Input shape.
 
         """
-        super().__init__(shape)
+        super().__init__([], multiple_inputs=True, shape=shape)
         self.embedl = embedl
         self.heads = heads
         self.d_k = d_k

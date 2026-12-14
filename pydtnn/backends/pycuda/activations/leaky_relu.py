@@ -26,7 +26,6 @@ class LeakyReluPycuda(LeakyRelu[TensorArray], ActivationPycuda):
         super().__init__(*args, **kwargs)
         # The following attributes will be initialized later.
         self.mask: TensorArray = None  # pyright: ignore[reportAttributeAccessIssue]
-        self.y: TensorArray = None  # pyright: ignore[reportAttributeAccessIssue]
 
     def _model_init(self, prev_shape: ArrayShape, x: TensorArray) -> None:
         """Initialize model parameters and CUDA kernels."""

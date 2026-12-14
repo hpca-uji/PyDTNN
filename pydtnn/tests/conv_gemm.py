@@ -48,7 +48,7 @@ class ConvGemmTestCase(ConvTestCase):
         c, kh, kw, kn = weights.shape
         # b, c, h, w = x.shape
         cg_biases = biases.copy() if biases is not None else None
-        conv_gemm_result: np.ndarray = cls._compute(
+        conv_gemm_result = cls._compute(
             weights,
             x.copy(),
             biases=cg_biases,
@@ -61,7 +61,7 @@ class ConvGemmTestCase(ConvTestCase):
             vdilation=vdilation,
             hdilation=hdilation,
         ).copy()
-        conv_gemm_result: np.ndarray = conv_gemm_result.reshape((-1, kn), copy=False)
+        conv_gemm_result = conv_gemm_result.reshape((-1, kn), copy=False)
 
         n, h, w, c = x.shape
 

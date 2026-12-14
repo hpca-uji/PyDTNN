@@ -25,7 +25,7 @@ class EncoderDecoder[T: Array](AbstractBlockLayer[T]):
         shape: ArrayShape = (),
     ) -> None:
         """Initializes the EncoderDecoder layer with specified hyperparameters."""
-        super().__init__(shape)
+        super().__init__([], multiple_inputs=True, shape=shape)
         self.embedl = embedl
         self.enc_layers = enc_layers
         self.dec_layers = dec_layers

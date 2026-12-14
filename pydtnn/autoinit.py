@@ -219,7 +219,7 @@ cublas_handle: int = None  # pyright: ignore[reportAssignmentType]
 
 if cublas is not None:
     try:
-        cublas_handle: int = cublas.cublasCreate()
+        cublas_handle = cublas.cublasCreate()
     except Exception as e:
         logger.debug("cublas init failed", exc_info=e)
         errors.append(e)

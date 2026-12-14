@@ -49,7 +49,7 @@ class ConvWinogradTestCase(ConvTestCase):
         c, kh, kw, kn = weights.shape
         # b, c, h, w = x.shape
         cw_biases = biases.copy() if biases is not None else None
-        conv_winograd_result: np.ndarray = cls._compute(
+        conv_winograd_result = cls._compute(
             weights,
             x.copy(),
             biases=cw_biases,
@@ -62,7 +62,7 @@ class ConvWinogradTestCase(ConvTestCase):
             vdilation=vdilation,
             hdilation=hdilation,
         ).copy()
-        conv_winograd_result: np.ndarray = conv_winograd_result.reshape((-1, kn), copy=False)
+        conv_winograd_result = conv_winograd_result.reshape((-1, kn), copy=False)
 
         n, h, w, c = x.shape
 

@@ -136,7 +136,7 @@ class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
         """Version of the forward that perform a depthwise convolution"""
 
         self.x = x
-        y: np.ndarray = np.asarray(self._y[: x.shape[0],], dtype=self.model.dtype, order="C")
+        y = np.asarray(self._y[: x.shape[0],], dtype=self.model.dtype, order="C")
         y.fill(0)
 
         self.model.tracer.emit_event(
@@ -151,13 +151,13 @@ class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
                 PYDTNN_OPS_EVENT,
                 self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_SUM_BIASES,
             )
-            y: np.ndarray = y.reshape((self.co, -1))
+            y = y.reshape((self.co, -1))
             for i in range(self.co):
                 np.add(y[i], self.biases[i], out=y[i], dtype=self.model.dtype)
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y)
-        y: np.ndarray = y.reshape((-1, self.ho, self.wo, self.co))
+        y = y.reshape((-1, self.ho, self.wo, self.co))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         return np.asarray(y, dtype=self.model.dtype, order="C")
@@ -165,7 +165,7 @@ class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
     def _forward_nchw(self, x: np.ndarray) -> np.ndarray:
         """Version of the forward that perform a depthwise convolution"""
         self.x = x
-        y: np.ndarray = np.asarray(self._y[: x.shape[0],], dtype=self.model.dtype, order="C")
+        y = np.asarray(self._y[: x.shape[0],], dtype=self.model.dtype, order="C")
         y.fill(0)
 
         self.model.tracer.emit_event(
@@ -180,13 +180,13 @@ class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
                 PYDTNN_OPS_EVENT,
                 self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_SUM_BIASES,
             )
-            y: np.ndarray = y.reshape((self.co, -1))
+            y = y.reshape((self.co, -1))
             for i in range(self.co):
                 np.add(y[i], self.biases[i], out=y[i], dtype=self.model.dtype)
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y)
-        y: np.ndarray = y.reshape((-1, self.co, self.ho, self.wo))
+        y = y.reshape((-1, self.co, self.ho, self.wo))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         return np.asarray(y, dtype=self.model.dtype, order="C")

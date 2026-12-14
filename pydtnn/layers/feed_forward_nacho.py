@@ -31,7 +31,7 @@ class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):
             dropout_rate (float): The dropout probability applied to the hidden layer.
 
         """
-        super().__init__(shape)
+        super().__init__([], multiple_inputs=True, shape=shape)
         self.shape = shape
         self.d_ff = d_ff
         self.dropout_rate = dropout_rate

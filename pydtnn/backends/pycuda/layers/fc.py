@@ -192,7 +192,6 @@ class FCPycuda(FC[TensorArray], LayerPycuda):
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         if self.use_bias:
-            self.biases: TensorArray
             alpha, beta = 1.0, 1.0
             self.model.tracer.emit_event(
                 PYDTNN_OPS_EVENT,

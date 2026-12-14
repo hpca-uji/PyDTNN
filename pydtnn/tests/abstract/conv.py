@@ -2,7 +2,6 @@
 
 import inspect
 import logging
-from typing import Any
 
 import numpy as np
 
@@ -52,7 +51,7 @@ class ConvTestCase(TestCase):
         hstride: int = 1,
         vdilation: int = 1,
         hdilation: int = 1,
-    ) -> Any:
+    ) -> np.ndarray:
         """Computes the convolution operation."""
         raise NotImplementedError()
 
@@ -144,7 +143,7 @@ class ConvTestCase(TestCase):
         np_all_close_for_all_cases = True
         for kn in range(1, 32):
             weights = rand.random((d.c, d.kh, d.kw, kn)).astype(np.float32, order="C")
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=d.kw,
@@ -156,7 +155,7 @@ class ConvTestCase(TestCase):
                 vdilation=d.vdilation,
                 hdilation=d.hdilation,
             )
-            test_result: np.ndarray = test_result.reshape((-1, kn))
+            test_result = test_result.reshape((-1, kn))
             n, h, w, c = x.shape
 
             ho = (h + 2 * d.vpadding - d.vdilation * (d.kh - 1) - 1) // d.vstride + 1
@@ -204,7 +203,7 @@ class ConvTestCase(TestCase):
         np_all_close_for_all_cases = True
         for b in range(1, 32):
             x = rand.random((b, d.h, d.w, d.c)).astype(np.float32, order="C")
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=d.kw,
@@ -216,7 +215,7 @@ class ConvTestCase(TestCase):
                 vdilation=d.vdilation,
                 hdilation=d.hdilation,
             )
-            test_result: np.ndarray = test_result.reshape((-1, d.kn))
+            test_result = test_result.reshape((-1, d.kn))
             n, h, w, c = x.shape
 
             ho = (h + 2 * d.vpadding - d.vdilation * (d.kh - 1) - 1) // d.vstride + 1
@@ -260,7 +259,7 @@ class ConvTestCase(TestCase):
         x = rand.random((d.b, d.h, d.w, d.c)).astype(np.float32, order="C")
         np_all_close_for_all_cases = True
         for padding in range(5):
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=d.kw,
@@ -272,7 +271,7 @@ class ConvTestCase(TestCase):
                 vdilation=d.vdilation,
                 hdilation=d.hdilation,
             )
-            test_result: np.ndarray = test_result.reshape((-1, d.kn))
+            test_result = test_result.reshape((-1, d.kn))
             n, h, w, c = x.shape
 
             ho = (h + 2 * padding - d.vdilation * (d.kh - 1) - 1) // d.vstride + 1
@@ -316,7 +315,7 @@ class ConvTestCase(TestCase):
         x = rand.random((d.b, d.h, d.w, d.c)).astype(np.float32, order="C")
         np_all_close_for_all_cases = True
         for stride in range(1, 6):
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=d.kw,
@@ -328,7 +327,7 @@ class ConvTestCase(TestCase):
                 vdilation=d.vdilation,
                 hdilation=d.hdilation,
             )
-            test_result: np.ndarray = test_result.reshape((-1, d.kn))
+            test_result = test_result.reshape((-1, d.kn))
             n, h, w, c = x.shape
 
             ho = (h + 2 * d.vpadding - d.vdilation * (d.kh - 1) - 1) // stride + 1
@@ -374,7 +373,7 @@ class ConvTestCase(TestCase):
             for hstride in range(1, 5):
                 if vstride == hstride:
                     continue
-                test_result: np.ndarray = self._compute(
+                test_result = self._compute(
                     weights,
                     x,
                     kw=d.kw,
@@ -386,7 +385,7 @@ class ConvTestCase(TestCase):
                     vdilation=d.vdilation,
                     hdilation=d.hdilation,
                 )
-                test_result: np.ndarray = test_result.reshape((-1, d.kn))
+                test_result = test_result.reshape((-1, d.kn))
                 n, h, w, c = x.shape
 
                 ho = (h + 2 * d.vpadding - d.vdilation * (d.kh - 1) - 1) // vstride + 1
@@ -435,7 +434,7 @@ class ConvTestCase(TestCase):
         x = rand.random((d.b, d.h, d.w, d.c)).astype(np.float32, order="C")
         np_all_close_for_all_cases = True
         for dilation in range(1, 3):
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=d.kw,
@@ -447,7 +446,7 @@ class ConvTestCase(TestCase):
                 vdilation=dilation,
                 hdilation=dilation,
             )
-            test_result: np.ndarray = test_result.reshape((-1, d.kn))
+            test_result = test_result.reshape((-1, d.kn))
             n, h, w, c = x.shape
 
             ho = (h + 2 * d.vpadding - dilation * (d.kh - 1) - 1) // d.vstride + 1
@@ -490,7 +489,7 @@ class ConvTestCase(TestCase):
         for n, layer in enumerate(layers):
             weights = rand.random((layer.c, layer.kh, layer.kw, layer.kn)).astype(np.float32, order="C")
             x = rand.random((layer.b, layer.h, layer.w, layer.c)).astype(np.float32, order="C")
-            test_result: np.ndarray = self._compute(
+            test_result = self._compute(
                 weights,
                 x,
                 kw=layer.kw,
@@ -502,7 +501,7 @@ class ConvTestCase(TestCase):
                 vdilation=layer.vdilation,
                 hdilation=layer.hdilation,
             )
-            test_result: np.ndarray = test_result.reshape(-1, layer.kn)
+            test_result = test_result.reshape(-1, layer.kn)
             n, h, w, c = x.shape
 
             dim_n = n * layer.ho * layer.wo

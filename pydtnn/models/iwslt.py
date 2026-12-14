@@ -29,7 +29,7 @@ def iwslt(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
     model = list[Layerable]()
     _ = model.append
 
-    _(Identity(shape=((1, 300, 300), (1, 300, 300))))
+    _(Identity(shape=((1, 300, 300), (1, 300, 300))))  # pyright: ignore[reportArgumentType]  # FIXME
     _(EncoderDecoder(enc_layers=6, dec_layers=6, embedl=300, d_k=64, heads=8, d_ff=2048, dropout_rate=0.1))
 
     return model

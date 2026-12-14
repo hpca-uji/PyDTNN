@@ -41,11 +41,11 @@ build_pydtnn:
   script:
   - make pydtnn-clean
   - make build NPROC=${RUNNER_NPROC:?}
-  - make install NPROC=${RUNNER_NPROC:?} PYDTNN_PKG=audit,test,lint
+  - make install NPROC=${RUNNER_NPROC:?} PYDTNN_PKG=audit-env,test,audit-src
   - ./scripts/utils/extras.py | xargs -I@ make pydtnn-install NPROC=${RUNNER_NPROC:?} PYDTNN_PKG=@ || true
   - pip-audit --format cyclonedx-json --output "./build/pydtnn/audit.json"
   - make test NPROC=${RUNNER_NPROC:?}
-  - make lint NPROC=${RUNNER_NPROC:?}
+  - make audit NPROC=${RUNNER_NPROC:?}
 
   artifacts:
     reports:
@@ -54,7 +54,7 @@ build_pydtnn:
       coverage_report:
         coverage_format: cobertura
         path: ./build/pydtnn/coverage.xml
-      codequality: ./build/pydtnn/lint.json
+      codequality: ./build/pydtnn/quality.json
     paths:
     - ./build/pydtnn/*
     expire_in: 1d

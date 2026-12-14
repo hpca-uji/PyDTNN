@@ -18,7 +18,7 @@ package_name = __name__
 state_path = os.environ.get(f"{package_name.upper()}_STATE", ".")
 timestamp = datetime.now().isoformat(timespec="seconds").translate(str.maketrans(dict.fromkeys(":. ", "-")))
 
-cpu_affinity = tuple(range(os.process_cpu_count()))
+cpu_affinity = tuple(range(os.process_cpu_count() or 1))
 try:
     _sched_getaffinity = os.sched_getaffinity
 except AttributeError:

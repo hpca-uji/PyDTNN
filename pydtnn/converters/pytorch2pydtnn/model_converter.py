@@ -4,9 +4,9 @@ from typing import Any
 
 import torch
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.activations.abstract.activation import Activation
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.model import Model as PyDTNN_Model
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor import TensorFormat
@@ -128,11 +128,11 @@ def extract_layers_relations(
                 args = parameters_begining.join(operation)[:-1]
                 operation = _operation
 
-                if operation in cm.SPECIAL_CASES:
+                if operation in const.SPECIAL_CASES:
                     # TODO [possible future FIXME]: See what to do with the special cases.
                     # continue
                     # NOTE: this is a cheap fix. TODO: look what to do in this kind of situations.
-                    func = cm.CONCAT
+                    func = const.CONCAT
                     # "torchvision_models_googlenet_GoogLeNetOutputs": The output is a tuple.
                 for pattern in patterns:
                     if pattern in operation:
@@ -147,7 +147,7 @@ def extract_layers_relations(
             op = operation.pop(1)  # '0:layer1_2_bn3, 1:+, 2:layer1_1_relu_2
             args = "".join([list_start, list_separator.join(operation), list_end])  # '[layer1_2_bn3, layer1_1_relu_2]'
             # args now has the same format as other functions.
-            func = cm.switch_operation_symbols(op)
+            func = utils.switch_operation_symbols(op)
         relations_dic[output_var] = (func, args)
     # end "for line"
 
@@ -198,23 +198,23 @@ def convert_layers(input_shape: ArrayShape, layers: dict[str, tuple[str | torch.
             name = layer._get_name()
 
             # From "vars(layer)" it is possible to get all the information necessary from PyTorch in a dictionary.
-            args = {cm.ARGUMENTS: vars(layer)}  # NOTE: In this context, params are the input layers.
+            args = {const.ARGUMENTS: vars(layer)}  # NOTE: In this context, params are the input layers.
             if is_the_first_layer:
-                args[cm.SHAPE] = {cm.SHAPE: input_shape}
-            converted_layer = cm.switch_pytorch_pydtnn(name)(args)
+                args[const.SHAPE] = {const.SHAPE: input_shape}
+            converted_layer = utils.switch_pytorch_pydtnn(name)(args)
 
             converted_layers[layer_var] = (converted_layer, params)
         else:  # is intance of string (the name of a function or an operation)
             # Here, params are the input layers and other arguments.
             args = {
-                cm.PARAMETERS: params,
-                cm.LAYERS: converted_layers,
-                cm.EQUIVALENT_LAYERS: dict_equivalent_layer,
-                cm.OPERATION_VAR: operation_variable,
-                cm.SHAPE: input_shape,
+                const.PARAMETERS: params,
+                const.LAYERS: converted_layers,
+                const.EQUIVALENT_LAYERS: dict_equivalent_layer,
+                const.OPERATION_VAR: operation_variable,
+                const.SHAPE: input_shape,
             }
 
-            converted_layers[operation_variable] = cm.function_operation_to_pydtnn(operation)(args)
+            converted_layers[operation_variable] = utils.function_operation_to_pydtnn(operation)(args)
             # NOTE: Remember, originally these were functions, then they does not have weights nor biases.
         is_the_first_layer = False
     # "for operation_variable in layer_var_names" end.

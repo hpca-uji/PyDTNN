@@ -2,7 +2,7 @@
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
+from pydtnn.converters.pytorch2pydtnn import const, utils
 from pydtnn.layers.adaptive_average_pool_2d import AdaptiveAveragePool2D
 from pydtnn.layers.average_pool_2d import AveragePool2D
 from pydtnn.layers.max_pool_2d import MaxPool2D
@@ -48,8 +48,8 @@ def MaxPool2d(args: dict[str, Any]) -> MaxPool2D:
     # PyDTNN attributes:
     pydtnn_dict_keys = [PYDTNN_POOL_SHAPE, PYDTNN_STRIDE, PYDTNN_PADDING, PYDTNN_DILATION]
 
-    layer_args = cm.prepare_pydtnn_arguments(
-        arguments=args[cm.ARGUMENTS],
+    layer_args = utils.prepare_pydtnn_arguments(
+        arguments=args[const.ARGUMENTS],
         torch_dict_keys=torch_dict_keys,
         pydtnn_dict_keys=pydtnn_dict_keys,
     )
@@ -60,8 +60,8 @@ def MaxPool2d(args: dict[str, Any]) -> MaxPool2D:
             layer_args[PYDTNN_POOL_SHAPE] = (pool_shape, pool_shape)
         # else: It must be a Tuple[int, int], so it's okay
     # else: Nothing special
-    if cm.SHAPE in args:
-        layer_args[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        layer_args[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return MaxPool2D(**layer_args)
 
@@ -86,8 +86,8 @@ def AvgPool2d(args: dict[str, Any]) -> AveragePool2D:
     # PyDTNN attributes:
     pydtnn_dict_keys = [PYDTNN_POOL_SHAPE, PYDTNN_STRIDE, PYDTNN_PADDING, PYDTNN_DILATION]
 
-    layer_args = cm.prepare_pydtnn_arguments(
-        arguments=args[cm.ARGUMENTS],
+    layer_args = utils.prepare_pydtnn_arguments(
+        arguments=args[const.ARGUMENTS],
         torch_dict_keys=torch_dict_keys,
         pydtnn_dict_keys=pydtnn_dict_keys,
     )
@@ -98,8 +98,8 @@ def AvgPool2d(args: dict[str, Any]) -> AveragePool2D:
             layer_args[PYDTNN_POOL_SHAPE] = (pool_shape, pool_shape)
         # else: It must be a Tuple[int, int], so it's okay
 
-    if cm.SHAPE in args:
-        layer_args[cm.SHAPE] = args[cm.SHAPE][cm.SHAPE]
+    if const.SHAPE in args:
+        layer_args[const.SHAPE] = args[const.SHAPE][const.SHAPE]
 
     return AveragePool2D(**layer_args)
 
@@ -118,8 +118,8 @@ def AdaptiveAvgPool2d(args: dict[str, Any]) -> AdaptiveAveragePool2D:
     # https://pytorch.org/docs/stable/generated/torch.nn.AdaptiveAvgPool2d.html#torch.nn.AdaptiveAvgPool2d
     # from torch.nn import AdaptiveAvgPool2d
 
-    arguments = args[cm.ARGUMENTS]
-    output_shape = arguments.get(cm.PYTORCH_OUTPUT_SIZE, None)
-    shape = args[cm.SHAPE][cm.SHAPE] if cm.SHAPE in args else ()
+    arguments = args[const.ARGUMENTS]
+    output_shape = arguments.get(const.PYTORCH_OUTPUT_SIZE, None)
+    shape = args[const.SHAPE][const.SHAPE] if const.SHAPE in args else ()
 
     return AdaptiveAveragePool2D(output_shape=output_shape, shape=shape)

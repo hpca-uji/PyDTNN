@@ -85,7 +85,7 @@ class EncoderNumpyNacho(EncoderNacho[np.ndarray], AbstractBlockLayerNumpy):
 
         self.y = self.layernormalization_2.y
         # x_aux = self.multiheadattention.dquery
-        self.dx = None  # x_aux.copy()
+        # self.dx = x_aux.copy()
 
         # self.flatten(self.feedforward.y)  # FeedForward uses shape while LayerNormalization and Dropout dont
         # self.flatten(self.feedforward.dx)  # FeedForward uses shape while
