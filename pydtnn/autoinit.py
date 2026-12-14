@@ -192,7 +192,6 @@ if pycuda_count > 0:
         assert _context
         _context.pop()
 
-    _context.push()
     atexit.register(_destroy)
 
 
