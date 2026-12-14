@@ -35,6 +35,7 @@ def resnet50_tensorflow(input_shape: ArrayShape, output_shape: ArrayShape) -> Se
 
     Returns:
         A sequence of layers representing the ResNet50 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -89,7 +90,7 @@ def resnet50_tensorflow(input_shape: ArrayShape, output_shape: ArrayShape) -> Se
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

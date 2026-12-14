@@ -5,7 +5,8 @@ import math
 from typing import TYPE_CHECKING
 
 from pydtnn.activations.log import Log
-from pydtnn.backends.numpy.activations.abstract.activation import ActivationNumpy
+
+from pydtnn.backends.numpy.layers.abstract.layer import LayerNumpy
 from pydtnn.libs import numpy as np
 from pydtnn.utils.constants import ArrayShape
 
@@ -14,10 +15,10 @@ __all__ = ("LogNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
-class LogNumpy(Log[np.ndarray], ActivationNumpy):
+class LogNumpy(Log[np.ndarray], LayerNumpy):
     """Numpy-based Log activation layer."""
 
     def _model_init(self, prev_shape: ArrayShape, x: np.ndarray) -> None:

@@ -8,7 +8,7 @@ from pydtnn.abstract.base import Base
 __all__ = ("BaseNumpy",)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class BaseNumpy(Base[np.ndarray]):

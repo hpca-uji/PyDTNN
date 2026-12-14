@@ -20,7 +20,7 @@ __all__ = ("Encoder",)
 logger = logging.getLogger(__name__)
 
 
-class Encoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class Encoder[T: Array](AbstractBlockLayer[T]):
     """A transformer-based encoder block layer."""
 
     def __init__(
@@ -29,7 +29,7 @@ class Encoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
         dim_keys: int = 3,
         dim_feed_forward: int = 256,
         heads: int = 10,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the Encoder layer with specified hyperparameters.
@@ -39,6 +39,7 @@ class Encoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
             dim_keys (int): Dimension of the key/query vectors.
             dim_feed_forward (int): Dimension of the feed-forward network.
             heads (int): Number of attention heads.
+
         """
         self.heads = heads
         self.dim_keys = dim_keys
@@ -47,17 +48,13 @@ class Encoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
         # TODO Add Positional Encoding.
         path: list[list[Layerable[T]]] = [
             [
-                AdditionBlock([
-                    [MultiHeadAttention(scale_factor=scale_factor,
-                                        heads=self.heads)],
-                    []
-                ], multiple_inputs=True),
+                AdditionBlock(
+                    [[MultiHeadAttention(scale_factor=scale_factor, heads=self.heads)], []],
+                    multiple_inputs=True,
+                ),
                 LayerNormalization(),
-                AdditionBlock([
-                    [FeedForward(dim_hidden_layers=self.dim_feed_forward)],
-                    []
-                ]),
-                LayerNormalization()
+                AdditionBlock([[FeedForward(dim_hidden_layers=self.dim_feed_forward)], []]),
+                LayerNormalization(),
             ]
             # NOTE: One path due is a Sequence.
         ]

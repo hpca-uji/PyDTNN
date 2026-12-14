@@ -10,5 +10,5 @@ __all__ = ("Tanh",)
 logger = logging.getLogger(__name__)
 
 
-class Tanh[T: Array](Activation[T]):  # noqa: D101 (generics not detected)
+class Tanh[T: Array](Activation[T]):
     """Hyperbolic tangent activation layer."""

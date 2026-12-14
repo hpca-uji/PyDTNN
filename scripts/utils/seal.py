@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Direct SEAL API usage example"""
 
 import numpy as np

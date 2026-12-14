@@ -24,6 +24,7 @@ class Relu6Cython(Relu6Numpy, ActivationCython):
 
         Returns:
             The result of the ReLU6 activation.
+
         """
         self.y: np.ndarray = self._y[: x.shape[0], :]
         self.mask: np.ndarray = self._mask[: x.shape[0], :]

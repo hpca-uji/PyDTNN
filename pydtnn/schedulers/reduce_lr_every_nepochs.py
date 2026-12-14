@@ -32,6 +32,7 @@ class ReduceLREveryNEpochs(Scheduler):
             nepochs (int): Number of epochs to wait before reducing the learning rate.
             min_lr (float): Lower bound for the learning rate.
             verbose (bool): Whether to log updates.
+
         """
         super().__init__(verbose)
         self.factor = factor
@@ -53,6 +54,7 @@ class ReduceLREveryNEpochs(Scheduler):
         Args:
             train_loss: Training loss array.
             val_loss: Validation loss array.
+
         """
         self.epoch_count += 1
         if (
@@ -72,6 +74,7 @@ class ReduceLREveryNEpochs(Scheduler):
 
         Returns:
             An instance of ReduceLREveryNEpochs.
+
         """
         return ReduceLREveryNEpochs(
             model.reduce_lr_every_nepochs_factor,

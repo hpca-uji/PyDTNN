@@ -55,6 +55,7 @@ class ModelTensorTestCase(ModelTestCase):
 
         Returns:
             Model: The initialized model instance.
+
         """
 
         # Tensor format NCHW
@@ -81,6 +82,7 @@ class ModelTensorTestCase(ModelTestCase):
 
         Returns:
             np.ndarray: Transposed array in NCHW format.
+
         """
         if len(x.shape) == 4:
             x = format_transpose(x, TensorFormat.NHWC, TensorFormat.NCHW)
@@ -108,6 +110,7 @@ class ModelTensorTestCase(ModelTestCase):
             x1: Input data for the reference model.
             model2: The target model to compare.
             x2: Input data for the target model.
+
         """
         assert len(x1) == len(x2), "x1 and x2 should have the same length"
         if verbose_test():
@@ -123,8 +126,7 @@ class ModelTensorTestCase(ModelTestCase):
                 allclose = np.allclose(x1_i, x2[i], rtol=rtol, atol=atol)
                 self.assertTrue(
                     allclose,
-                    f"Forward result from layers {layer.name_with_id} differ "
-                    f"({self.print_stats(x1_i, x2[i], rtol, atol)})",
+                    f"Forward result from layers {layer.name_with_id} differ ({self.print_stats(x1_i, x2[i], rtol, atol)})",
                 )
 
     def compare_backward(
@@ -138,6 +140,7 @@ class ModelTensorTestCase(ModelTestCase):
             dx1: Gradient data for the reference model.
             model2: The target model to compare.
             dx2: Gradient data for the target model.
+
         """
         assert len(dx1) == len(dx2), "dx1 and dx2 should have the same length"
         if verbose_test():
@@ -207,6 +210,5 @@ class ModelTensorTestCase(ModelTestCase):
                     allclose = np.allclose(dx1_i.flatten(), dx2[i].flatten(), rtol=rtol, atol=atol)
                 self.assertTrue(
                     allclose,
-                    f"Backward result from layer {layer.name_with_id} differ "
-                    f"({self.print_stats(dx1_i, dx2[i], rtol, atol)})",
+                    f"Backward result from layer {layer.name_with_id} differ ({self.print_stats(dx1_i, dx2[i], rtol, atol)})",
                 )

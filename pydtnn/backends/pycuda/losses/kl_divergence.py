@@ -27,6 +27,7 @@ class KLDivergencePycuda(KLDivergence[TensorArray], LossPycuda):
 
         Returns:
             tuple: A tuple containing the scalar loss value and the gradient TensorArray.
+
         """
         # loss = SUM(|pred * log(|pred / (targ + eps)| + eps) / N
         # dx = log(|pred / targ + eps| + eps) + 1 / N

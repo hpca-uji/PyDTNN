@@ -12,7 +12,7 @@ __all__ = ("RecallCupy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class RecallCupy(RecallNumpy, MetricCupy):
@@ -27,7 +27,8 @@ class RecallCupy(RecallNumpy, MetricCupy):
             self.false_negatives = self.model.memory.ndarray(self.temp_var_shape, dtype=self.dtype)
 
     def compute(self, y_pred: np.ndarray, y_targ: np.ndarray) -> float:
-        """Compute the recall score based on predicted and target arrays.
+        """
+        Compute the recall score based on predicted and target arrays.
 
         Args:
             y_pred: Predicted labels.
@@ -35,6 +36,7 @@ class RecallCupy(RecallNumpy, MetricCupy):
 
         Returns:
             The average recall score.
+
         """
         true_positives = self.true_positives
         false_negatives = self.false_negatives

@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Python interface to CUDA runtime functions."""
 
 from __future__ import annotations
@@ -124,7 +123,9 @@ __all__ = (
 
 
 # Load library:
-_libcudart = load_library("cudart", ver="13.0.96,12.9.79", src="nvidia-cuda-runtime,nvidia-cuda-runtime-cu12")
+_libcudart = load_library(
+    "cudart", ver="13.0.96,12.9.79", src="nvidia-cuda-runtime,nvidia-cuda-runtime-cu12"
+)
 
 
 # Code adapted from PARRET:
@@ -205,6 +206,7 @@ def gpuarray_ptr(g: gpuarray.GPUArray) -> ctypes.c_void_p:
     ------
     ValueError
         If the GPUArray's dtype is not recognized.
+
     """
 
     addr = int(g.gpudata)
@@ -1240,13 +1242,14 @@ def cudaCheckStatus(status: int) -> None:
     See Also
     --------
     cudaExceptions
+
     """
 
     if status != 0:
         try:
             e = cudaExceptions[status]
         except KeyError:
-            raise cudaError("unknown CUDA error %s" % status)
+            raise cudaError(f"unknown CUDA error {status}")
         else:
             raise e
 
@@ -1521,6 +1524,7 @@ def cudaDriverGetVersion() -> int:
     -------
     version : int
         Driver version.
+
     """
 
     version = ctypes.c_int()
@@ -1545,6 +1549,7 @@ def cudaRuntimeGetVersion() -> int:
     -------
     version : int
         Runtime version.
+
     """
 
     version = ctypes.c_int()
@@ -1556,7 +1561,7 @@ def cudaRuntimeGetVersion() -> int:
 
 try:
     _cudart_version = cudaRuntimeGetVersion()
-except BaseException:
+except Exception:  # noqa: BLE001
     _cudart_version = 99999
 
 

@@ -112,6 +112,7 @@ class Utils(Base):
         Returns:
             A list of tuples, where each tuple contains:
             (filename, offset_in_file, num_samples_from_file).
+
         """
         i = local_offset // images_per_file
         offset_in_file = local_offset - i * images_per_file
@@ -135,6 +136,7 @@ class Utils(Base):
 
         Returns:
             A numpy array representing the RGB image in CHW format.
+
         """
         assert Image, "pillow required"
         with Image.open(fp=fp) as image:
@@ -156,6 +158,7 @@ class Utils(Base):
 
         Returns:
             A numpy array representing the grayscale image in CHW format.
+
         """
         assert Image, "pillow required"
         with Image.open(fp=fp) as image:

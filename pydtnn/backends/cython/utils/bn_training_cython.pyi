@@ -2,7 +2,7 @@
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims, _npDT_2Dims
 
-def bn_training_fwd_cython[T: _npDT](  # noqa: D103,E302
+def bn_training_fwd_cython[T: _npDT](  # noqa: E302
     x: _npDT_2Dims[T],
     y: _npDT_2Dims[T],
     xn: _npDT_2Dims[T],
@@ -32,9 +32,10 @@ def bn_training_fwd_cython[T: _npDT](  # noqa: D103,E302
 
     Note:
         It's never used.
+
     """
 
-def bn_training_bwd_cython[T: _npDT](  # noqa: D103,E302
+def bn_training_bwd_cython[T: _npDT](  # noqa: E302
     dx: _npDT_2Dims[T],
     dy: _npDT_2Dims[T],
     xn: _npDT_2Dims[T],
@@ -57,4 +58,5 @@ def bn_training_bwd_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The output will be stored in "dx".
+
     """

@@ -9,7 +9,7 @@ from pydtnn.backends.numpy.abstract.base import BaseNumpy
 __all__ = ("LayerableNumpy",)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class LayerableNumpy(Layerable[np.ndarray], BaseNumpy):

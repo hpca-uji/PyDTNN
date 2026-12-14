@@ -29,6 +29,7 @@ def googlenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
 
     Returns:
         A sequence of layers representing the GoogleNet model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -63,13 +64,17 @@ def googlenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
                     [
                         [
                             # 1x1 conv branch
-                            Conv2D(nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform),
+                            Conv2D(
+                                nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform
+                            ),
                             BatchNormalization(),
                             Relu(),
                         ],
                         [  # 1x1 conv -> 3x3 conv branch
                             Conv2D(
-                                nfilters=n3x3red, filter_shape=(1, 1), weights_initializer=he_uniform
+                                nfilters=n3x3red,
+                                filter_shape=(1, 1),
+                                weights_initializer=he_uniform,
                             ),
                             BatchNormalization(),
                             Relu(),
@@ -84,7 +89,9 @@ def googlenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
                         ],
                         [  # 1x1 conv -> 5x5 conv branch
                             Conv2D(
-                                nfilters=n5x5red, filter_shape=(1, 1), weights_initializer=he_uniform
+                                nfilters=n5x5red,
+                                filter_shape=(1, 1),
+                                weights_initializer=he_uniform,
                             ),
                             BatchNormalization(),
                             Relu(),

@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from pydtnn.tracers.simple_tracer import SimpleTracer
 from pydtnn.tracers.abstract.base import StreamType
+from pydtnn.tracers.simple_tracer import SimpleTracer
 from pydtnn.utils.pmlib import PMLib
 
 __all__ = ("PmlibTracer",)
@@ -44,6 +44,7 @@ class PmlibTracer(SimpleTracer):
             pmlib_server_ip: IP address of the PMLib server.
             pmlib_port: Port of the PMLib server.
             pmlib_device: Device identifier for power monitoring.
+
         """
         super().__init__(tracing, output_filename, comm)
         if self.rank == 0:
@@ -70,6 +71,7 @@ class PmlibTracer(SimpleTracer):
             evt_type_val: The type of the event.
             evt_val: The value of the event (0 indicates end of event).
             stream: Optional CUDA stream.
+
         """
         super()._emit_event(evt_type_val, evt_val, stream)
         if evt_val != 0:
@@ -85,6 +87,7 @@ class PmlibTracer(SimpleTracer):
 
         Returns:
             The formatted header string.
+
         """
         output = super()._output_header()
         output += ";Joules"
@@ -103,6 +106,7 @@ class PmlibTracer(SimpleTracer):
 
         Returns:
             The formatted row string.
+
         """
         output = super()._output_row(event_type_value, event_value) + ";"
         assert self.pmlib.len_lines

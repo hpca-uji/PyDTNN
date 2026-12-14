@@ -18,6 +18,7 @@ def select(name: str) -> type[Scheduler]:
 
     Returns:
         The scheduler class type.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

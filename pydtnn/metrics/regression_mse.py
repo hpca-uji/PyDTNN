@@ -10,5 +10,5 @@ __all__ = ("RegressionMSE",)
 logger = logging.getLogger(__name__)
 
 
-class RegressionMSE[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class RegressionMSE[T: Array](Metric[T]):
     """Computes the Mean Squared Error (MSE) for regression tasks."""

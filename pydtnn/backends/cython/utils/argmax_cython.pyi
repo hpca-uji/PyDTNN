@@ -4,7 +4,7 @@ import numpy as _np
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims, _npDT_2Dims
 
-def argmax_cython[T: _npDT](  # noqa: D103,E302
+def argmax_cython[T: _npDT](  # noqa: E302
     x: _npDT_2Dims[T],
     maxv: _npDT_1Dims[T],
     amax: _npDT_1Dims[_np.int32],
@@ -27,4 +27,5 @@ def argmax_cython[T: _npDT](  # noqa: D103,E302
             or [T: npDT](rng, amax) if not.
 
         Implicit: maxv.
+
     """

@@ -6,9 +6,9 @@ PyDTNN layers and their corresponding PyTorch implementations.
 """
 
 import logging
-from typing import Any
-# import unittest
+from typing import Any, ClassVar
 
+# import unittest
 import numpy as np
 import torch
 from torch.nn import Module
@@ -103,6 +103,8 @@ class PytorchLayerParams(ParamsTestTorchAbstract):
     def asdict(self) -> dict[str, Any]:
         """Returns the parameters as a dictionary."""
         return self.__dict__
+
+
 # PyTorch models
 
 
@@ -140,7 +142,7 @@ class TorchAdditionBlock(torch.nn.Module):
                 stride=PARAMS.conv2d_stride,
                 dilation=PARAMS.conv2d_dilation,
             ),
-            torch.nn.ReLU()
+            torch.nn.ReLU(),
         )
         self.block2 = torch.nn.Sequential(
             torch.nn.Conv2d(
@@ -178,7 +180,7 @@ class TorchConcatenationBlock(torch.nn.Module):
                 stride=PARAMS.conv2d_stride,
                 dilation=PARAMS.conv2d_dilation,
             ),
-            torch.nn.ReLU()
+            torch.nn.ReLU(),
         )
         self.block2 = torch.nn.Sequential(
             torch.nn.Conv2d(
@@ -249,8 +251,8 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
 
     rtol_default = 1e-4  # 1e-10  # 1e-4
     atol_default = 1e-4  # 1e-10  # 1e-4
-    rtol_dict = {}  # BatchNormalization: 1e-5, Conv2D: 1e-5,
-    atol_dict = {}  # BatchNormalization: 1e-4, Conv2D: 1e-5,
+    rtol_dict: ClassVar = {}  # BatchNormalization: 1e-5, Conv2D: 1e-5,
+    atol_dict: ClassVar = {}  # BatchNormalization: 1e-4, Conv2D: 1e-5,
 
     def setUp(self) -> None:
         """Sets up the test environment."""
@@ -291,11 +293,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
             else:
                 _grad = grad
 
-            torch_grad.copy_(
-                torch.from_numpy(_grad)
-                .to(torch.device("cpu"))
-                .float()
-            )
+            torch_grad.copy_(torch.from_numpy(_grad).to(torch.device("cpu")).float())
 
     @staticmethod
     def copy_grad_vars(model_pydtnn: Model, model_torch: torch.nn.Module) -> None:
@@ -309,7 +307,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         if isinstance(layers[0], Identity):
             layers.pop(0)
 
-        torch_layers = list()
+        torch_layers = []
         list_children = list(model_torch.children())
         if len(list_children) == 0:
             torch_layers.append(model_torch)
@@ -326,7 +324,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                 torch_layer = torch_layers[i]
                 match layer:
                     case Conv2D() | Conv2DDepthwise():
-                        for grad_var in layer.grad_vars.keys():
+                        for grad_var in layer.grad_vars:
                             grad: np.ndarray = getattr(layer, grad_var)
                             if grad_var == Parameters.WEIGHTS and grad is not None:
                                 grad = format_transpose(
@@ -334,12 +332,13 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                                     {TensorFormat.NHWC: "ihwo", TensorFormat.NCHW: "oihw"}[
                                         model_pydtnn.tensor_format
                                     ],
-                                    "oihw")
+                                    "oihw",
+                                )
                             PytorchLayerTestCase._copy_grad_vars(grad, grad_var, torch_layer)
                     case Flatten():
                         continue
                     case _:
-                        for grad_var in layer.grad_vars.keys():
+                        for grad_var in layer.grad_vars:
                             grad: np.ndarray = getattr(layer, grad_var)
                             PytorchLayerTestCase._copy_grad_vars(grad, grad_var, torch_layer)
 
@@ -355,8 +354,10 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         self,
         values_torch: list[tuple[Module, tuple[torch.Tensor, ...] | torch.Tensor]],
         values_pydtnn: list[tuple[Layerable, np.ndarray | TensorArray]],
-    ) -> tuple[list[tuple[Module, tuple[torch.Tensor, ...] | torch.Tensor]],
-               list[tuple[Layerable, np.ndarray | TensorArray]]]:
+    ) -> tuple[
+        list[tuple[Module, tuple[torch.Tensor, ...] | torch.Tensor]],
+        list[tuple[Layerable, np.ndarray | TensorArray]],
+    ]:
         """Method to pick the right backward's values to test."""
         # NOTE: Removing the "LogSoftmax layer"
         values_pydtnn.pop(0)
@@ -366,15 +367,17 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         self,
         values_torch: dict[int, dict[str, tuple[torch.nn.Module, np.ndarray | None]]],
         values_pydtnn: dict[int, tuple[Layerable, dict[str, np.ndarray | None]]],
-    ) -> tuple[dict[int, dict[str, tuple[torch.nn.Module, np.ndarray | None]]],
-               dict[int, tuple[Layerable, dict[str, np.ndarray | None]]]]:
+    ) -> tuple[
+        dict[int, dict[str, tuple[torch.nn.Module, np.ndarray | None]]],
+        dict[int, tuple[Layerable, dict[str, np.ndarray | None]]],
+    ]:
         """Method to pick the right grad_vars's values to test."""
         return (values_torch, values_pydtnn)
 
     def compare_optimizer_mod_values(
         self,
         torch_params: dict[int, dict[str, np.ndarray | None]],
-        pydtnn_params: dict[int, dict[str, np.ndarray | None]]
+        pydtnn_params: dict[int, dict[str, np.ndarray | None]],
     ) -> tuple[dict[int, dict[str, np.ndarray | None]], dict[int, dict[str, np.ndarray | None]]]:
         """Method to pick the optimizer's values to test."""
         return (torch_params, pydtnn_params)
@@ -383,7 +386,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         self,
         values_torch: list[tuple[Module, torch.Tensor]],
         values_pydtnn: list[tuple[Layerable, np.ndarray | TensorArray]],
-        round: int
+        round: int,
     ) -> None:
         """Method to adapt the forward outputs to the test."""
         values_torch, values_pydtnn = self.compare_forward_mod_values(values_torch, values_pydtnn)
@@ -394,22 +397,21 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         values_torch: list[tuple[Module, tuple[torch.Tensor, ...] | torch.Tensor]],
         values_pydtnn: list[tuple[Layerable, np.ndarray | TensorArray]],
         round: int,
-        off_set_pydtnn: int = 0
+        off_set_pydtnn: int = 0,
     ) -> None:
         """Method to adapt the backward outputs to the test."""
         values_torch, values_pydtnn = self.compare_backward_mod_values(values_torch, values_pydtnn)
-        return super().compare_backward(values_torch, values_pydtnn, round, off_set_pydtnn=off_set_pydtnn)
+        return super().compare_backward(
+            values_torch, values_pydtnn, round, off_set_pydtnn=off_set_pydtnn
+        )
 
-    def compare_grad_vars(
-        self,
-        torch_model: Module,
-        pydtnn_model: Model,
-        round: int
-    ) -> None:
+    def compare_grad_vars(self, torch_model: Module, pydtnn_model: Model, round: int) -> None:
         """Method to adapt the grad_vars to the test."""
         torch_gradients = self.get_torch_grad_parameters_values(torch_model)
         pydtnn_gradients = self.get_pydtnn_grad_vars_values(pydtnn_model)
-        torch_gradients, pydtnn_gradients = self.compare_grad_vars_mod_values(torch_gradients, pydtnn_gradients)
+        torch_gradients, pydtnn_gradients = self.compare_grad_vars_mod_values(
+            torch_gradients, pydtnn_gradients
+        )
         return super()._compare_grad_vars(torch_gradients, pydtnn_gradients, round)
 
     def compare_optimizer_parameters(
@@ -438,7 +440,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                             stride=PARAMS.conv2d_stride,
                             dilation=PARAMS.conv2d_dilation,
                         ),
-                        Relu()
+                        Relu(),
                     ],
                     [
                         Conv2D(
@@ -448,10 +450,10 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                             stride=PARAMS.conv2d_stride,
                             dilation=PARAMS.conv2d_dilation,
                         )
-                    ]
+                    ],
                 ],
             ),
-            Flatten()
+            Flatten(),
         ]
 
         model_torch = TorchAdditionBlock()
@@ -478,7 +480,7 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                             stride=PARAMS.conv2d_stride,
                             dilation=PARAMS.conv2d_dilation,
                         ),
-                        Relu()
+                        Relu(),
                     ],
                     [
                         Conv2D(
@@ -488,19 +490,17 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                             stride=PARAMS.conv2d_stride,
                             dilation=PARAMS.conv2d_dilation,
                         )
-                    ]
+                    ],
                 ],
             ),
-            Flatten()
+            Flatten(),
         ]
         model_torch = TorchConcatenationBlock()
         model_pydtnn = PytorchLayerTestCase.initialize_pydtnn_model(
             pydtnn_layers, params=self.params, torch_model=model_torch
         )
         self.do_test_model(
-            model_pydtnn=model_pydtnn,
-            model_torch=model_torch,
-            model_name="ConcatenationBlock"
+            model_pydtnn=model_pydtnn, model_torch=model_torch, model_name="ConcatenationBlock"
         )
 
     # @unittest.skip("Work in progress.")
@@ -512,8 +512,12 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
         model_pydtnn = PytorchLayerTestCase.initialize_pydtnn_model(
             pydtnn_layers, params=self.params, torch_model=model_torch
         )
-        self.do_test_model(model_pydtnn=model_pydtnn, model_torch=model_torch,
-                           model_name="Arctanh", without_weighted_layers=True)
+        self.do_test_model(
+            model_pydtnn=model_pydtnn,
+            model_torch=model_torch,
+            model_name="Arctanh",
+            without_weighted_layers=True,
+        )
 
     # @unittest.skip("Work in progress.")
     def test_depthwise_pointwise(self) -> None:
@@ -529,10 +533,12 @@ class PytorchLayerTestCase(PytorchModelTestCaseAbstract):
                 padding=PARAMS.conv2d_depthwise_padding,
             ),
             Conv2DPointwise(nfilters=output_filt),
-            Flatten()
+            Flatten(),
         ]
         model_torch = TorchDepthPointConv()
         model_pydtnn = PytorchLayerTestCase.initialize_pydtnn_model(
             pydtnn_layers, params=self.params, torch_model=model_torch
         )
-        self.do_test_model(model_pydtnn=model_pydtnn, model_torch=model_torch, model_name="Depthwise-Pointwise")
+        self.do_test_model(
+            model_pydtnn=model_pydtnn, model_torch=model_torch, model_name="Depthwise-Pointwise"
+        )

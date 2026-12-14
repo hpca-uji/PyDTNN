@@ -29,6 +29,7 @@ def resnet50(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
 
     Returns:
         A sequence of layers representing the ResNet-50 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -82,7 +83,7 @@ def resnet50(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

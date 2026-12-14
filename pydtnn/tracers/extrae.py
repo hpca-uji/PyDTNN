@@ -28,6 +28,7 @@ class ExtraeTracer(Tracer):
 
         Args:
             tracing: Whether tracing is enabled.
+
         """
         super().__init__(tracing)
         self.pyextrae = None  # Declared here, will be initialized on enable_tracing()
@@ -43,6 +44,7 @@ class ExtraeTracer(Tracer):
 
         Args:
             model: The model instance to extract event types from.
+
         """
         super()._define_event_types(model)
         for event_type_value, event_type in self.event_types.items():
@@ -70,6 +72,7 @@ class ExtraeTracer(Tracer):
             evt_type: The event type identifier.
             val: The event value.
             stream: Optional stream identifier.
+
         """
         assert self.pyextrae
         self.pyextrae.eventandcounters(evt_type, val)
@@ -82,6 +85,7 @@ class ExtraeTracer(Tracer):
             evt: The event type identifier.
             val: The event value.
             stream: Optional stream identifier.
+
         """
         assert self.pyextrae
         self.pyextrae.neventandcounters(evt, val)

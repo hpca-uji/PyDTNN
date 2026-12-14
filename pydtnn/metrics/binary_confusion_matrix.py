@@ -10,5 +10,5 @@ __all__ = ("BinaryConfusionMatrix",)
 logger = logging.getLogger(__name__)
 
 
-class BinaryConfusionMatrix[T: Array](ConfusionMatrix[T]):  # noqa: D101 (generics not detected)
+class BinaryConfusionMatrix[T: Array](ConfusionMatrix[T]):
     """A confusion matrix implementation specifically for binary classification tasks."""

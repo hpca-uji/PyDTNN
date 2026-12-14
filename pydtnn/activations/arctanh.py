@@ -10,5 +10,5 @@ __all__ = ("Arctanh",)
 logger = logging.getLogger(__name__)
 
 
-class Arctanh[T: Array](Activation[T]):  # noqa: D101 (generics not detected)
+class Arctanh[T: Array](Activation[T]):
     """Arctanh activation layer that computes the inverse hyperbolic tangent of the input."""

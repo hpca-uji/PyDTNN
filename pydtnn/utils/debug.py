@@ -35,6 +35,7 @@ def debug_line(*args: Any) -> None:
 
     Args:
         *args: Variable length argument list to be printed alongside the trace.
+
     """
     log = print
 
@@ -56,6 +57,7 @@ def debug_stack(*args: Any, sep: str = "|") -> None:
     Args:
         *args: Variable length argument list to be printed alongside the trace.
         sep: Separator string used to join stack frames.
+
     """
     log = print
 
@@ -80,6 +82,7 @@ def debug_func(func: Callable) -> Callable:
 
     Returns:
         The wrapped function with tracing logic.
+
     """
     log = print
 
@@ -121,7 +124,7 @@ def traceback_context() -> Generator[None, Any]:
         faulthandler.enable(file)
         yield
     except Exception as exc:
-        TracebackException.from_exception(exc, capture_locals=True).print(file=file)  # noqa: DB100
+        TracebackException.from_exception(exc, capture_locals=True).print(file=file)
         raise
     else:
         path.unlink(missing_ok=True)

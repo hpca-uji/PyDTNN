@@ -10,5 +10,5 @@ __all__ = ("CategoricalMSE",)
 logger = logging.getLogger(__name__)
 
 
-class CategoricalMSE[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class CategoricalMSE[T: Array](Metric[T]):
     """Computes the Mean Squared Error between categorical predictions and targets."""

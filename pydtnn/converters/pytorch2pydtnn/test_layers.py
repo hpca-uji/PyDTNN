@@ -7,27 +7,24 @@ and internal state parameters against defined precision thresholds.
 """
 
 from collections.abc import Callable
+
+# from pydtnn.utils.best_of import BestOf
+from copy import deepcopy
+from math import prod
 from typing import Any
 
+import numpy as np
 import torch
 from torch import nn
 from torch.nn import Module as PyTorchModel
 
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.converters.pytorch2pydtnn.model_converter import convert_model
+from pydtnn.converters.pytorch2pydtnn.utils import TRANSPOSE_WEIGHTS_LAYERS
 from pydtnn.model import Model as PyDTNN_Model
 from pydtnn.model.base import ModelMode
-from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
-
-# from pydtnn.utils.best_of import BestOf
-
-from copy import deepcopy
-from math import prod
-
-import numpy as np
-
-from pydtnn.converters.pytorch2pydtnn.utils import TRANSPOSE_WEIGHTS_LAYERS
 from pydtnn.utils import rand
+from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
 __all__ = (
     "AdditionTestPyTorchModel",
@@ -158,7 +155,7 @@ class AdditionTestPyTorchModel(PyTorchModel):
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, dict]:
         """Performs a forward pass with addition operations."""
-        dict_forwards = dict()
+        dict_forwards = {}
         ro = self.op0(x)
         dict_forwards["AvgPool2d"] = ro
         r1 = self.op1(ro)
@@ -187,7 +184,7 @@ class ConcatTestPyTorchModel(PyTorchModel):
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, dict]:
         """Performs a forward pass with concatenation operations."""
-        dict_forwards = dict()
+        dict_forwards = {}
         ro = self.op0(x)
         dict_forwards["AdaptiveAvgPool2d"] = ro
         r1 = self.op1(ro)
@@ -251,14 +248,12 @@ def test_layers_gpu(model: PyDTNN_Model, dataset: np.ndarray) -> TensorArray:
         dtype,
         tensor_format=model.tensor_format,
         mem_type=MemoryType.GLOBAL if model.use_gpudirect else MemoryType.DEVICE,
-        fmt_type=FormatType.TENSOR
+        fmt_type=FormatType.TENSOR,
     )
 
     _dataset.set(dataset)
     print(
-        f"_dataset: {_dataset} | type(_dataset): {type(_dataset)} | _dataset.shape: {
-            _dataset.shape
-        }"
+        f"_dataset: {_dataset} | type(_dataset): {type(_dataset)} | _dataset.shape: {_dataset.shape}"
     )
 
     model.layers[0].y_batch = _dataset
@@ -303,8 +298,7 @@ def test_layers(
     # Must be only two layers: "Input" layer and the testing one.
     pydtnn_layer: Layerable = new_model.layers[-1]
     print(
-        "=============================\n== Checking Dataset Values"
-        " ==\n============================="
+        "=============================\n== Checking Dataset Values ==\n============================="
     )
 
     torch_dataset = torch.from_numpy(dataset).to(device)
@@ -314,11 +308,7 @@ def test_layers(
 
     pytorch_state_dict = pytorch_model.layer.state_dict()
 
-    pytorch_weights: None | torch.Tensor = (
-        pytorch_state_dict[PYTORCH_LAYER_WEIGHTS]
-        if PYTORCH_LAYER_WEIGHTS in pytorch_state_dict
-        else None
-    )
+    pytorch_weights: None | torch.Tensor = pytorch_state_dict.get(PYTORCH_LAYER_WEIGHTS, None)
     pydtnn_weights = pydtnn_layer.weights
 
     if isinstance(pydtnn_weights, TensorArray):
@@ -330,16 +320,10 @@ def test_layers(
     if there_are_pytorch_weigths and there_are_pydtnn_weights:
         pydtnn_weights = pydtnn_weights.T if name in TRANSPOSE_WEIGHTS_LAYERS else pydtnn_weights
         print(
-            f"weigths are all zeros: {
-                are_all_zeros(pytorch_weights.cpu().detach().numpy() - pydtnn_weights)
-            }"
+            f"weigths are all zeros: {are_all_zeros(pytorch_weights.cpu().detach().numpy() - pydtnn_weights)}"
         )
 
-    pytorch_biases: None | torch.Tensor = (
-        pytorch_state_dict[PYTORCH_LAYER_BIASES]
-        if PYTORCH_LAYER_BIASES in pytorch_state_dict
-        else None
-    )
+    pytorch_biases: None | torch.Tensor = pytorch_state_dict.get(PYTORCH_LAYER_BIASES, None)
     pydtnn_biases = pydtnn_layer.biases
 
     if isinstance(pydtnn_weights, TensorArray):
@@ -350,9 +334,7 @@ def test_layers(
 
     if there_are_pytorch_biases and there_are_pydtnn_biases:
         print(
-            f"biases are all zeros: {
-                are_all_zeros(pytorch_biases.cpu().detach().numpy() - pydtnn_biases)
-            }"
+            f"biases are all zeros: {are_all_zeros(pytorch_biases.cpu().detach().numpy() - pydtnn_biases)}"
         )
 
     print("=====================\n== Testing Forward ==\n=====================")
@@ -438,7 +420,7 @@ def test_add_and_concat(
     print(f"Max. value: {np.max(pydtnn_output)}")
     print(f"Median of the differences between outputs: {np.median(diff)}")
     print(f"Max. difference between outputs: {np.max(diff)}")
-    if False and not are_below_threshold:
+    if False:
         print(f"pytorch_output:\n{pytorch_output}")
         print(f"pydtnn_output:\n{pydtnn_output}")
         print(f"pytorch_output - pydtnn_output:\n{diff}")

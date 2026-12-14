@@ -13,7 +13,7 @@ __all__ = ("RegressionMAENumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class RegressionMAENumpy(RegressionMAE[np.ndarray], MetricNumpy):
@@ -42,6 +42,7 @@ class RegressionMAENumpy(RegressionMAE[np.ndarray], MetricNumpy):
 
         Returns:
             The calculated MAE as a float.
+
         """
         b = self.model.real_batch_size
         y_targ = np.asarray(y_targ[:b], dtype=self.model.dtype, order="C")

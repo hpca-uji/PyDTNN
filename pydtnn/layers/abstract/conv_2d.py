@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from pydtnn.activations.abstract.activation import Activation
 
 
-class AbstractConv2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class AbstractConv2D[T: Array](Layer[T]):
     """Base class for 2D convolutional layers providing common configuration and initialization logic."""
 
     def __init__(
@@ -33,7 +33,7 @@ class AbstractConv2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
         use_bias: bool = True,
         weights_initializer: InitializerFunc = glorot_uniform,
         biases_initializer: InitializerFunc = zeros,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the 2D convolutional layer parameters.
@@ -48,6 +48,7 @@ class AbstractConv2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
             use_bias: Whether to include a bias term.
             weights_initializer: Initializer function for weights.
             biases_initializer: Initializer function for biases.
+
         """
 
         super().__init__(shape)
@@ -88,6 +89,7 @@ class AbstractConv2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
         Args:
             prev_shape: Shape of the input tensor.
             x: Input tensor data.
+
         """
         super()._model_init(prev_shape, x)
         self.ci, self.hi, self.wi = self.model.decode_shape(prev_shape)
@@ -111,6 +113,7 @@ class AbstractConv2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             Dictionary containing layer configuration properties.
+
         """
         props = super()._show_props()
 

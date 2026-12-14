@@ -12,7 +12,7 @@ __all__ = ("PrecisionCupy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class PrecisionCupy(PrecisionNumpy, MetricCupy):
@@ -27,7 +27,8 @@ class PrecisionCupy(PrecisionNumpy, MetricCupy):
             self.false_negatives = self.model.memory.ndarray(self.temp_var_shape, dtype=self.dtype)
 
     def compute(self, y_pred: np.ndarray, y_targ: np.ndarray) -> float:
-        """Computes the precision score using GPU-accelerated operations.
+        """
+        Computes the precision score using GPU-accelerated operations.
 
         Args:
             y_pred: Predicted labels.
@@ -35,6 +36,7 @@ class PrecisionCupy(PrecisionNumpy, MetricCupy):
 
         Returns:
             The average precision score.
+
         """
         true_positives = self.true_positives
         false_positives = self.false_positives

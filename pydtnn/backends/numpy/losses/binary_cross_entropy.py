@@ -13,7 +13,7 @@ __all__ = ("BinaryCrossEntropyNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class BinaryCrossEntropyNumpy(BinaryCrossEntropy[np.ndarray], LossNumpy):
@@ -54,6 +54,7 @@ class BinaryCrossEntropyNumpy(BinaryCrossEntropy[np.ndarray], LossNumpy):
 
         Returns:
             A tuple containing the scalar loss and the gradient array.
+
         """
         assert len(y_targ.shape) == 2
 

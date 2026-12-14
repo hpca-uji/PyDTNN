@@ -43,6 +43,7 @@ class EarlyStopping(SchedulerWithLossOrMetric):
             patience (int): Number of epochs to wait for improvement before stopping.
             minimize (bool): Whether the metric should be minimized.
             verbose (bool): Whether to log status updates.
+
         """
         super().__init__(loss_or_metric, verbose, minimize)
         self.patience = patience
@@ -66,6 +67,7 @@ class EarlyStopping(SchedulerWithLossOrMetric):
         Args:
             train_loss_or_metrics: Array of training metrics.
             val_loss_or_metrics: Array of validation metrics.
+
         """
         idx = self._get_idx()
         self.epoch_count += 1
@@ -99,6 +101,7 @@ class EarlyStopping(SchedulerWithLossOrMetric):
 
         Returns:
             An initialized EarlyStopping scheduler.
+
         """
         return EarlyStopping(
             model.early_stopping_metric,

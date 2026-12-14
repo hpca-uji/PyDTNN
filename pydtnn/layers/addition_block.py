@@ -10,5 +10,5 @@ __all__ = ("AdditionBlock",)
 logger = logging.getLogger(__name__)
 
 
-class AdditionBlock[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class AdditionBlock[T: Array](AbstractBlockLayer[T]):
     """A layer that performs element-wise addition of input tensors."""

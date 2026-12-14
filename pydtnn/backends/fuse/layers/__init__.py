@@ -18,6 +18,7 @@ def select(name: str) -> type[LayerFuse]:
 
     Returns:
         The class type of the requested layer.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

@@ -20,6 +20,7 @@ def transformer_test(input_shape: ArrayShape, output_shape: ArrayShape) -> Seque
 
     Returns:
         A sequence of Layerable objects forming the model.
+
     """
     model = list[Layerable]()
     _ = model.append

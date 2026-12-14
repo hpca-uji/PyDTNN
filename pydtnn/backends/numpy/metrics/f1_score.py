@@ -15,7 +15,7 @@ __all__ = ("F1ScoreNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class F1ScoreNumpy(F1Score[np.ndarray], MetricNumpy):
@@ -60,6 +60,7 @@ class F1ScoreNumpy(F1Score[np.ndarray], MetricNumpy):
 
         Returns:
             The average F1 score across classes.
+
         """
         true_positives = self.true_positives
         false_positives = self.false_positives

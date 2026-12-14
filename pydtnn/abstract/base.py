@@ -16,7 +16,7 @@ if typing.TYPE_CHECKING:
     from pydtnn.model import base as model_module
 
 
-class Base[T: Array]:  # noqa: D101 (generics not detected)
+class Base[T: Array]:
     """Abstract base class for PyDTNN components that supports backend dispatching."""
 
     _backend: typing.Self

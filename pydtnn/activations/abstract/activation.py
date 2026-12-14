@@ -10,7 +10,7 @@ __all__ = ("Activation",)
 logger = logging.getLogger(__name__)
 
 
-class Activation[T: Array](Layerable[T]):  # noqa: D101 (generics not detected)
+class Activation[T: Array](Layerable[T]):
     """Base class for all activation layers in the PyDTNN framework."""
 
     def __init__(self, shape: ArrayShape = (1,)) -> None:
@@ -19,6 +19,7 @@ class Activation[T: Array](Layerable[T]):  # noqa: D101 (generics not detected)
 
         Args:
             shape: The expected shape of the input data.
+
         """
         super().__init__(shape)
 
@@ -29,6 +30,7 @@ class Activation[T: Array](Layerable[T]):  # noqa: D101 (generics not detected)
         Args:
             prev_shape: The shape of the output from the preceding layer.
             x: Optional input data for initialization.
+
         """
         super()._model_init(prev_shape, x)
         self.shape = prev_shape

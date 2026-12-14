@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from pydtnn.model import Model
 
 
-class Adam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
+class Adam[T: Array](Optimizer[T]):
     """
     Adam optimizer implementation.
 
@@ -43,6 +43,8 @@ class Adam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
             beta2: Exponential decay rate for the second moment estimates.
             epsilon: Small constant for numerical stability.
             decay: Learning rate decay factor.
+            decoupled_decay: Decoupled decay factor.
+
         """
         super().__init__(learning_rate=learning_rate)
         self.beta1: float = beta1
@@ -57,6 +59,7 @@ class Adam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A dictionary containing optimizer configuration parameters.
+
         """
         props = super()._show_props()
 
@@ -77,6 +80,7 @@ class Adam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             An initialized Adam optimizer.
+
         """
         return Adam(
             learning_rate=model.learning_rate,

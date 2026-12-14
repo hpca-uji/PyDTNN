@@ -5,8 +5,21 @@ from __future__ import annotations
 import torch
 from torch.nn import CrossEntropyLoss
 from torchmetrics import Accuracy, Metric
-from torchvision.models import (alexnet, densenet121, densenet169, densenet201, googlenet, resnet18,
-                                resnet34, resnet50, resnet101, resnet152, vgg11, vgg16, vgg19)
+from torchvision.models import (
+    alexnet,
+    densenet121,
+    densenet169,
+    densenet201,
+    googlenet,
+    resnet18,
+    resnet34,
+    resnet50,
+    resnet101,
+    resnet152,
+    vgg11,
+    vgg16,
+    vgg19,
+)
 
 from pydtnn.activations.softmax import Softmax
 from pydtnn.converters.pytorch2pydtnn.model_converter import convert_model
@@ -170,9 +183,7 @@ def get_model_layers(model: torch.nn.Module, name: str = "self") -> dict[str, to
         children = list(model.named_children())
         if len(children) > 0:
             for nom, module in children:
-                _get_model_layers(
-                    model=module, name=".".join([name, nom]), dict_modules=dict_modules
-                )
+                _get_model_layers(model=module, name=f"{name}.{nom}", dict_modules=dict_modules)
         else:
             dict_modules[name] = model
 
@@ -190,17 +201,17 @@ def pytorch_inference(
 ) -> None:
     """Runs inference on a PyTorch model and evaluates metrics."""
 
-    outputs_list = list()
-    labels_list = list()
+    outputs_list = []
+    labels_list = []
 
     print(f"metrics_list: {metrics_list}")
 
     if False:
         dict_layers = get_model_layers(model)
-        for n in dict_layers.keys():
+        for n in dict_layers:
             m = dict_layers[n]
 
-            def print_pre(module, x, *, name=n):
+            def print_pre(module, x, *, name=n) -> None:
                 print(f"Layer - {name}:")
                 if isinstance(x[0], list):
                     for elem in x[0]:
@@ -208,7 +219,7 @@ def pytorch_inference(
                 else:
                     print(f"\tx[0].size(): {x[0].size()}")
 
-            def print_post(module, args, output, *, name=n):
+            def print_post(module, args, output, *, name=n) -> None:
                 print(f"{name}:")
                 # print(f"output: {output}")
                 if isinstance(output[0], list):
@@ -256,7 +267,7 @@ def pydtnn_inference(
     model: PyDTNN_Model, metrics_list: list | None = None, dataset: Dataset | None = None
 ) -> None:
     """Runs inference on a PyDTNN model and prints reports."""
-    metrics_list = [f for f in model.metrics] if metrics_list is None else metrics_list
+    metrics_list = list(model.metrics) if metrics_list is None else metrics_list
     model.dataset = dataset if dataset is not None else model.dataset
     model.show()
     model.evaluate()

@@ -10,7 +10,7 @@ __all__ = ("Identity",)
 logger = logging.getLogger(__name__)
 
 
-class Identity[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class Identity[T: Array](Layer[T]):
     """Represents the identity layer of a neural network."""
 
     def __init__(self, shape: ArrayShape = ()) -> None:
@@ -19,6 +19,7 @@ class Identity[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
 
         Args:
             shape (tuple): The shape of the input data.
+
         """
         super().__init__(shape)
 

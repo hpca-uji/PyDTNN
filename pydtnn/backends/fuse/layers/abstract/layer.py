@@ -26,6 +26,7 @@ class LayerFuse(Layer[np.ndarray]):
         Args:
             *args: Variable length argument list.
             **kwargs: Arbitrary keyword arguments. Supports 'from_parent' to initialize from an existing state.
+
         """
         parents = kwargs.pop("parents")
 

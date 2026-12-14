@@ -25,6 +25,7 @@ class BestOfProfiler:
         Args:
             header (str): Header string for output reporting.
             best_method (BestOf): The BestOf instance containing alternatives to profile.
+
         """
         self.header = header
         self.best_method = best_method
@@ -36,6 +37,7 @@ class BestOfProfiler:
         Args:
             *args: Positional arguments passed to the methods.
             **kwargs: Keyword arguments passed to the methods.
+
         """
 
         # First run
@@ -45,13 +47,10 @@ class BestOfProfiler:
         for i in range(self.best_method.total_alternatives):
             outputs.append(self.best_method(*args, **kwargs))
             logger.info(".")
-            if i > 0:
-                if isinstance(outputs[0], np.ndarray):
-                    name_0 = self.best_method.alternatives[0][0]
-                    name_i = self.best_method.alternatives[i][0]
-                    assert np.allclose(outputs[0], outputs[-1]), (
-                        f"{name_0} and {name_i} outputs differ"
-                    )
+            if i > 0 and isinstance(outputs[0], np.ndarray):
+                name_0 = self.best_method.alternatives[0][0]
+                name_i = self.best_method.alternatives[i][0]
+                assert np.allclose(outputs[0], outputs[-1]), f"{name_0} and {name_i} outputs differ"
 
         # Rest runs
         logger.info(" \nNext runs (getting times)")

@@ -51,13 +51,14 @@ def matmul_gpu(
         c: Pointer to matrix C.
         ldc: Leading dimension of C.
         dtype: Data type of the matrices.
+
     """
     try:
         gemm = {np.dtype(np.float32): cublas.cublasSgemm, np.dtype(np.float64): cublas.cublasDgemm}[
             dtype
         ]
     except KeyError:
-        logger.error("I cannot handle %s type!\n" % dtype.__name__)
+        logger.error(f"I cannot handle {dtype.__name__} type!\n")
     else:
         gemm(
             handle,
@@ -109,12 +110,13 @@ def matvec_gpu(
         c: Pointer to vector y.
         ldc: Stride of vector y.
         dtype: Data type of the matrix and vectors.
+
     """
     try:
         gemv = {np.dtype(np.float32): cublas.cublasSgemv, np.dtype(np.float64): cublas.cublasDgemv}[
             dtype
         ]
     except KeyError:
-        logger.error("I cannot handle %s type!\n" % dtype.__name__)
+        logger.error(f"I cannot handle {dtype.__name__} type!\n")
     else:
         gemv(handle, trans_a, m, n, dtype.type(alpha), a, lda, b, ldb, dtype.type(beta), c, ldc)

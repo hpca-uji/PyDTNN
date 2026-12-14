@@ -27,6 +27,7 @@ class MetricPycuda(Metric[TensorArray], BasePycuda):
 
         Args:
             eps (float): Small value to prevent division by zero.
+
         """
         super().__init__(eps)
         # NOTE: The following attributes will be initializated later.
@@ -45,6 +46,7 @@ class MetricPycuda(Metric[TensorArray], BasePycuda):
 
         Returns:
             Function: The compiled PyCUDA kernel function.
+
         """
         self.defines_replaces = {'"TYPE"': DTYPE2CTYPE[self.dtype]}
         self.kernel = self._get_kernel()

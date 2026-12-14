@@ -19,10 +19,8 @@ SECONDS_TO_SLEEP = 2
 
 print("Set server and lines...")
 pmlib = PMLib(SERVER_IP, SERVER_PORT)
-#
 print(f"{pmlib.server.server_ip=}")
 print(f"{pmlib.server.port=}")
-#
 print(f"{pmlib.lines.__bits=} ({int.from_bytes(pmlib.lines.__bits, byteorder='little'):032b})")
 print()
 
@@ -70,6 +68,7 @@ def print_joules(start_time: float, end_time: float) -> None:
     Args:
         start_time (float): The beginning of the time interval.
         end_time (float): The end of the time interval.
+
     """
     print(f"Computing joules between {start_time:f} and {end_time:f}...")
     joules = pmlib.get_joules(start_time, end_time, debug=True)

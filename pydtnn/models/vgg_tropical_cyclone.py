@@ -25,6 +25,7 @@ def vgg_cyclone(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
 
     Returns:
         A sequence of layers defining the VGG-cyclone architecture.
+
     """
     model = list[Layerable]()
     _ = model.append

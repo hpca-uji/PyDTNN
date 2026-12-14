@@ -6,6 +6,7 @@ from typing import Any
 import numpy as np
 
 import pydtnn.converters.onnx2pydtnn.constants as cons
+
 # Functionality imports
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.utils.constants import ArrayShape
@@ -39,6 +40,7 @@ def Add(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured AdditionBlock layer.
+
     """
 
     # TODO: from print to "log - debug" or somthing like that.
@@ -59,6 +61,7 @@ def AveragePool(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured AveragePool2D layer.
+
     """
 
     # Onnx attributes names from: https://onnx.ai/onnx/operators/onnx__AveragePool.html
@@ -75,7 +78,7 @@ def AveragePool(info: dict[str, Any]) -> Layerable:
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
 
     dict_attributes = info[cons.CONST_ATTRIBUTES]
-    args = dict()
+    args = {}
 
     if ONNX_COUNT_DILATATIONS in dict_attributes:
         args[PYDTNN_DILATION] = dict_attributes[ONNX_COUNT_DILATATIONS]
@@ -103,6 +106,7 @@ def BatchNormalization(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured BatchNormalization layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
 
@@ -114,7 +118,7 @@ def BatchNormalization(info: dict[str, Any]) -> Layerable:
     PYDTNN_EPSILON = "epsilon"
     PYDTNN_MOMENTUM = "momentum"
 
-    args = dict()
+    args = {}
     dict_attributes = info[cons.CONST_ATTRIBUTES]
 
     if ONNX_EPSILON in dict_attributes:
@@ -139,6 +143,7 @@ def Concat(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured ConcatenationBlock layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
     # Onnx attributes names from: https://onnx.ai/onnx/operators/onnx__Concat.html#l-onnx-doc-concat
@@ -162,6 +167,7 @@ def Conv(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured Conv2D layer.
+
     """
 
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
@@ -179,7 +185,7 @@ def Conv(info: dict[str, Any]) -> Layerable:
     PYDTNN_PADDING = "padding"
     PYDTNN_STRIDE = "stride"
 
-    args = dict()
+    args = {}
     dict_attributes = info[cons.CONST_ATTRIBUTES]
 
     if ONNX_COUNT_DILATATIONS in dict_attributes:
@@ -218,6 +224,7 @@ def Dropout(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured Dropout layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
     # Onnx attributes names from: https://onnx.ai/onnx/operators/onnx__Dropout.html#l-onnx-doc-dropout
@@ -263,6 +270,7 @@ def Flatten(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured Flatten layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
     # Source: https://onnx.ai/onnx/operators/onnx__Flatten.html
@@ -285,6 +293,7 @@ def Gemm(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured FC layer with custom forward and initialization logic.
+
     """
 
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
@@ -308,10 +317,10 @@ def Gemm(info: dict[str, Any]) -> Layerable:
 
     dict_attributes = info[cons.CONST_ATTRIBUTES]
 
-    alpha = dict_attributes[ONNX_ALPHA] if ONNX_ALPHA in dict_attributes else 1.0
-    beta = dict_attributes[ONNX_BETA] if ONNX_BETA in dict_attributes else 1.0
-    transA = dict_attributes[ONNX_TRANS_A] if ONNX_TRANS_A in dict_attributes else None
-    transB = dict_attributes[ONNX_TRANS_B] if ONNX_TRANS_B in dict_attributes else None
+    alpha = dict_attributes.get(ONNX_ALPHA, 1.0)
+    beta = dict_attributes.get(ONNX_BETA, 1.0)
+    transA = dict_attributes.get(ONNX_TRANS_A, None)
+    transB = dict_attributes.get(ONNX_TRANS_B, None)
 
     # TODO: make this programming terrorism into an actual class or classes
     from pydtnn.layers.fc import FC
@@ -362,6 +371,7 @@ def GlobalAveragePool(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured AveragePool2D layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
     # 1.- Onnx documentation: https://onnx.ai/onnx/operators/onnx__GlobalAveragePool.html
@@ -370,7 +380,7 @@ def GlobalAveragePool(info: dict[str, Any]) -> Layerable:
     PYDTNN_POOL_SHAPE = "pool_shape"
     PYDTNN_STRIDE = "stride"
 
-    args = dict()
+    args = {}
 
     operations = info[cons.CONST_PREV_LAYERS]
     _input = info[cons.CONST_INPUTS][0]  # It should be a list with only one input
@@ -398,6 +408,7 @@ def MaxPool(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured MaxPool2D layer.
+
     """
     print("------")
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
@@ -417,7 +428,7 @@ def MaxPool(info: dict[str, Any]) -> Layerable:
     print("DEBUG")  # TODO: ¡¡BORRAR!!
 
     dict_attributes = info[cons.CONST_ATTRIBUTES]
-    args = dict()
+    args = {}
 
     if ONNX_COUNT_DILATATIONS in dict_attributes:
         args[PYDTNN_DILATION] = dict_attributes[ONNX_COUNT_DILATATIONS]
@@ -446,6 +457,7 @@ def Mul(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured _Mul layer.
+
     """
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
 
@@ -461,7 +473,7 @@ def Mul(info: dict[str, Any]) -> Layerable:
         def initialize_block_layer(self) -> None:
             """Initializes the block layer by verifying output shapes and setting the layer shape."""
             super().initialize_block_layer()
-            assert all([o == self.out_shapes[0] for o in self.out_shapes])
+            assert all(o == self.out_shapes[0] for o in self.out_shapes)
             self.shape = self.out_shapes[0]
 
         def forward(self, x: np.ndarray) -> np.ndarray:
@@ -473,6 +485,7 @@ def Mul(info: dict[str, Any]) -> Layerable:
 
             Returns:
                 The result of the element-wise multiplication across paths.
+
             """
             paths = [x] * len(self.paths)
             for i, p in enumerate(self.paths):
@@ -493,6 +506,7 @@ def Mul(info: dict[str, Any]) -> Layerable:
 
             Returns:
                 The gradient of the input.
+
             """
             dx = [dy] * len(self.paths)
             for i, p in enumerate(self.paths):
@@ -518,6 +532,7 @@ def Relu(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured Relu layer.
+
     """
     # ONNX info: https://onnx.ai/onnx/operators/onnx__Relu.html
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
@@ -538,6 +553,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
 
     Returns:
         A configured _Unsqueeze layer.
+
     """
     # Onnx information: https://onnx.ai/onnx/operators/onnx__Unsqueeze.html
     print(f"attributes: {info[cons.CONST_ATTRIBUTES]}")
@@ -566,6 +582,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
             Args:
                 shape: Initial shape of the layer.
                 axis: Axes to expand.
+
             """
             super().__init__(shape)
             self.axis = axis
@@ -576,6 +593,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
 
             Args:
                 prev_shape: Shape of the previous layer.
+
             """
             super()._model_init(prev_shape, x)
             self.shape = self.forward(
@@ -586,7 +604,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
         def initialize_block_layer(self) -> None:
             """Initializes the block layer by verifying output shapes."""
             super().initialize_block_layer()
-            assert all([o == self.out_shapes[0] for o in self.out_shapes])
+            assert all(o == self.out_shapes[0] for o in self.out_shapes)
             self.shape = self.out_shapes[0]
 
         def forward(self, x: np.ndarray) -> np.ndarray:
@@ -598,6 +616,7 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
 
             Returns:
                 The expanded tensor.
+
             """
             return expand_dims(x, axis=self.axis)
 

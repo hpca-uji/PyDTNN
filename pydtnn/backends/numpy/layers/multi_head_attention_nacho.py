@@ -21,7 +21,7 @@ __all__ = ("MultiHeadAttentionNachoNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class MultiHeadAttentionNachoNumpy(MultiHeadAttentionNacho[np.ndarray], AbstractBlockLayerNumpy):

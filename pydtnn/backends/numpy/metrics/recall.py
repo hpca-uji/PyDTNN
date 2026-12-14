@@ -14,7 +14,7 @@ __all__ = ("RecallNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 # from pydtnn.backends.numpy.utils.div_arrays_set_if_zero import div_arrays_set_if_zero
 
@@ -56,6 +56,7 @@ class RecallNumpy(Recall[np.ndarray], MetricNumpy):
 
         Returns:
             The average recall score.
+
         """
         true_positives = self.true_positives
         false_negatives = self.false_negatives

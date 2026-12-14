@@ -24,7 +24,7 @@ class CategoricalHingePycuda(CategoricalHinge[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.res.nbytes
         self.local_res = TensorArray.zeros(
@@ -32,12 +32,13 @@ class CategoricalHingePycuda(CategoricalHinge[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_res.nbytes
 
     def compute(self, y_pred: TensorArray, y_targ: TensorArray) -> float:
-        """Computes the categorical hinge loss between predictions and targets.
+        """
+        Computes the categorical hinge loss between predictions and targets.
 
         Args:
             y_pred: Predicted tensor values.
@@ -45,6 +46,7 @@ class CategoricalHingePycuda(CategoricalHinge[TensorArray], MetricPycuda):
 
         Returns:
             The computed categorical hinge loss as a float.
+
         """
         n = self.model.real_batch_size
 

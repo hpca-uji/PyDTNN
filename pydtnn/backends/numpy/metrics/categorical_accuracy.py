@@ -42,6 +42,7 @@ class CategoricalAccuracyNumpy(CategoricalAccuracy[np.ndarray], MetricNumpy):
 
         Returns:
             The calculated accuracy as a percentage.
+
         """
         y_targ = np.asarray(y_targ, dtype=self.model.dtype, order="C")
         b = self.model.real_batch_size

@@ -23,6 +23,7 @@ def simplemlp(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
 
     Returns:
         A sequence of layers forming the MLP.
+
     """
     model = list[Layerable]()
     _ = model.append

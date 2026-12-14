@@ -54,6 +54,7 @@ class ModelCheckpoint(SchedulerWithLossOrMetric):
                                         regardless of performance improvement.
             minimize (bool): Whether the metric should be minimized.
             verbose (bool): If True, logs checkpointing actions to the console/logger.
+
         """
         super().__init__(loss_or_metric, verbose, minimize)
         self.epoch_count = self.best_epoch = 0
@@ -80,6 +81,7 @@ class ModelCheckpoint(SchedulerWithLossOrMetric):
                         in the current epoch.
             val_loss: A NumPy array containing the validation loss values for each batch
                       in the current epoch.
+
         """
         idx = self._get_idx()  # Determine the index for the monitored metric
         self.epoch_count += 1
@@ -124,6 +126,7 @@ class ModelCheckpoint(SchedulerWithLossOrMetric):
 
         Returns:
             A configured `ModelCheckpoint` instance ready to be used in training.
+
         """
         return ModelCheckpoint(
             model.model_checkpoint_metric,

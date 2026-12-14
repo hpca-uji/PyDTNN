@@ -26,6 +26,7 @@ def alexnet_cifar10(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequen
 
     Returns:
         A sequence of Layerable objects representing the model architecture.
+
     """
     model = list[Layerable]()
     _ = model.append

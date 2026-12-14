@@ -26,7 +26,7 @@ try:
 
     FANCY = can_colorize()  # pyright: ignore[reportConstantRedefinition]
     FANCY = can_colorize(file=sys.stderr)  # pyright: ignore[reportCallIssue, reportConstantRedefinition]
-except Exception:
+except Exception:  # noqa: BLE001,S110
     pass
 
 

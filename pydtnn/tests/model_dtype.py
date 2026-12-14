@@ -32,13 +32,13 @@ class ModelDTypeTestCase(ModelTestCase):
 
     rtol_default = 1e-4
     atol_default = 1e-5
-    rtol_dict = {
+    rtol_dict = {  # noqa: RUF012
         AdditionBlock: 5e-3,
         ConcatenationBlock: 1e-1,
         BatchNormalization: 1e-5,
         Conv2D: 1e-4,
     }
-    atol_dict = {
+    atol_dict = {  # noqa: RUF012
         AdditionBlock: 5e-3,
         ConcatenationBlock: 1e-1,
         Conv2D: 1e-5,
@@ -58,6 +58,7 @@ class ModelDTypeTestCase(ModelTestCase):
 
         Raises:
             unittest.SkipTest: If the model is incompatible with the dataset.
+
         """
         # CPU model with float64
         params = Params()

@@ -10,8 +10,12 @@ import numpy as np
 from pydtnn.datasets.abstract import Dataset
 from pydtnn.model.base import SyncAlgorithm, SyncParticipation
 from pydtnn.model.state import State
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT,
-                                            PYDTNN_MDL_EVENTS, MdlEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    MdlEventEnum,
+)
 from pydtnn.utils.constants import Array, SyncMode
 
 if TYPE_CHECKING:
@@ -22,11 +26,8 @@ __all__ = ("Sync",)
 logger = logging.getLogger(__name__)
 
 
-class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
-    """
-    Base class for distributed synchronization operations, providing methods for
-    encoding, decoding, and performing collective communication reductions.
-    """
+class Sync[T: Array](State[T]):
+    """Distributed synchronization operations"""
 
     def _model_init(self) -> None:
         super()._model_init()
@@ -46,6 +47,7 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The processed array ready for synchronization.
+
         """
         data *= self.rank_weight
 
@@ -66,6 +68,7 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The decoded numpy array.
+
         """
 
         if self.crypt:
@@ -85,9 +88,11 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The reduced data array.
+
         """
         assert self.comm is not None, "Reduce without communicator"
         from pydtnn.libs.mpi import MPI  # NOTE: differ import until comm validated
+
         if self.use_mpi_buffers:
             self.comm.Allreduce(MPI.IN_PLACE, data, op=MPI.SUM)
         else:
@@ -103,9 +108,11 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The MPI request object for the operation.
+
         """
         assert self.comm is not None, "Reduce without communicator"
         from pydtnn.libs.mpi import MPI  # NOTE: differ import until comm validated
+
         if self.use_mpi_buffers:
             req = self.comm.Iallreduce(MPI.IN_PLACE, data, op=MPI.SUM)
         else:
@@ -122,6 +129,7 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The reduced data array.
+
         """
         if (response := request.wait()) is not None:
             data = response
@@ -172,8 +180,10 @@ class Sync[T: Array](State[T]):  # noqa: D101 (generics not detected)
         self._model_reduce_async(mode)
         self._model_reduce_wait(mode)
 
-    def _compute_rank_weight(self, part: Dataset.Part, mask: list[int] = []) -> float:
+    def _compute_rank_weight(self, part: Dataset.Part, mask: list[int] | None = None) -> float:
         """Calculates the weight contribution of the current rank based on dataset participation."""
+        if mask is None:
+            mask = []
         if not mask:
             mask = [1 for _ in range(self.comm_size)]
 

@@ -7,8 +7,12 @@ import numpy as np
 
 from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
 from pydtnn.layers.adaptive_average_pool_2d import AdaptiveAveragePool2D
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.performance_models import col2im_time, im2col_time
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
@@ -44,15 +48,16 @@ class AdaptiveAveragePool2DPycuda(AdaptiveAveragePool2D[TensorArray], LayerPycud
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         # Derivative dx
         self.dx = TensorArray.zeros(
-            self.x.ary.shape, self.model.dtype,
+            self.x.ary.shape,
+            self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.memory_used += self.y.nbytes + self.dx.nbytes

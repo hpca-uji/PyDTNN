@@ -28,7 +28,7 @@ class RegressionMSEPycuda(RegressionMSE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.res.nbytes
         self.local_res = TensorArray.zeros(
@@ -36,7 +36,7 @@ class RegressionMSEPycuda(RegressionMSE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_res.nbytes
 
@@ -50,6 +50,7 @@ class RegressionMSEPycuda(RegressionMSE[TensorArray], MetricPycuda):
 
         Returns:
             The calculated MSE as a float.
+
         """
         n = self.model.real_batch_size
         num_classes = y_pred.shape[1]

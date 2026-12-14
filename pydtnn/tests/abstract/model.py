@@ -6,6 +6,7 @@ Provides a base test class to compare model outputs and gradients across differe
 
 import logging
 import unittest
+from typing import ClassVar
 
 import numpy as np
 
@@ -37,13 +38,13 @@ class ModelTestCase(TestCase):
 
     rtol_default = 1e-4
     atol_default = 1e-5
-    rtol_dict = {
+    rtol_dict: ClassVar = {
         AdditionBlock: 1e-4,
         ConcatenationBlock: 1e-1,
         BatchNormalization: 1e-5,
         Conv2D: 1e-4,
     }
-    atol_dict = {
+    atol_dict: ClassVar = {
         AdditionBlock: 5e-4,
         ConcatenationBlock: 1e-1,
         Conv2D: 1e-5,
@@ -59,6 +60,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             A tuple containing (rtol, atol).
+
         """
         rtol = self.rtol_default
         for cls, tol in self.rtol_dict.items():
@@ -94,6 +96,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             A tuple containing the initialized Model and Loss objects.
+
         """
         # CPU model with no convGemm
         params = Params()
@@ -125,6 +128,7 @@ class ModelTestCase(TestCase):
 
         Raises:
             NotImplementedError: If not implemented by subclass.
+
         """
         raise NotImplementedError()
 
@@ -135,6 +139,7 @@ class ModelTestCase(TestCase):
         Args:
             model1: Source model.
             model2: Destination model.
+
         """
         model2.import_(model1)
 
@@ -149,6 +154,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             The computed gradient array.
+
         """
         # random y target
         y_targ = np.asarray(rand.random(x.shape), dtype=model.dtype, order="C").copy()
@@ -169,6 +175,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             A formatted string containing statistics.
+
         """
         diff = x1 - x2
         return (
@@ -203,6 +210,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             List of outputs after each layer.
+
         """
         x1 = [x0[0]]
         for i, layer in enumerate(model1.layers):
@@ -234,6 +242,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             List of outputs after each layer.
+
         """
         x2 = [x1[0]]
         for i, layer in enumerate(model2.layers):
@@ -269,6 +278,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             List of gradients after each layer.
+
         """
         dx1 = [dx0[0]]
         for i, layer in reversed(list(enumerate(model1.layers))):
@@ -305,6 +315,7 @@ class ModelTestCase(TestCase):
 
         Returns:
             List of gradients after each layer.
+
         """
         dx2 = [dx1[-1]]
         for i, layer in reversed(list(enumerate(model2.layers))):
@@ -343,6 +354,7 @@ class ModelTestCase(TestCase):
             x1: Forward pass outputs of model 1.
             model2: Second model.
             x2: Forward pass outputs of model 2.
+
         """
         assert len(x1) == len(x2), "x1 and x2 should have the same length"
         if verbose_test():
@@ -359,8 +371,7 @@ class ModelTestCase(TestCase):
                 )
                 self.assertTrue(
                     np.allclose(x1[i], x2[i].reshape(x1[i].shape), rtol=rtol, atol=atol),
-                    f"Forward result from layers {layer.name_with_id} differ "
-                    f"({self.print_stats(x1[i], x2[i], rtol, atol)})",
+                    f"Forward result from layers {layer.name_with_id} differ ({self.print_stats(x1[i], x2[i], rtol, atol)})",
                 )
 
     def compare_backward(
@@ -374,6 +385,7 @@ class ModelTestCase(TestCase):
             dx1: Backward pass gradients of model 1.
             model2: Second model.
             dx2: Backward pass gradients of model 2.
+
         """
         assert len(dx1) == len(dx2), (
             f"dx1 and dx2 should have the same length {len(dx1)=}, {len(dx2)=}"
@@ -413,8 +425,7 @@ class ModelTestCase(TestCase):
                     )
                 self.assertTrue(
                     allclose,
-                    f"Backward result from layer {layer.name_with_id} differ "
-                    f"({self.print_stats(dx1[i], dx2[i], rtol, atol)})",
+                    f"Backward result from layer {layer.name_with_id} differ ({self.print_stats(dx1[i], dx2[i], rtol, atol)})",
                 )
 
     def do_test_model(self, model_name: str) -> None:
@@ -423,6 +434,7 @@ class ModelTestCase(TestCase):
 
         Args:
             model_name: Name of the model to test.
+
         """
 
         # Model 1 forward

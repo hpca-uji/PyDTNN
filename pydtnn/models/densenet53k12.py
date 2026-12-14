@@ -28,6 +28,7 @@ def densenet53k12(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence
 
     Returns:
         A sequence of layers representing the DenseNet53 model.
+
     """
     model = list[Layerable]()
     _ = model.append

@@ -55,6 +55,7 @@ class MNIST(Memory):
             model: The model instance.
             force_test_as_validation: Whether to use test set as validation set.
             debug: Whether to enable debug mode.
+
         """
         images_header_offset = 16  # 4 + 4 * 3
         labels_header_offset = 8  # 4 + 4 * 1
@@ -110,6 +111,7 @@ class MNIST(Memory):
 
         Args:
             part: The dataset partition to generate.
+
         """
         for x, y in super()._data_generator(part):
             x = self.model.encode_tensor(x)
@@ -128,6 +130,7 @@ class MNIST(Memory):
 
         Returns:
             A numpy array containing the read data.
+
         """
         # How to read the header:
         #  zero, data_type, dims = struct.unpack('>HBB', f.read(4))

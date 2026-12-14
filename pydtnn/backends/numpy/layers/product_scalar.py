@@ -13,7 +13,7 @@ __all__ = ("ProductScalarNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class ProductScalarNumpy(ProductScalar[np.ndarray], LayerNumpy):
@@ -32,6 +32,7 @@ class ProductScalarNumpy(ProductScalar[np.ndarray], LayerNumpy):
 
         Returns:
             Scaled input array.
+
         """
         np.multiply(x, self.scale, out=x)
         return np.asarray(x, dtype=self.model.dtype, order="C")
@@ -45,6 +46,7 @@ class ProductScalarNumpy(ProductScalar[np.ndarray], LayerNumpy):
 
         Returns:
             Scaled gradient.
+
         """
         np.multiply(dy, self.scale, out=dy)
         return np.asarray(dy, dtype=self.model.dtype, order="C")

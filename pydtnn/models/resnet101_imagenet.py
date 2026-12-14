@@ -28,6 +28,7 @@ def resnet101_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Seq
 
     Returns:
         A sequence of layers representing the ResNet-101 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -81,7 +82,7 @@ def resnet101_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Seq
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

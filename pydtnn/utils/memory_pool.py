@@ -10,7 +10,7 @@ from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.debug import debug_stack
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811
+    import numpy as np  # noqa: TC004 (override typing)
 
 __all__ = (
     "PreallocMemory",
@@ -35,13 +35,13 @@ class PrivateMemory:
 
     def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: str = "C") -> np.ndarray:
         """Create a new numpy array."""
-        return np.zeros(shape, dtype, order)  # pyright: ignore[reportArgumentType,reportCallIssue]
+        return np.zeros(shape, dtype, order)
 
     def __enter__(self) -> Self:
         """Enter the context manager."""
         return self
 
-    def __exit__[T: Exception](self, cls: type[T], exc: T, tb: types.TracebackType) -> None:  # noqa: D105
+    def __exit__[T: Exception](self, cls: type[T], exc: T, tb: types.TracebackType) -> None:
         """Exit the context manager."""
 
 
@@ -90,10 +90,11 @@ class PreallocMemory(PrivateMemory):
     def __enter__(self) -> Self:
         """Enter the context manager and save current offset."""
         self._stack.append(self._used)
-        return self
+        return super().__enter__()
 
-    def __exit__[T: Exception](self, cls: type[T], exc: T, tb: types.TracebackType) -> None:  # noqa: D105
+    def __exit__[T: Exception](self, cls: type[T], exc: T, tb: types.TracebackType) -> None:
         """Exit the context manager and restore previous offset."""
+        super().__exit__(cls, exc, tb)
         self._used = self._stack.pop()
 
     def ndarray(self, shape: ArrayShape, dtype: np.dtype, order: str = "C") -> np.ndarray:

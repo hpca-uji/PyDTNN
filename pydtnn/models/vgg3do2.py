@@ -27,6 +27,7 @@ def vgg3do2(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layer
 
     Returns:
         A sequence of layers defining the model architecture.
+
     """
     model = list[Layerable]()
     _ = model.append

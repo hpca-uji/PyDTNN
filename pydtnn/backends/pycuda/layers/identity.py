@@ -24,7 +24,7 @@ class IdentityPycuda(Identity[TensorArray], LayerPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.y.nbytes
 

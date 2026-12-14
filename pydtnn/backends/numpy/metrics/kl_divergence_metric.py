@@ -13,7 +13,7 @@ __all__ = ("KLDivergenceMetricNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class KLDivergenceMetricNumpy(KLDivergenceMetric[np.ndarray], MetricNumpy):
@@ -42,6 +42,7 @@ class KLDivergenceMetricNumpy(KLDivergenceMetric[np.ndarray], MetricNumpy):
 
         Returns:
             The calculated KL divergence as a float.
+
         """
         b = self.model.real_batch_size
         y_targ = np.asarray(y_targ[:b], dtype=self.model.dtype, order="C")

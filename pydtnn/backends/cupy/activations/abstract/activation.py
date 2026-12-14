@@ -3,9 +3,9 @@
 import logging
 from typing import TYPE_CHECKING
 
-from pydtnn.libs import numpy as np
 from pydtnn.backends.cupy.abstract.layerable import LayerableCupy
 from pydtnn.backends.numpy.activations.abstract.activation import ActivationNumpy
+from pydtnn.libs import numpy as np
 from pydtnn.utils.constants import DTYPE2CTYPE, ArrayShape
 
 __all__ = ("ActivationCupy",)
@@ -13,7 +13,7 @@ __all__ = ("ActivationCupy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class ActivationCupy(ActivationNumpy, LayerableCupy):
@@ -26,6 +26,7 @@ class ActivationCupy(ActivationNumpy, LayerableCupy):
         Args:
             prev_shape: The shape of the input tensor.
             x: Optional input data for initialization.
+
         """
         super()._model_init(prev_shape, x)
 

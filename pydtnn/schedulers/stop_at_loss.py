@@ -36,6 +36,7 @@ class StopAtLoss(SchedulerWithLossOrMetric):
             threshold_value (float): The value at which to stop training.
             minimize (bool): Whether the metric should be minimized.
             verbose: Whether (bool) to log status updates.
+
         """
         # NOTE: loss_or_metric default value is "val_categorical_accuracy" in Parser.
         super().__init__(loss_or_metric, verbose, minimize)
@@ -55,6 +56,7 @@ class StopAtLoss(SchedulerWithLossOrMetric):
         Args:
             train_loss: Array of training losses.
             val_loss: Array of validation losses.
+
         """
         idx = self._get_idx()
         self.epoch_count += 1
@@ -62,8 +64,7 @@ class StopAtLoss(SchedulerWithLossOrMetric):
         if self.compare(loss[idx], self.threshold_value):
             self.stop_training = True
             logger.info(
-                f"Metric '{self.loss_or_metric}' reached threshold value {self.threshold_value},"
-                " stop training."
+                f"Metric '{self.loss_or_metric}' reached threshold value {self.threshold_value}, stop training."
             )
 
     @classmethod
@@ -76,6 +77,7 @@ class StopAtLoss(SchedulerWithLossOrMetric):
 
         Returns:
             An instance of StopAtLoss.
+
         """
         return StopAtLoss(
             model.stop_at_loss_metric, model.stop_at_loss_threshold, model.stop_at_loss_minimize

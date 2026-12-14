@@ -11,12 +11,13 @@ __all__ = ("Recall",)
 logger = logging.getLogger(__name__)
 
 
-class Recall[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class Recall[T: Array](Metric[T]):
     """Calculates the recall score based on a binary confusion matrix."""
 
     conf_matrix_metric: BinaryConfusionMatrix = None  # pyright: ignore[reportAssignmentType]
 
     def order(self) -> int:
+        """Metric priority"""
         for metric in self.model.metric_funcs:
             if isinstance(metric, BinaryConfusionMatrix):
                 break

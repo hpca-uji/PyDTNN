@@ -38,6 +38,7 @@ class WarmUp(Scheduler):
             base_lr (float): The starting learning rate.
             init_lr (float): The target learning rate after warm-up.
             verbose (bool): Whether to log learning rate updates.
+
         """
         super().__init__(verbose)
         self.warmup_epochs = warmup_epochs
@@ -61,6 +62,7 @@ class WarmUp(Scheduler):
         Args:
             train_loss: Training loss value.
             val_loss: Validation loss value.
+
         """
         if self.epoch_count < self.warmup_epochs:
             self.model.optimizer.learning_rate = self.base_lr + (
@@ -81,5 +83,6 @@ class WarmUp(Scheduler):
 
         Returns:
             A configured WarmUp scheduler instance.
+
         """
         return WarmUp(model.warm_up_epochs, model.learning_rate / model.nprocs, model.learning_rate)

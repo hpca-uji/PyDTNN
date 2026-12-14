@@ -35,6 +35,7 @@ def Arctanh(args: dict[str, Any]) -> Arctanh_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.arctanh.Arctanh_PyDTNN.
+
     """
     # NOTE: There is no equivalent in PyTorch
     # not_used = args
@@ -54,6 +55,7 @@ def LogSigmoid(args: dict[str, Any]) -> LogSigmoid_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.log.Log_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.LogSigmoid.html#torch.nn.LogSigmoid
     # not_used = args
@@ -73,6 +75,7 @@ def LogSoftmax(args: dict[str, Any]) -> LogSoftmax_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.log.Log_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.LogSoftmax.html#torch.nn.LogSoftmax
     # not_used = args
@@ -92,6 +95,7 @@ def ReLU(args: dict[str, Any]) -> Relu_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.relu.Relu_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.ReLU.html#torch.nn.ReLU
     # Not used Pytorch's parameters: inplace.
@@ -113,6 +117,7 @@ def ReLU6(args: dict[str, Any]) -> Relu6_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.relu6.Relu6_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.ReLU.html#torch.nn.ReLU
     # Not used Pytorch's parameters: inplace.
@@ -136,6 +141,7 @@ def LeakyRelu(args: dict[str, Any]) -> LeakyRelu_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.leaky_relu.LeakyRelu_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.ReLU.html#torch.nn.ReLU
     # Not used Pytorch's parameters: inplace.
@@ -165,6 +171,7 @@ def Sigmoid(args: dict[str, Any]) -> Sigmoid_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.sigmoid.Sigmoid_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Sigmoid_PyDTNN.html#torch.nn.Sigmoid_PyDTNN
     # not_used = args
@@ -185,6 +192,7 @@ def Softmax(args: dict[str, Any]) -> Softmax_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.softmax.Softmax_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Softmax_PyDTNN.html#torch.nn.Softmax_PyDTNN
     # Not used Pytorch's parameters: dim.
@@ -206,6 +214,7 @@ def Tanh(args: dict[str, Any]) -> Tanh_PyDTNN:
 
     Returns:
         An instance of pydtnn.activations.tanh.Tanh_PyDTNN.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Tanh_PyDTNN.html#torch.nn.Tanh_PyDTNN
     # not_used = args

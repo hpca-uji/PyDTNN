@@ -15,7 +15,8 @@ logger = logging.getLogger(__name__)
 
 
 class MemoryCache(dict):
-    """defaultdict with auto missing insertion
+    """
+    defaultdict with auto missing insertion
 
     Dictionary derived class that can use the provided factory function to
     obtain a default value for a missing key. It differs from defaultdict in:
@@ -37,6 +38,7 @@ class MemoryCache(dict):
         Args:
             default_factory: Callable to generate values for missing keys.
             **kwargs: Initial dictionary values.
+
         """
         super().__init__(self, **kwargs)
         self.default_factory = default_factory
@@ -53,6 +55,7 @@ class MemoryCache(dict):
 
         Raises:
             KeyError: If no default_factory is provided.
+
         """
         if self.default_factory is None:
             raise KeyError(key)
@@ -69,6 +72,7 @@ class MemoryCache(dict):
 
         Args:
             update: If True, clears all existing MemoryCache instances.
+
         """
         cls._preserve_values = False
         if not update:

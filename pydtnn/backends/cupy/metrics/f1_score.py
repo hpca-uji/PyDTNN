@@ -12,7 +12,7 @@ __all__ = ("F1ScoreCupy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class F1ScoreCupy(F1ScoreNumpy, MetricCupy):
@@ -28,6 +28,7 @@ class F1ScoreCupy(F1ScoreNumpy, MetricCupy):
 
         Returns:
             The average F1-score across classes.
+
         """
         true_positives = self.true_positives
         false_positives = self.false_positives

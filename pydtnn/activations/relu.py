@@ -10,14 +10,16 @@ __all__ = ("Relu",)
 logger = logging.getLogger(__name__)
 
 
-class Relu[T: Array](Activation[T]):  # noqa: D101 (generics not detected)
+class Relu[T: Array](Activation[T]):
     """Rectified Linear Unit activation layer."""
 
     def __init__(self, shape: ArrayShape = (1,)) -> None:
-        """Initializes the ReLU layer with a given shape.
+        """
+        Initializes the ReLU layer with a given shape.
 
         Args:
             shape: The shape of the input tensor.
+
         """
         super().__init__(shape)
         # Will be initalized in "initialize"

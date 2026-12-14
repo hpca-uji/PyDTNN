@@ -24,7 +24,8 @@ __all__ = (
 
 
 def vgg16(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerable]:
-    """Constructs a VGG16 model architecture.
+    """
+    Constructs a VGG16 model architecture.
 
     Args:
         input_shape: The shape of the input data.
@@ -32,6 +33,7 @@ def vgg16(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
 
     Returns:
         A sequence of layers forming the VGG16 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -54,7 +56,8 @@ def vgg16(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
 
 
 def vgg8(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerable]:
-    """Constructs a VGG8 model architecture.
+    """
+    Constructs a VGG8 model architecture.
 
     Args:
         input_shape: The shape of the input data.
@@ -62,6 +65,7 @@ def vgg8(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerabl
 
     Returns:
         A sequence of layers forming the VGG8 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -81,7 +85,8 @@ def vgg8(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerabl
 
 
 def vgg6(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerable]:
-    """Constructs a VGG6 model architecture.
+    """
+    Constructs a VGG6 model architecture.
 
     Args:
         input_shape: The shape of the input data.
@@ -89,6 +94,7 @@ def vgg6(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerabl
 
     Returns:
         A sequence of layers forming the VGG6 model.
+
     """
     model = list[Layerable]()
     _ = model.append

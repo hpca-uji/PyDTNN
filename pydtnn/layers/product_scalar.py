@@ -10,7 +10,7 @@ __all__ = ("ProductScalar",)
 logger = logging.getLogger(__name__)
 
 
-class ProductScalar[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class ProductScalar[T: Array](Layer[T]):
     """A layer that applies a scalar scaling factor to the input."""
 
     def __init__(self, shape: ArrayShape = (1,), scale: float = 1.0) -> None:
@@ -20,6 +20,7 @@ class ProductScalar[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
         Args:
             shape: The shape of the input data.
             scale: The scalar value to multiply the input by.
+
         """
         super().__init__(shape)
         self.scale = scale

@@ -20,6 +20,7 @@ def BatchNorm2d(args: dict[str, Any]) -> BatchNormalization:
 
     Returns:
         An initialized PyDTNN BatchNormalization layer.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.BatchNorm2d.html#torch.nn.BatchNorm2d
 

@@ -22,8 +22,8 @@ import numpy as np
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.cython.utils.im2col_nchw_cython import im2col_nchw_cython
 from pydtnn.backends.cython.utils.im2row_nhwc_cython import im2row_nhwc_cython
-from pydtnn.utils.libs import load_library
 from pydtnn.utils.best_of.best_of import BestOf
+from pydtnn.utils.libs import load_library
 from pydtnn.utils.tensor import TensorFormat, decode_shape, encode_shape
 
 __all__ = ("ConvWinograd", "is_conv_winograd_available")
@@ -35,6 +35,7 @@ try:
     _libconvwinograd = load_library("convwinograd")
     is_conv_winograd_available = True
 except Exception as e:
+    logger.debug("convwinograd not available", exc_info=e)
     _libconvwinograd = e
     is_conv_winograd_available = False
 
@@ -66,6 +67,7 @@ class ConvWinograd:
         python -m unittest tests.convWinogradTestcase
 
     (see tests/winograd.py for more instructions on testing)
+
     """
 
     lib_cw: ctypes.CDLL = None  # pyright: ignore[reportAssignmentType]
@@ -91,6 +93,7 @@ class ConvWinograd:
         -------
         tuple
             A tuple containing a dummy numpy array and a ctypes pointer to the allocated memory.
+
         """
         _u = ctypes.POINTER(ctypes.c_float)()
         self.conv_winograd_workspace_alloc_pre(
@@ -148,6 +151,7 @@ class ConvWinograd:
         -------
         tuple
             A tuple containing two ctypes pointers to the allocated memory (_v and _m).
+
         """
         _v = ctypes.POINTER(ctypes.c_float)()
         _m = ctypes.POINTER(ctypes.c_float)()
@@ -190,6 +194,7 @@ class ConvWinograd:
             The transformation matrix B_T for the input data.
         at: np.ndarray
             The transformation matrix A_T for the output data.
+
         """
         # choose the appropriate convWinograd function depending on the
         # architecture and the data type being used
@@ -388,6 +393,7 @@ class ConvWinograd:
             Whether to print debug information or not. Defaults to False.
         parent_layer: object, optional
             The layer that is using this Winograd implementation (for tracing purposes). Defaults to None.
+
         """
         if is_conv_winograd_available:
             self.lib_cw = _libconvwinograd  # pyright: ignore[reportAttributeAccessIssue]
@@ -432,7 +438,7 @@ class ConvWinograd:
             self.register_winograd_function_2x2_5x5()
             m, r = 2, 5
 
-        m  # pyright: ignore[reportUnusedExpression] (fake use of m)
+        m  # pyright: ignore[reportUnusedExpression] # noqa: B018 (fake use of m)
 
         if r not in self.alternatives:
             raise NotImplementedError(f"Winograd not implemented for kernel {kh}x{kw}")
@@ -559,6 +565,7 @@ class ConvWinograd:
         ------
         NotImplementedError
             If the method is called directly.
+
         """
         raise NotImplementedError("Abstract method called!")
 
@@ -610,6 +617,7 @@ class ConvWinograd:
         ------
         NotImplementedError
             If the method is called directly.
+
         """
         raise NotImplementedError("Abstract method called!")
 
@@ -626,6 +634,7 @@ class ConvWinograd:
         -------
         tuple
             The encoded shape tuple.
+
         """
         return encode_shape(shape, self.tensor_format)
 
@@ -642,6 +651,7 @@ class ConvWinograd:
         -------
         tuple
             The decoded shape tuple.
+
         """
         return decode_shape(shape, self.tensor_format)
 
@@ -735,6 +745,7 @@ class ConvWinograd:
             If kernel size, stride, or dilation are not supported by this Winograd version.
         NotImplementedError
             If the tensor format is not supported.
+
         """
 
         n, ci, hi, wi = self.decode_shape(x.shape)
@@ -749,20 +760,17 @@ class ConvWinograd:
 
         if (kh, kw) != (r, r):
             raise ValueError(
-                f"Kernel size {kh}x{kw} not supported by this version of Winograd, kernel size"
-                f" should be ({r}x{r})!"
+                f"Kernel size {kh}x{kw} not supported by this version of Winograd, kernel size should be ({r}x{r})!"
             )
 
         if (vstride, hstride) != (1, 1):
             raise ValueError(
-                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should"
-                " be (1,1)!"
+                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!"
             )
 
         if (vdilation, hdilation) != (1, 1):
             raise ValueError(
-                f"Dilation {vdilation}x{hdilation} supported by this version of Winograd, dilation"
-                " should be (1,1)!"
+                f"Dilation {vdilation}x{hdilation} supported by this version of Winograd, dilation should be (1,1)!"
             )
 
         ho = (hi + 2 * vpadding - vdilation * (kh - 1) - 1) // vstride + 1
@@ -816,12 +824,12 @@ class ConvWinograd:
                         if hh < hh + oh and ww < ww + ow:
                             match self.tensor_format:
                                 case TensorFormat.NCHW:
-                                    d[fh: fh + oh, fw: fw + ow] = x[
-                                        b, c, hh: hh + oh, ww: ww + ow
+                                    d[fh : fh + oh, fw : fw + ow] = x[
+                                        b, c, hh : hh + oh, ww : ww + ow
                                     ]
                                 case TensorFormat.NHWC:
-                                    d[fh: fh + oh, fw: fw + ow] = x[
-                                        b, hh: hh + oh, ww: ww + ow, c
+                                    d[fh : fh + oh, fw : fw + ow] = x[
+                                        b, hh : hh + oh, ww : ww + ow, c
                                     ]
                                 case tensor_format:
                                     raise NotImplementedError(
@@ -838,19 +846,19 @@ class ConvWinograd:
                         #   X  X  X
                         #   0  0  0
                         if fh + oh < t:
-                            d[fh + oh:, ...] = 0
+                            d[fh + oh :, ...] = 0
 
                         #   0  0  0
                         #   0  X  X
                         #   0  0  0
                         if 0 <= fw:
-                            d[fh: fh + oh, :fw] = 0
+                            d[fh : fh + oh, :fw] = 0
 
                         #   0  0  0
                         #   0  X  0
                         #   0  0  0
                         if fw + ow < t:
-                            d[fh: fh + oh, fw + ow:] = 0
+                            d[fh : fh + oh, fw + ow :] = 0
 
                         v[..., c, b * tile_h * tile_w + h * tile_w + w] = (bt @ d) @ bt.T
 
@@ -870,11 +878,11 @@ class ConvWinograd:
                         hh, ww = h * s, w * s
                         match self.tensor_format:
                             case TensorFormat.NCHW:
-                                y[b, k, hh: hh + m, ww: ww + m] = z[
+                                y[b, k, hh : hh + m, ww : ww + m] = z[
                                     : min(m, ho - hh), : min(m, wo - ww)
                                 ]
                             case TensorFormat.NHWC:
-                                y[b, hh: hh + m, ww: ww + m, k] = z[
+                                y[b, hh : hh + m, ww : ww + m, k] = z[
                                     : min(m, ho - hh), : min(m, wo - ww)
                                 ]
                             case tensor_format:
@@ -1003,6 +1011,7 @@ class ConvWinograd:
             If kernel size, stride, or dilation are not supported by this Winograd version.
         NotImplementedError
             If the tensor format is not supported.
+
         """
 
         n, ci, hi, wi = self.decode_shape(x.shape)
@@ -1020,20 +1029,17 @@ class ConvWinograd:
 
         if (kh, kw) != (r, r):
             raise ValueError(
-                f"Kernel size {kh}x{kw} not supported by this version of Winograd, kernel size"
-                f" should be ({r}x{r})!"
+                f"Kernel size {kh}x{kw} not supported by this version of Winograd, kernel size should be ({r}x{r})!"
             )
 
         if (vstride, hstride) != (1, 1):
             raise ValueError(
-                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should"
-                " be (1,1)!"
+                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!"
             )
 
         if (vdilation, hdilation) != (1, 1):
             raise ValueError(
-                f"Dilation {vdilation}x{hdilation} supported by this version of Winograd, dilation"
-                " should be (1,1)!"
+                f"Dilation {vdilation}x{hdilation} supported by this version of Winograd, dilation should be (1,1)!"
             )
 
         ho = (hi + 2 * vpadding - vdilation * (kh - 1) - 1) // vstride + 1
@@ -1166,6 +1172,7 @@ def time_it_func(
         Vertical dilation.
     hdilation: int
         Horizontal dilation.
+
     """
 
     res = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
@@ -1242,6 +1249,7 @@ def time_it_im2col(
         Vertical dilation.
     hdilation: int
         Horizontal dilation.
+
     """
 
     res = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
@@ -1318,6 +1326,7 @@ def time_it_im2col_4_dims(
         Vertical dilation.
     hdilation: int
         Horizontal dilation.
+
     """
 
     res = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
@@ -1520,21 +1529,13 @@ def main() -> None:
     logger.info(
         "\n".join(
             [
-                f"Sum WINOGRAD NCHW: {conv_winograd_result_nchw.sum()} {
-                    conv_winograd_result_nchw.shape
-                }",
+                f"Sum WINOGRAD NCHW: {conv_winograd_result_nchw.sum()} {conv_winograd_result_nchw.shape}",
                 f"Sum   IM2COL NCHW: {im2col_mm_result_nchw.sum()} {im2col_mm_result_nchw.shape}",
-                f"np.allclose NCHW: {
-                    np.allclose(conv_winograd_result_nchw, im2col_mm_result_nchw, atol=1e-3)
-                }",
+                f"np.allclose NCHW: {np.allclose(conv_winograd_result_nchw, im2col_mm_result_nchw, atol=1e-3)}",
                 "",
-                f"Sum WINOGRAD NHWC: {conv_winograd_result_nhwc.sum()} {
-                    conv_winograd_result_nhwc.shape
-                }",
+                f"Sum WINOGRAD NHWC: {conv_winograd_result_nhwc.sum()} {conv_winograd_result_nhwc.shape}",
                 f"Sum   IM2COL NHWC: {im2col_mm_result_nhwc.sum()} {im2col_mm_result_nhwc.shape}",
-                f"np.allclose NHWC: {
-                    np.allclose(conv_winograd_result_nhwc, im2col_mm_result_nhwc, atol=1e-3)
-                }",
+                f"np.allclose NHWC: {np.allclose(conv_winograd_result_nhwc, im2col_mm_result_nhwc, atol=1e-3)}",
             ]
         )
     )
@@ -1572,9 +1573,7 @@ def main() -> None:
                                         debug=False,
                                     )
                                     logger.info(
-                                        f"{nn} {cc} {kk} {hh} {ww} {vpadding} {hpadding} {kh} {
-                                            conv_winograd.tensor_format
-                                        }"
+                                        f"{nn} {cc} {kk} {hh} {ww} {vpadding} {hpadding} {kh} {conv_winograd.tensor_format}"
                                     )
 
                                     biases_wg = (np.ones(kk) * 10).astype(np.float32, order="C")
@@ -1614,7 +1613,7 @@ def main() -> None:
                                             ).transpose(1, 0, 2, 3)
                                             im2col_t = (
                                                 timeit(
-                                                    lambda: time_it_im2col_4_dims(
+                                                    partial(time_it_im2col_4_dims,
                                                         x,
                                                         w_c,
                                                         biases,
@@ -1648,7 +1647,7 @@ def main() -> None:
                                             )
                                             conv_winograd_t = (
                                                 timeit(
-                                                    lambda: conv_winograd.conv_winograd_nchw(
+                                                    partial(conv_winograd.conv_winograd_nchw,
                                                         weights,
                                                         x,
                                                         biases_wg,
@@ -1702,7 +1701,7 @@ def main() -> None:
                                             )
                                             im2col_t = (
                                                 timeit(
-                                                    lambda: time_it_func(
+                                                    partial(time_it_func,
                                                         x,
                                                         w_c,
                                                         biases,
@@ -1737,7 +1736,7 @@ def main() -> None:
                                             )
                                             conv_winograd_t = (
                                                 timeit(
-                                                    lambda: conv_winograd.conv_winograd_nhwc(
+                                                    partial(conv_winograd.conv_winograd_nhwc,
                                                         weights,
                                                         x,
                                                         biases_wg,
@@ -1760,11 +1759,7 @@ def main() -> None:
                                     logger.info(
                                         f" conv_winograd time: {conv_winograd_t:.4f} "
                                         + f"mm time: {im2col_t:.4f} "
-                                        + "np.allclose: {}".format(
-                                            np.allclose(
-                                                conv_winograd_result, im2col_mm_result, atol=1e-3
-                                            )
-                                        )
+                                        + f"np.allclose: {np.allclose(conv_winograd_result, im2col_mm_result, atol=1e-3)}"
                                     )
                                     # print(" np.sum:", np.max(np.abs(conv_winograd_result-im2col_mm_result)), end="")
                                     logger.info(

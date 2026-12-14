@@ -10,5 +10,5 @@ __all__ = ("BinaryCrossEntropy",)
 logger = logging.getLogger(__name__)
 
 
-class BinaryCrossEntropy[T: Array](Loss[T]):  # noqa: D101 (generics not detected)
+class BinaryCrossEntropy[T: Array](Loss[T]):
     """Computes the binary cross-entropy loss between target and output logits."""

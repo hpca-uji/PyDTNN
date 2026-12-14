@@ -12,14 +12,16 @@ __all__ = ("Repr",)
 logger = logging.getLogger(__name__)
 
 
-class Repr[T: Array](Layers[T]):  # noqa: D101 (generics not detected)
+class Repr[T: Array](Layers[T]):
     """Mixin class providing string representation and summary visualization for models."""
 
     def _show_props(self) -> dict[str, str]:  # noqa: C901
-        """Collects model properties for representation and summary.
+        """
+        Collects model properties for representation and summary.
 
         Returns:
             dict: A dictionary containing model metadata and resource usage.
+
         """
         props = {}
 

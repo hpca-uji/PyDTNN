@@ -6,12 +6,12 @@ from typing import Any
 import numpy as np
 
 from pydtnn.backends.pycuda.layers.abstract.block_layer import AbstractBlockLayerPycuda
-from pydtnn.libs import cudnn
 from pydtnn.layers.decoder_nacho import DecoderNacho
 from pydtnn.layers.dropout import Dropout
 from pydtnn.layers.feed_forward_nacho import FeedForwardNacho
 from pydtnn.layers.layer_normalization import LayerNormalization
 from pydtnn.layers.multi_head_attention_nacho import MultiHeadAttentionNacho
+from pydtnn.libs import cudnn
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor_array import TensorArray
 

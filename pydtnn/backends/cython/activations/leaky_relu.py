@@ -24,6 +24,7 @@ class LeakyReluCython(LeakyReluNumpy, ActivationCython):
 
         Returns:
             The activated tensor.
+
         """
         self.y = self._y[: x.shape[0], :]
         self.mask = self._mask[: x.shape[0], :]

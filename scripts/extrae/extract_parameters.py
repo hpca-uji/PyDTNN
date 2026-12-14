@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 """Extracts parameters from PyDTNN run_model_dataset.sh files."""
 
@@ -50,12 +49,12 @@ Please, report bugs to <barrachi@uji.es>.
 
 def log(text: str) -> None:
     """Log a message to stderr."""
-    sys.stderr.write(">>> %s\n" % text)
+    sys.stderr.write(f">>> {text}\n")
 
 
 def error(text: str) -> None:
     """Report an error message and exit."""
-    sys.stderr.write("ERROR: %s\n" % text)
+    sys.stderr.write(f"ERROR: {text}\n")
     sys.exit(-1)
 
 
@@ -76,7 +75,7 @@ def get_opts() -> None:
             VERBOSE = 1
 
 
-def extract_parameters() -> None:  # noqa: C901
+def extract_parameters() -> None:
     """Parse shell scripts to extract and display model configuration parameters."""
     models_files = {
         "alexnet_cifar10": "run_alexnet_cifar10.sh",
@@ -102,7 +101,7 @@ def extract_parameters() -> None:  # noqa: C901
 
     # Manually overwritten parameters
     parameters_overwritten = defaultdict(lambda: defaultdict(lambda: "-"))
-    for model in models_files.keys():
+    for model in models_files:
         parameters_overwritten["model"][model] = model
         parameters_overwritten["evaluate"][model] = "True"
         parameters_overwritten["augment_flip"][model] = "False"
@@ -114,7 +113,7 @@ def extract_parameters() -> None:  # noqa: C901
     parameters_overwritten["test_as_validation"]["resnet34_imagenet"] = "False"
 
     # Removing schedulers and associated parameters
-    for model in models_files.keys():
+    for model in models_files:
         parameters_overwritten["schedulers"][model] = ""
         parameters_overwritten["early_stopping_metric"][model] = ""
         parameters_overwritten["reduce_lr_on_plateau_metric"][model] = ""
@@ -129,7 +128,7 @@ def extract_parameters() -> None:  # noqa: C901
     for model, file in models_files.items():
         with open(os.path.join(SCRIPT_PATH, file), "r") as f:
             wait_for_it = True
-            for line in f.readlines():
+            for line in f:
                 if wait_for_it:
                     if command_pattern.search(line):
                         wait_for_it = False
@@ -205,7 +204,7 @@ def extract_parameters() -> None:  # noqa: C901
         row = [
             param,
         ]
-        for model in models_files.keys():
+        for model in models_files:
             if (
                 parameters_overwritten[param][model] != "-"
                 and value_for[model] != parameters_overwritten[param][model]

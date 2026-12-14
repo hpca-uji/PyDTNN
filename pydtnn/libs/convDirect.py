@@ -13,8 +13,8 @@ import numpy as np
 
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.cython.utils.im2row_nhwc_cython import im2row_nhwc_cython
-from pydtnn.utils.libs import load_library
 from pydtnn.utils.constants import ArrayShape
+from pydtnn.utils.libs import load_library
 from pydtnn.utils.tensor import TensorFormat, decode_shape, encode_shape
 
 __all__ = ("ConvDirect", "is_conv_direct_available")
@@ -61,6 +61,7 @@ class ConvDirect:
         python -m unittest tests.convWinogradTestcase
 
     (see tests/winograd.py for more instructions on testing)
+
     """
 
     lib_cd: ctypes.CDLL = None  # pyright: ignore[reportAssignmentType]
@@ -105,6 +106,7 @@ class ConvDirect:
         NotImplementedError
             If the specified `method_name` is not supported by the `libconvDirect.so`
             library, or if the module is used in a mode other than `evaluate_only`.
+
         """
         if is_conv_direct_available:
             self.lib_cd = _libconvDirect  # pyright: ignore[reportAttributeAccessIssue]
@@ -158,6 +160,7 @@ class ConvDirect:
         -------
         tuple
             The shape tuple encoded for the `self.tensor_format`.
+
         """
         return encode_shape(shape, self.tensor_format)
 
@@ -176,6 +179,7 @@ class ConvDirect:
         tuple
             The shape tuple decoded into a standard format (e.g., (n, ci, hi, wi)
             or (n, co, ho, wo)).
+
         """
         return decode_shape(shape, self.tensor_format)
 
@@ -260,6 +264,7 @@ class ConvDirect:
         AssertionError
             If the number of output channels or batch sizes do not match between
             input/weights and the output tensor.
+
         """
 
         n, ci, hi, wi = self.decode_shape(x.shape)
@@ -443,6 +448,7 @@ def time_it_func(
         within a timing context. The return type is `int | float` as per the
         original signature, though the operation itself returns a numpy array.
         This function is likely intended to be called within `timeit`.
+
     """
     res = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
     im2row_nhwc_cython(

@@ -11,7 +11,7 @@ __all__ = ("Precision",)
 logger = logging.getLogger(__name__)
 
 
-class Precision[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class Precision[T: Array](Metric[T]):
     """
     Calculates the precision metric based on a binary confusion matrix.
 
@@ -22,6 +22,7 @@ class Precision[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
     conf_matrix_metric: BinaryConfusionMatrix[T] = None  # pyright: ignore[reportAssignmentType]
 
     def order(self) -> int:
+        """Metric priority"""
         for metric in self.model.metric_funcs:
             if isinstance(metric, BinaryConfusionMatrix):
                 break

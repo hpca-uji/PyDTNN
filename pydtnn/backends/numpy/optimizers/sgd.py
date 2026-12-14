@@ -14,7 +14,7 @@ __all__ = ("SGDNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
@@ -45,9 +45,9 @@ class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
                 # NOTE: int(2 * math.prod(w.shape)): temp_w.nbytes = temp_v.nbytes =
                 # w.nbytes ==> temp_w.nbytes + temp_v.nbytes = 2 * w.nbytes
 
-                self.context[layer.id]["velocity_%s" % w_] = velocity
-                self.context[layer.id]["temp_w_%s" % w_] = temp_w  # pyright: ignore[reportArgumentType]
-                self.context[layer.id]["temp_v_%s" % w_] = temp_v  # pyright: ignore[reportArgumentType]
+                self.context[layer.id][f"velocity_{w_}"] = velocity
+                self.context[layer.id][f"temp_w_{w_}"] = temp_w  # pyright: ignore[reportArgumentType]
+                self.context[layer.id][f"temp_v_{w_}"] = temp_v  # pyright: ignore[reportArgumentType]
 
             temp_memory_size.append(temp_memory_size_layer)
 
@@ -57,9 +57,9 @@ class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
     def _post_init(self) -> None:
         """Allocates memory for temporary buffers after model initialization."""
         super()._post_init()
-        for layer_id in self.context.keys():
+        for layer_id in self.context:
             with self.model.memory:
-                for key in self.context[layer_id].keys():
+                for key in self.context[layer_id]:
                     if "temp_w_" in key:
                         w_ = key.split("temp_w_")[-1]
                     elif "temp_v_" in key:
@@ -70,7 +70,7 @@ class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
                     if w_ is None:
                         continue
                     # if w_ is not None:
-                    w_shape = self.context[layer_id]["velocity_%s" % w_].shape  # pyright: ignore[reportAttributeAccessIssue]
+                    w_shape = self.context[layer_id][f"velocity_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
                     w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
                         w_shape, dtype=self.model.dtype
                     )
@@ -82,8 +82,8 @@ class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
 
         for w_, dw_ in layer.grad_vars.items():
             w, dw = getattr(layer, w_), getattr(layer, dw_)
-            velocity: np.ndarray = self.context[layer.id]["velocity_%s" % w_]  # pyright: ignore[reportAssignmentType]
-            temp_v_dw: np.ndarray = self.context[layer.id]["temp_v_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            velocity: np.ndarray = self.context[layer.id][f"velocity_{w_}"]  # pyright: ignore[reportAssignmentType]
+            temp_v_dw: np.ndarray = self.context[layer.id][f"temp_v_{w_}"]  # pyright: ignore[reportAssignmentType]
             w: np.ndarray
             dw: np.ndarray
 

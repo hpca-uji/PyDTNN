@@ -18,6 +18,7 @@ def select(name: str) -> type[Activation]:
 
     Returns:
         The class type of the requested activation.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

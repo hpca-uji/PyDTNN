@@ -5,10 +5,10 @@ from collections import abc
 from typing import Any
 
 from pydtnn.abstract.layerable import Layerable
-from pydtnn.backends.numpy.abstract.layerable import LayerableNumpy
 from pydtnn.activations.relu import Relu
 from pydtnn.backends.fuse.layers import select as select_layer
 from pydtnn.backends.fuse.layers.abstract.layer import LayerFuse
+from pydtnn.backends.numpy.abstract.layerable import LayerableNumpy
 from pydtnn.layers.batch_normalization import BatchNormalization
 from pydtnn.layers.conv_2d import Conv2D
 from pydtnn.model.utils import Utils
@@ -19,7 +19,7 @@ __all__ = ("Layers",)
 logger = logging.getLogger(__name__)
 
 
-class Layers[T: Array](Utils[T]):  # noqa: D101 (generics not detected)
+class Layers[T: Array](Utils[T]):
     """Manages the collection and lifecycle of neural network layers."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -109,9 +109,7 @@ class Layers[T: Array](Utils[T]):  # noqa: D101 (generics not detected)
             layer_name, layers_to_fuse = switch_fusion(layers[: i + 1])
 
             if layer_name:
-                logger.info(
-                    f"Fusing {' + '.join(map(lambda layer: layer.name_with_id, layers_to_fuse))}"
-                )
+                logger.info(f"Fusing {' + '.join(layer.name_with_id for layer in layers_to_fuse)}")
                 fuse_layer_cls = select_layer(layer_name)
                 fuse_layer = fuse_layer_cls(parents=layers_to_fuse)
                 fuse_layer._init_backend_with_model(self)  # pyright: ignore[reportArgumentType]
@@ -123,7 +121,7 @@ class Layers[T: Array](Utils[T]):  # noqa: D101 (generics not detected)
                     logger.warning("Aborted fusion", exc_info=True)
                 else:
                     start = i + 1 - len(layers_to_fuse)
-                    layers[start: i + 1] = [fuse_layer]
+                    layers[start : i + 1] = [fuse_layer]
                     i -= len(layers_to_fuse)
             i += 1
 

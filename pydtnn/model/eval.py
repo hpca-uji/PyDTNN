@@ -11,7 +11,7 @@ import logging
 import time
 from collections.abc import Generator
 from timeit import default_timer as timer
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from tqdm import tqdm
@@ -19,8 +19,12 @@ from tqdm import tqdm
 from pydtnn.datasets.abstract import Dataset
 from pydtnn.model.base import ModelMode
 from pydtnn.model.sync import Sync
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT,
-                                            PYDTNN_MDL_EVENTS, MdlEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    MdlEventEnum,
+)
 from pydtnn.utils import term
 from pydtnn.utils.constants import Array, SyncMode
 from pydtnn.utils.logs import TqdmLogger
@@ -34,7 +38,7 @@ __all__ = ("Eval",)
 logger = logging.getLogger(__name__)
 
 
-class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
+class Eval[T: Array](Sync[T]):
     """
     Handles the evaluation logic for distributed models.
 
@@ -68,12 +72,12 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         Args:
             y_pred: Predicted output tensor.
             y_targ: Target output tensor.
+            batch_size: Batch size.
             loss: Calculated loss value.
-            blocking: Whether to use blocking MPI communication.
-            comm: Whether to perform MPI communication.
 
         Returns:
             A tuple containing the aggregated metrics/loss and an optional MPI request.
+
         """
         loss_req: MPI.Request | None = None
         _losses: np.ndarray | None
@@ -122,6 +126,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The computed metrics for the batch.
+
         """
         self.mode = ModelMode.EVALUATE
 
@@ -143,9 +148,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         else:
             if y_targ.shape[0] != x.shape[0]:
                 raise ValueError(
-                    f"y_targ.shape[0] ({y_targ.shape[0]})"
-                    f" and x.shape[0] ({x.shape[0]})"
-                    " must have the same value."
+                    f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value."
                 )
             loss, _ = 0.0, y_targ
 
@@ -169,15 +172,15 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
         Args:
             pbar: Tqdm progress bar instance.
-            local_loss: Loss/metrics for the current batch.
+            batch_loss: Loss/metrics for the current batch.
             global_loss: Accumulated loss/metrics.
-            output_prefix: Prefix for logging.
+            part: Dataset partition.
             current_round: The current training/evaluation round.
             delta: Time taken for the batch.
-            prev_string: Previous status string.
 
         Returns:
             Updated total metrics, updated count, and formatted status string.
+
         """
 
         output_prefix = f"{part._name_.lower()}_"
@@ -211,6 +214,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A tuple containing updated total loss, sync count, sync status, and status string.
+
         """
         total_delta = 0
         sync_epoch = False
@@ -298,6 +302,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
         Args:
             bar_width: Width of the progress bar.
+
         """
         self._ensure_runnable()
 
@@ -329,8 +334,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
         test_global_loss = np.zeros(len(self.metric_funcs) + 2, np.object_)
 
         pbar = self._create_progress_bar(
-            total=sum(self.comm_nsamples[Dataset.Part.TEST]),
-            desc="Testing"
+            total=sum(self.comm_nsamples[Dataset.Part.TEST]), desc="Testing"
         )
 
         test_sync_epoch, delta = self._evaluate_round(
@@ -375,6 +379,7 @@ class Eval[T: Array](Sync[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A numpy array containing total, computation, memory, and network time estimates.
+
         """
         # Total elapsed_time, Comp elapsed_time, Memo elapsed_time, Net elapsed_time
         total_time: np.ndarray = np.zeros((4,), dtype=np.float32)

@@ -212,37 +212,53 @@ pydtnn = [
     "libs/*.dylib"
 ]
 
-[tool.flake8]
-max-line-length = 128
-max-complexity = 16
-allow-untyped-nested = true
-respect-type-ignore = true
-ignore = [
-    "D202",
-    "D400",
-    "D401",
-    "W503",
-    "ANN101",
-    "ANN102",
-    "ANN401"
-]
+[tool.ruff]
+line-length = 128
 exclude = [
     ".*",
     "build",
     "vendor",
     "__pycache__"
 ]
-per-file-ignores = [
-    "scripts/*:DB100",
-    "pydtnn/tests/*:DB100",
-    "pydtnn/converters/*:N802,DB100",
-    "pydtnn/converters/onnx2pydtnn/*:N802,N806,DB100",
-    "pydtnn/libs/*:N801,N802,N803,N816,N818,E501,M100"
+
+[tool.ruff.lint]
+mccabe.max-complexity = 16
+unfixable = [
+    "RUF100"
+]
+extend-select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "C",
+    "D",
+    "N",
+    "T",
+    "ANN"
+]
+ignore = [
+    "D202",
+    "D203",
+    "D212",
+    "D400",
+    "D401",
+    "D415",
+    "RUF059",
+    "ANN202",
+    "ANN401",
+    "PYI036"
 ]
 
-[project.entry-points."flake8.extension"]
-M = "pydtnn.utils.flake8_metrics:MetricsChecker"
-T = "pydtnn.utils.flake8_pyright:PyrightChecker"
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["T201"]
+"pydtnn/tests/*" = ["T201"]
+"pydtnn/converters/*" = ["N802", "T201"]
+"pydtnn/converters/onnx2pydtnn/*" = ["N802", "N806", "T201"]
+"pydtnn/libs/*" = ["N801", "N802", "N803", "N816", "N818", "E501", "D404", "D417"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["numpy.dtype"]
 
 [tool.pyright]
 venv = ".venv"
@@ -298,14 +314,6 @@ reportDeprecated = "error"
 reportInvalidStringEscapeSequence = "error"
 reportPropertyTypeMismatch = "warning"
 reportSelfClsParameterName = "error"
-
-[tool.ruff]
-line-length = 10
-
-[tool.ruff.lint]
-unfixable = [
-    "RUF100"
-]
 
 [tool.autopep8]
 max-line-length = 100

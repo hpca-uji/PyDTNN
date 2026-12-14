@@ -29,6 +29,7 @@ def mobilenetv2_pytorch(input_shape: ArrayShape, output_shape: ArrayShape) -> Se
 
     Returns:
         A sequence of Layerable objects representing the model.
+
     """
     first_filters = 32
     last_channel = 1280

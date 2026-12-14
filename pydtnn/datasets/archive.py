@@ -40,6 +40,7 @@ class Archive(Dataset):
             model: The model instance associated with this dataset.
             force_test_as_validation: Whether to use test data as validation data.
             debug: Enable debug logging.
+
         """
         shapes = get_npz_shape(model.dataset_path)
         x_train = shapes["x_train"]
@@ -109,6 +110,7 @@ class Archive(Dataset):
 
         Args:
             part: The dataset partition to generate data from.
+
         """
         self._ensure_data_init()
         yield from super()._data_generator(part)

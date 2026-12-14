@@ -2,7 +2,7 @@
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_4Dims
 
-def average_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: D103,E302
+def average_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
     x: _npDT_4Dims[T],
     y: _npDT_4Dims[T],
     kh: int,
@@ -35,9 +35,10 @@ def average_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. Implictily, the output is stored in "y".
+
     """
 
-def average_pool_2d_bwd_nhwc_cython[T: _npDT](  # noqa: D103,E302
+def average_pool_2d_bwd_nhwc_cython[T: _npDT](  # noqa: E302
     dy: _npDT_4Dims[T],
     dx: _npDT_4Dims[T],
     n: int,
@@ -80,4 +81,5 @@ def average_pool_2d_bwd_nhwc_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The output will be stored in "dx".
+
     """

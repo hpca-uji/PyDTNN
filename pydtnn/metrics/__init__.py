@@ -18,6 +18,7 @@ def select(name: str) -> type[Metric]:
 
     Returns:
         type[Metric]: The requested metric class.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

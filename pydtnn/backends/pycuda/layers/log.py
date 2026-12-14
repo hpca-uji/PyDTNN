@@ -5,9 +5,9 @@ import math
 from typing import Any
 
 import numpy as np
-
 from pydtnn.activations.log import Log
-from pydtnn.backends.pycuda.activations.abstract.activation import ActivationPycuda
+
+from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
 from pydtnn.utils.constants import DTYPE2CTYPE, ArrayShape
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
@@ -16,7 +16,7 @@ __all__ = ("LogPycuda",)
 logger = logging.getLogger(__name__)
 
 
-class LogPycuda(Log[TensorArray], ActivationPycuda):
+class LogPycuda(Log[TensorArray], LayerPycuda):
     """PyCUDA-accelerated Log activation layer."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -36,7 +36,7 @@ class LogPycuda(Log[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         # Derivative dx
@@ -45,7 +45,7 @@ class LogPycuda(Log[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.memory_used += self.y.nbytes + self.dx.nbytes

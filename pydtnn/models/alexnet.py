@@ -26,6 +26,7 @@ def alexnet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layer
 
     Returns:
         A sequence of layers representing the AlexNet model.
+
     """
     model = list[Layerable]()
     _ = model.append

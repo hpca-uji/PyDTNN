@@ -10,5 +10,5 @@ logger = logging.getLogger(__name__)
 try:
     from pydtnn.tests.pytorch_layer import PytorchLayerTestCase
     from pydtnn.tests.pytorch_model import PytorchModelTestCase
-except Exception:
-    logger.warning("PyTorch not available, skiping tests!")
+except Exception as exc:
+    logger.warning("PyTorch not available, skiping tests!", exc_info=exc)

@@ -2,7 +2,7 @@
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
 
-def div_arrays_set_if_zero[T: _npDT](  # noqa: D103,E302
+def div_arrays_set_if_zero[T: _npDT](  # noqa: E302
     dividend: _npDT_1Dims[T], divider: _npDT_1Dims[T], default_value: T
 ) -> None:
     """
@@ -31,4 +31,5 @@ def div_arrays_set_if_zero[T: _npDT](  # noqa: D103,E302
 
     Returns:
         None
+
     """

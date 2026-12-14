@@ -24,6 +24,7 @@ class ReluCython(ReluNumpy, ActivationCython):
 
         Returns:
             The result of the ReLU activation applied to the input.
+
         """
         n = x.shape[0]
         self.y = self._y[:n, :]

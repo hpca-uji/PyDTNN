@@ -60,6 +60,7 @@ class MaskLang(Dataset):
             split_token: Token used for splitting.
             force_test_as_validation: Whether to force test set as validation.
             debug: Debug mode flag.
+
         """
 
         self.model = model
@@ -131,6 +132,7 @@ class MaskLang(Dataset):
 
         Returns:
             The loaded spaCy model.
+
         """
         import spacy
 
@@ -148,7 +150,7 @@ class MaskLang(Dataset):
                 self.model.random.shuffle(s)
             self.train_nsamples = int(self.train_val_nsamples * (1 - val_split) // 1)
             self.train_indices = s[: self.train_nsamples]
-            self.val_indices = s[self.train_nsamples:]
+            self.val_indices = s[self.train_nsamples :]
             self.val_nsamples = len(self.val_indices)
             self.test_nsamples = self.val_nsamples
 
@@ -160,6 +162,7 @@ class MaskLang(Dataset):
 
         Args:
             part: The partition to generate data for.
+
         """
         batch_size = self.model.batch_size
         rank = self.model.rank
@@ -172,7 +175,7 @@ class MaskLang(Dataset):
             tgt_embeddings = np.zeros(
                 (batch_size, 1, self.max_sentence, self.embedl), dtype=self.dtype
             )
-            for i, doc in enumerate(self.dictionary.pipe(self.lines[window[0]: window[1]])):
+            for i, doc in enumerate(self.dictionary.pipe(self.lines[window[0] : window[1]])):
                 mask = self.model.random.integers(0, len(doc))
                 for j, word in enumerate(doc):
                     if j > self.max_sentence:
@@ -194,14 +197,15 @@ class MaskLang(Dataset):
 
         Args:
             part: The partition to generate data for.
+
         """
         batch_size = self.model.batch_size
         rank = self.model.rank
 
         for i in range(self.train_val_nsamples // batch_size):
             window = (i * batch_size + rank * batch_size, i * batch_size + (rank + 1) * batch_size)
-            x = self.src_embeddings[window[0]: window[1]]
-            y = self.tgt_embeddings[window[0]: window[1]]
+            x = self.src_embeddings[window[0] : window[1]]
+            y = self.tgt_embeddings[window[0] : window[1]]
             yield x, y
 
     def _synthetic_data_generator(self) -> Generator[tuple[np.ndarray, np.ndarray], Any]:
@@ -211,8 +215,8 @@ class MaskLang(Dataset):
 
         for i in range(self.train_val_nsamples // batch_size):
             window = (i * batch_size + rank * batch_size, i * batch_size + (rank + 1) * batch_size)
-            x = self.src_embeddings[window[0]: window[1]]
-            y = self.tgt_embeddings[window[0]: window[1]]
+            x = self.src_embeddings[window[0] : window[1]]
+            y = self.tgt_embeddings[window[0] : window[1]]
             yield x, y
 
     # === Preprocess ===
@@ -222,6 +226,7 @@ class MaskLang(Dataset):
 
         Args:
             size: Number of samples to process.
+
         """
         if size is None:
             size = len(self.lines)

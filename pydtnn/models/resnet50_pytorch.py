@@ -29,6 +29,7 @@ def resnet50_pytorch(input_shape: ArrayShape, output_shape: ArrayShape) -> Seque
 
     Returns:
         A sequence of layers forming the ResNet50 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -83,7 +84,7 @@ def resnet50_pytorch(input_shape: ArrayShape, output_shape: ArrayShape) -> Seque
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

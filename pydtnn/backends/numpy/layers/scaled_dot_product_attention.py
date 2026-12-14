@@ -10,5 +10,5 @@ __all__ = ("ScaledDotProductAttentionNumpy",)
 logger = logging.getLogger(__name__)
 
 
-class ScaledDotProductAttentionNumpy[T: Array](ScaledDotProductAttention[T]):  # noqa: D101 (generics not detected)
+class ScaledDotProductAttentionNumpy[T: Array](ScaledDotProductAttention[T]):
     """A layer that applies a scalar scaling factor to the input."""

@@ -46,6 +46,7 @@ def list_archive(root_path: Path) -> Iterable[tuple[str, ...]]:
 
     Yields:
         A tuple of strings representing the path hierarchy to a file.
+
     """
     path = str(root_path)
 
@@ -91,6 +92,7 @@ def load_archive(*paths: str) -> abc.Generator[typing.IO[bytes]]:
 
     Yields:
         A file-like object for the target file.
+
     """
     with ExitStack() as stack:
         # First: on disk
@@ -253,6 +255,7 @@ class ImageNet(Dataset):
 
         Args:
             part: The dataset partition (TRAIN, VALIDATION, or TEST).
+
         """
         nsamples = self._nsamples[part]
         local_offset = self._local_offset[part]
@@ -264,7 +267,7 @@ class ImageNet(Dataset):
             self.model.random.shuffle(xy_filenames_part)
             xy_filenames[:nsamples] = xy_filenames_part
 
-        xy_filenames = xy_filenames[local_offset: local_offset + local_nsamples]
+        xy_filenames = xy_filenames[local_offset : local_offset + local_nsamples]
 
         for path, y in xy_filenames:
             with load_archive(*path) as fp:

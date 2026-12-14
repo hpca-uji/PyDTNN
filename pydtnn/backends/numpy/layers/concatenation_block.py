@@ -6,8 +6,15 @@ from typing import TYPE_CHECKING, Any
 from pydtnn.backends.numpy.layers.abstract.block_layer import AbstractBlockLayerNumpy
 from pydtnn.layers.concatenation_block import ConcatenationBlock
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT, PYDTNN_MDL_EVENTS,
-                                            PYDTNN_OPS_EVENT, PYDTNN_OPS_EVENTS, MdlEventEnum, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    MdlEventEnum,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 
 __all__ = ("ConcatenationBlockNumpy",)
@@ -15,7 +22,7 @@ __all__ = ("ConcatenationBlockNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayerNumpy):
@@ -85,7 +92,9 @@ class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayer
                 self.model.tracer.emit_event(
                     PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
                 )
-                dx_backward = layer.backward(np.asarray(dx_backward, dtype=self.model.dtype, order="C"))
+                dx_backward = layer.backward(
+                    np.asarray(dx_backward, dtype=self.model.dtype, order="C")
+                )
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
             self.model.tracer.emit_event(

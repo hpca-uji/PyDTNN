@@ -39,11 +39,12 @@ class Init(Utils):
     for machine learning models. It supports various data augmentation techniques,
     normalization, and distributed data loading.
 
-    NOTE
+    Note:
     - input_shape is expected to be in NCHW format
     - data_generator() is expected to be in model.dtype, normalized to [0, 1]
     - data_generator(x) is expected to be in model.tensor_format format
     - data_generator(y) is expected to be in NC format
+
     """
 
     def __init__(
@@ -71,6 +72,7 @@ class Init(Utils):
                                       validation set.
             debug: If True, print detailed reports about dataset configuration
                    and workload distribution.
+
         """
         super().__init__()
 
@@ -148,6 +150,7 @@ class Init(Utils):
 
         Returns:
             A tuple containing two generators: (training_generator, validation_generator).
+
         """
         return (
             self._get_batch_generator(Base.Part.TRAIN),
@@ -162,6 +165,7 @@ class Init(Utils):
 
         Returns:
             A generator yielding test data batches.
+
         """
         return self._get_batch_generator(Base.Part.TEST)
 
@@ -182,6 +186,7 @@ class Init(Utils):
             - local_nsamples: The number of samples assigned to this rank.
             - nsamples: The effective total number of samples after adjustments
                         (e.g., for steps_per_epoch).
+
         """
 
         # Reduce nsamples according to steps per epoch
@@ -243,6 +248,7 @@ class Init(Utils):
         Returns:
             A new function that accepts (x, y) and applies `func` to `x`,
             returning the transformed `x` and the original `y`.
+
         """
 
         @functools.wraps(func)
@@ -265,6 +271,7 @@ class Init(Utils):
 
         Yields:
             Tuples of transformed input (x) and output (y) data.
+
         """
         for x, y in self._data_generator(part):
             x, y = x.copy(), y.copy()
@@ -283,6 +290,7 @@ class Init(Utils):
 
         Yields:
             Tuples of (x_batch, y_batch, effective_global_batch_size).
+
         """
 
         # NOTE: global_batch_size should be MPI.reduce(x_local_batch.shape[0])
@@ -357,6 +365,7 @@ class Init(Utils):
 
         Yields:
             Tuples of (x_batch, y_batch, effective_global_batch_size), prefetched.
+
         """
         yield from BackgroundGenerator(self._batch_generator(part), max_prefetch=1)
 

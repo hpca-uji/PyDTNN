@@ -19,26 +19,26 @@ from pydtnn.optimizers import select as select_optimizer
 from pydtnn.schedulers import select as select_scheduler
 from pydtnn.tracers.abstract.base import TracerType
 from pydtnn.utils import rand
+from pydtnn.utils.constants import Array
 from pydtnn.utils.memory_pool import PreallocMemory, PrivateMemory
 from pydtnn.utils.performance_counter import PerformanceCounter
 from pydtnn.utils.tensor import SampleFormat, TensorFormat, format_reshape
+
+__all__ = ("Init",)
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     import polyhe
 else:
     try:
         import polyhe
-    except Exception:
+    except Exception as exc:
+        logger.debug("polyhe not available", exc_info=exc)
         polyhe = None
 
-from pydtnn.utils.constants import Array
 
-__all__ = ("Init",)
-
-logger = logging.getLogger(__name__)
-
-
-class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
+class Init[T: Array](Repr[T]):
     """
     Main initialization class for PyDTNN models.
 
@@ -47,12 +47,7 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
     """
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
-        """
-        Initializes the model environment and configuration.
-
-        Args:
-            **kwargs: Configuration arguments to override default parser settings.
-        """
+        """Initializes the model environment and configuration"""
         super().__init__(*args, **kwargs)
 
         # Merge configurations
@@ -122,7 +117,6 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
         """Initializes MPI communication settings and process ranks."""
         # NOTE: differed to allow conditional support and initialization
         from pydtnn.autoinit import mpi_comm
-        from pydtnn.libs.mpi.rc import proto
 
         # Communication type
         self.comm = None  # pyright: ignore[reportAttributeAccessIssue]
@@ -137,6 +131,10 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
         # Communication method
         match self.use_mpi_buffers:
             case None:
+                if self.comm:
+                    from pydtnn.libs.mpi.rc import proto
+                else:
+                    proto = None
                 self.use_mpi_buffers = proto is None
             case bool():
                 pass
@@ -157,6 +155,7 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
 
         Args:
             default: Default batch size if none is provided.
+
         """
         if self.batch_size and self.global_batch_size:
             raise ValueError(
@@ -174,8 +173,7 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
 
         if batch_size < 1:
             raise ValueError(
-                f"'batch_size' ({batch_size}) "
-                f"too small or too many processes (num processes: {self.comm_size})"
+                f"'batch_size' ({batch_size}) too small or too many processes (num processes: {self.comm_size})"
             )
 
         self.batch_size = batch_size
@@ -196,8 +194,15 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
         #     raise RuntimeError("It is necessary to have gpudirect active to work with NCCL.")
 
         # NOTE: differed execution
-        from pydtnn.autoinit import (cublas_handle, cudnn_handle, nccl_comm,
-                                     pycuda_device, pycuda_stream, cupy_device, cupy_stream)
+        from pydtnn.autoinit import (
+            cublas_handle,
+            cudnn_handle,
+            cupy_device,
+            cupy_stream,
+            nccl_comm,
+            pycuda_device,
+            pycuda_stream,
+        )
 
         self.nccl_comm = None  # pyright: ignore[reportAttributeAccessIssue]
         if self.use_nccl:
@@ -282,6 +287,7 @@ class Init[T: Array](Repr[T]):  # noqa: D101 (generics not detected)
 
         Args:
             model_name: Name of the model architecture to instantiate.
+
         """
         create_model = select_model(model_name)
         input_shape = self.dataset.input_shape

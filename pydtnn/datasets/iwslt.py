@@ -150,7 +150,7 @@ class IWSLT(Dataset):
                 self.model.random.shuffle(s)
             self.train_nsamples = int(self.train_val_nsamples * (1 - val_split) // 1)
             self.train_indices = s[: self.train_nsamples]
-            self.val_indices = s[self.train_nsamples:]
+            self.val_indices = s[self.train_nsamples :]
             self.val_nsamples = len(self.val_indices)
             # TODO: Check this.
             self.test_nsamples = self.train_nsamples  # self.val_nsamples
@@ -201,11 +201,10 @@ class IWSLT(Dataset):
                 for j, word in enumerate(doc):
                     src_embeddings[i, j] = word.vector
                     src_mask[i, 0, j] = 1
-            for i, doc in enumerate(self.dictionary2.pipe(lines2[window[0]: window[1]])):
+            for i, doc in enumerate(self.dictionary2.pipe(lines2[window[0] : window[1]])):
                 for j, word in enumerate(doc):
                     tgt_embeddings[i, j] = word.vector
                     tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)
-            breakpoint()
             # NOTE: x = [x_enc, mask_enc, x_decoder, mask_decoder]
             x = [src_embeddings[0], src_mask[0], tgt_embeddings[0], tgt_mask[0]]
             y = tgt_embeddings[0]
@@ -240,10 +239,10 @@ class IWSLT(Dataset):
             # ]
             # y = self.tgt_embeddings[window[0]:window[1]]
             x = [
-                self.src_embeddings[window[0]: window[1]],
-                self.tgt_embeddings[window[0]: window[1]],
+                self.src_embeddings[window[0] : window[1]],
+                self.tgt_embeddings[window[0] : window[1]],
             ]
-            y = self.tgt_embeddings[window[0]: window[1]]
+            y = self.tgt_embeddings[window[0] : window[1]]
             yield x, y
 
     # === Preprocess ===

@@ -34,6 +34,7 @@ def mobilenetv1_tensorflow(
 
     Returns:
         A sequence of layers representing the MobileNetV1 model.
+
     """
     first_filters = 32
 

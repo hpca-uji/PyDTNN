@@ -18,6 +18,7 @@ def Identity(args: dict[str, Any]) -> Identity_PyDTNN:
 
     Returns:
         An initialized PyDTNN Identity layer instance.
+
     """
     # https://docs.pytorch.org/docs/2.13/generated/torch.nn.Identity.html
     shape = args[cm.SHAPE][cm.SHAPE] if cm.SHAPE in args else ()
@@ -34,6 +35,7 @@ def Flatten(args: dict[str, Any]) -> Flatten_PyDTNN:
 
     Returns:
         An initialized PyDTNN Flatten layer instance.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Flatten.html#torch.nn.Flatten
     # torch.nn.Flatten(start_dim=1, end_dim=-1)

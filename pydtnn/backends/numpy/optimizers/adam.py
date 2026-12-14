@@ -14,7 +14,7 @@ __all__ = ("AdamNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
@@ -34,7 +34,7 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
             self.context[layer.id]["it"] = 0
             temp_memory_size_layer = 0
 
-            for w_ in layer.grad_vars.keys():
+            for w_ in layer.grad_vars:
                 w: np.ndarray = getattr(layer, w_)
                 shape = w.shape
                 momentum = np.zeros(shape, dtype=layer.model.dtype)
@@ -47,10 +47,10 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
                 # NOTE: int(2 * math.prod(w.shape)): temp_w.nbytes = temp_dw.nbytes =
                 # w.nbytes ==> temp_w.nbytes + temp_dw.nbytes = 2 * w.nbytes
 
-                self.context[layer.id]["m_%s" % w_] = momentum
-                self.context[layer.id]["v_%s" % w_] = velocity
-                self.context[layer.id]["temp_w_%s" % w_] = vt_temp_w  # pyright: ignore[reportArgumentType]
-                self.context[layer.id]["temp_dw_%s" % w_] = mt_temp_dw  # pyright: ignore[reportArgumentType]
+                self.context[layer.id][f"m_{w_}"] = momentum
+                self.context[layer.id][f"v_{w_}"] = velocity
+                self.context[layer.id][f"temp_w_{w_}"] = vt_temp_w  # pyright: ignore[reportArgumentType]
+                self.context[layer.id][f"temp_dw_{w_}"] = mt_temp_dw  # pyright: ignore[reportArgumentType]
 
             temp_memory_size.append(temp_memory_size_layer)
 
@@ -60,9 +60,9 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
     def _post_init(self) -> None:
         """Allocates temporary memory buffers for optimization steps."""
         super()._post_init()
-        for layer_id in self.context.keys():
+        for layer_id in self.context:
             with self.model.memory:
-                for key in self.context[layer_id].keys():
+                for key in self.context[layer_id]:
                     if "temp_w_" in key:
                         w_ = key.split("temp_w_")[-1]
                     elif "temp_dw_" in key:
@@ -74,7 +74,7 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
                         continue
                     # if w_ is not None:
 
-                    w_shape = self.context[layer_id]["m_%s" % w_].shape  # pyright: ignore[reportAttributeAccessIssue]
+                    w_shape = self.context[layer_id][f"m_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
                     w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
                         w_shape, dtype=self.model.dtype
                     )
@@ -92,12 +92,12 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
             w: np.ndarray
             dw: np.ndarray
             # Momentum of the weight or bias of the given layer
-            m: np.ndarray = self.context[layer.id]["m_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            m: np.ndarray = self.context[layer.id][f"m_{w_}"]  # pyright: ignore[reportAssignmentType]
             # Velocity of the weight or bias of the given layer
-            v: np.ndarray = self.context[layer.id]["v_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            v: np.ndarray = self.context[layer.id][f"v_{w_}"]  # pyright: ignore[reportAssignmentType]
 
-            vt_temp_w: np.ndarray = self.context[layer.id]["temp_w_%s" % w_]  # pyright: ignore[reportAssignmentType]
-            mt_temp_dw: np.ndarray = self.context[layer.id]["temp_dw_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            vt_temp_w: np.ndarray = self.context[layer.id][f"temp_w_{w_}"]  # pyright: ignore[reportAssignmentType]
+            mt_temp_dw: np.ndarray = self.context[layer.id][f"temp_dw_{w_}"]  # pyright: ignore[reportAssignmentType]
 
             if not (
                 self.are_all_zeros(w)

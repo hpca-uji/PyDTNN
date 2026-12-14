@@ -129,6 +129,7 @@ def gzip_open(filename: str) -> IO[bytes]:
     Raises:
         FileNotFoundError: If the specified file does not exist.
         Exception: If there's an error during gzip file operations.
+
     """
     f = None
     mode = "rb"
@@ -144,7 +145,8 @@ def gzip_open(filename: str) -> IO[bytes]:
         f = RapidgzipFile(path, parallelization=1)
         try:
             f.import_index(str(idx))
-        except Exception:
+        except Exception as exc:
+            logger.debug(f"gzip index open failed, regenerating ({filename!r})", exc_info=exc)
             f.export_index(str(idx))
     else:
         f = GzipFile(path, mode=mode)
@@ -194,17 +196,21 @@ def get_npz_shape(file: str) -> dict[str, tuple[int, ...]]:
     return shapes
 
 
-def read_file(path: str, replaces: dict[str, str] = {}) -> str:
-    """Read file's content from inside the package
+def read_file(path: str, replaces: dict[str, str] | None = None) -> str:
+    """
+    Read file's content from inside the package
 
     Args:
         path (str): Path to the file.
-        replaces (dict[str, str] | None)
+        replaces (dict[str, str] | None): C-like defines replaces
+
     Returns:
        file (str): The file as a string (str).
 
     """
 
+    if replaces is None:
+        replaces = {}
     text = resources.read_text(package_name, path)
     # "prepocessor" (replacing generic "defines" and other sections of code with the actual code)
     for rep in replaces.items():

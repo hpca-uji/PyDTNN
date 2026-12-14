@@ -24,7 +24,7 @@ class CategoricalMSEPycuda(CategoricalMSE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.res.nbytes
         self.local_res = TensorArray.zeros(
@@ -32,7 +32,7 @@ class CategoricalMSEPycuda(CategoricalMSE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_res.nbytes
 
@@ -46,6 +46,7 @@ class CategoricalMSEPycuda(CategoricalMSE[TensorArray], MetricPycuda):
 
         Returns:
             The computed mean squared error as a float.
+
         """
         n = self.model.real_batch_size
 

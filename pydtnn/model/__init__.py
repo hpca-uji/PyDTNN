@@ -6,9 +6,10 @@ from pydtnn.utils.constants import Array
 __all__ = ("Model",)
 
 
-class Model[T: Array](Train[T]):  # noqa: D101 (generics not detected)
+class Model[T: Array](Train[T]):
     """
-    # PyDTNN model
+    PyDTNN model
+
     The Model class serves as the primary interface for PyDTNN, integrating
     training, inference, state management, and representation capabilities.
     """

@@ -1,28 +1,28 @@
 """PyDTNN automatic initialization"""
 
 import atexit
-from collections import Counter
 import logging
 import os
+from collections import Counter
 
 from pydtnn import host_uuid, metadata
 
 __all__ = (
     "cublas_handle",
     "cudnn_handle",
-    "cupy_stream",
-    "cupy_device",
     "cupy_count",
+    "cupy_device",
+    "cupy_stream",
     "errors",
     "metadata",
-    "nccl_comm",
     "mpi_comm",
+    "nccl_comm",
     "nprocs",
+    "pycuda_count",
+    "pycuda_device",
+    "pycuda_stream",
     "rank",
     "ranks_per_node",
-    "pycuda_stream",
-    "pycuda_device",
-    "pycuda_count"
 )
 
 logger = logging.getLogger(__name__)
@@ -31,7 +31,8 @@ errors = []
 
 # OPTIONAL PATHS
 try:
-    from pydtnn.utils.libs import which, path_insert
+    from pydtnn.utils.libs import path_insert, which
+
     nvcc = which("nvcc", src="nvidia-cuda-nvcc")
 except FileNotFoundError:
     pass
@@ -153,6 +154,7 @@ if cupy_count > 0:
         os.environ["CUDA_VISIBLE_DEVICES"] = str(cupy_device)
 
     from cupy.cuda import Stream as CupyStream
+
     cupy_driver.runtime.setDevice(cupy_device)
     cupy_stream: CupyStream = cupy_driver.get_current_stream()
     # stream_handle = stream.ptr
@@ -182,8 +184,7 @@ if pycuda_count > 0:
     _context.push()
 
     from pycuda.driver import Stream as PycudaStream
-    _device = pycuda_driver.Device(pycuda_device)
-    _context = _device.retain_primary_context()
+
     pycuda_stream: PycudaStream = pycuda_driver.Stream()
     # stream_handle = stream.handle
 
@@ -206,6 +207,7 @@ if cudnn is not None:
         errors.append(e)
 
 if cudnn_handle is not None:
+
     def _destroy() -> None:
         assert cudnn and cudnn_handle
         cudnn.cudnnDestroy(cudnn_handle)
@@ -223,6 +225,7 @@ if cublas is not None:
         errors.append(e)
 
 if cublas_handle is not None:
+
     def _destroy() -> None:
         assert cublas, cublas_handle
         cublas.cublasDestroy(cublas_handle)
@@ -238,12 +241,6 @@ if cublas is not None and pycuda_stream is not None:
     cublas.cublasSetStream(cublas_handle, pycuda_stream.handle)
 
 # ENVIRONMENT
-metadata = [
-    metadata | {
-        "pycuda": str(pycuda_device),
-        "cupy": str(cupy_device),
-        "mpi": str(rank)
-    }
-]
+metadata = [metadata | {"pycuda": str(pycuda_device), "cupy": str(cupy_device), "mpi": str(rank)}]
 if mpi_comm is not None:
     metadata = mpi_comm.allgather(metadata[0])

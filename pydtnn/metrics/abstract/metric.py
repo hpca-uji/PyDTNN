@@ -20,7 +20,7 @@ __all__ = ("Metric",)
 logger = logging.getLogger(__name__)
 
 
-class Metric[T: Array](Base):  # noqa: D101 (generics not detected)
+class Metric[T: Array](Base):
     """
     Abstract base class for all evaluation metrics in PyDTNN.
 
@@ -28,12 +28,15 @@ class Metric[T: Array](Base):  # noqa: D101 (generics not detected)
         format (str): String format for metric display.
         order (int): Execution order priority.
         eps (float): Small epsilon value for numerical stability.
+
     """
 
     def order(self) -> int:
+        """Metric priority"""
         return 0  # No need of special order.
 
     def format(self, value: Any) -> str:
+        """Metric formatter"""
         name = re.sub("[^A-Z]", "", self.canonical_name).lower()
         if isinstance(value, (float, np.floating)):
             return f"{name}: {value:.5f}"
@@ -46,6 +49,7 @@ class Metric[T: Array](Base):  # noqa: D101 (generics not detected)
 
         Args:
             eps (float): Epsilon value to prevent division by zero or log errors.
+
         """
         super().__init__()
         self.eps = eps
@@ -70,4 +74,5 @@ class Metric[T: Array](Base):  # noqa: D101 (generics not detected)
 
         Returns:
             float | np.ndarray: The computed metric result.
+
         """

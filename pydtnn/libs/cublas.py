@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Python interface to CUBLAS functions."""
 
 # Note: this module does not explicitly depend on PyCUDA.
@@ -356,6 +355,7 @@ def cublasCheckStatus(status: int) -> None:
     See Also
     --------
     cublasExceptions
+
     """
 
     if status != 0:
@@ -388,6 +388,7 @@ def cublasCreate() -> int:
     References
     ----------
     `cublasCreate <http://docs.nvidia.com/cuda/cublas/#cublascreate>`_
+
     """
 
     handle = _types.handle()
@@ -418,6 +419,7 @@ def cublasDestroy(handle: int) -> None:
     References
     ----------
     `cublasDestroy <http://docs.nvidia.com/cuda/cublas/#cublasdestroy>`_
+
     """
 
     assert _libcublas
@@ -448,6 +450,7 @@ def cublasGetVersion(handle: int) -> int:
     References
     ----------
     `cublasGetVersion <http://docs.nvidia.com/cuda/cublas/#cublasgetversion>`_
+
     """
 
     version = ctypes.c_int()
@@ -468,6 +471,7 @@ def _get_cublas_version() -> str:
     version : str
         The CUBLAS version as a string, formatted with trailing zeros
         (e.g., '6050' for version 6.5).
+
     """
 
     h = cublasCreate()
@@ -479,7 +483,7 @@ def _get_cublas_version() -> str:
 _cublas_version = int(_get_cublas_version())
 
 
-class _cublas_version_req:  # noqa: N801
+class _cublas_version_req:
     """
     Decorator to conditionally enable functions based on CUBLAS version.
 
@@ -496,6 +500,7 @@ class _cublas_version_req:  # noqa: N801
         ----------
         v : float or int
             The minimum required CUBLAS version (e.g., 5.0 or 5000).
+
         """
         self.vs = str(v)
         if isinstance(v, int):
@@ -521,6 +526,7 @@ class _cublas_version_req:  # noqa: N801
         callable
             The original function if the CUBLAS version requirement is met,
             otherwise a placeholder function that raises `NotImplementedError`.
+
         """
 
         @functools.wraps(f)
@@ -556,6 +562,7 @@ def cublasSetStream(handle: int, id: int) -> None:
     References
     ----------
     `cublasSetStream <http://docs.nvidia.com/cuda/cublas/#cublassetstream>`_
+
     """
 
     assert _libcublas
@@ -586,6 +593,7 @@ def cublasGetStream(handle: int) -> int:
     References
     ----------
     `cublasGetStream <http://docs.nvidia.com/cuda/cublas/#cublasgetstream>`_
+
     """
 
     id = _types.stream()
@@ -2490,9 +2498,7 @@ def cublasSrotm(
 ) -> None:
     """Applies a real modified Givens rotation (single precision)."""
     assert _libcublas
-    status = _libcublas.cublasSrotm_v2(
-        handle, n, x, incx, y, incy, int(sparam.ctypes.data)
-    )
+    status = _libcublas.cublasSrotm_v2(handle, n, x, incx, y, incy, int(sparam.ctypes.data))
     cublasCheckStatus(status)
 
 
@@ -2521,9 +2527,7 @@ def cublasDrotm(
 ) -> None:
     """Applies a real modified Givens rotation (double precision)."""
     assert _libcublas
-    status = _libcublas.cublasDrotm_v2(
-        handle, n, x, incx, y, incy, int(sparam.ctypes.data)
-    )
+    status = _libcublas.cublasDrotm_v2(handle, n, x, incx, y, incy, int(sparam.ctypes.data))
     cublasCheckStatus(status)
 
 
@@ -2726,9 +2730,7 @@ _libcublas.cublasDscal_v2.argtypes = [
 def cublasDscal(handle: int, n: int, alpha: np.float64, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a vector by a scalar (double precision real)."""
     assert _libcublas
-    status = _libcublas.cublasDscal_v2(
-        handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx
-    )
+    status = _libcublas.cublasDscal_v2(handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -2846,9 +2848,7 @@ _libcublas.cublasZdscal_v2.argtypes = [
 def cublasZdscal(handle: int, n: int, alpha: np.float64, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a complex vector by a real scalar (double precision)."""
     assert _libcublas
-    status = _libcublas.cublasZdscal_v2(
-        handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx
-    )
+    status = _libcublas.cublasZdscal_v2(handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -3065,6 +3065,7 @@ def cublasSgbmv(
     References
     ----------
     `cublas<t>gbmv <http://docs.nvidia.com/cuda/cublas/#cublas-lt-t-gt-gbmv>`_
+
     """
 
     trans_bytes = trans.encode("ascii")
@@ -3132,6 +3133,7 @@ def cublasDgbmv(
     References
     ----------
     `cublas<t>gbmv <http://docs.nvidia.com/cuda/cublas/#cublas-lt-t-gt-gbmv>`_
+
     """
 
     trans_bytes = trans.encode("ascii")
@@ -3199,6 +3201,7 @@ def cublasCgbmv(
     References
     ----------
     `cublas<t>gbmv <http://docs.nvidia.com/cuda/cublas/#cublas-lt-t-gt-gbmv>`_
+
     """
 
     trans_bytes = trans.encode("ascii")
@@ -3265,6 +3268,7 @@ def cublasZgbmv(
     References
     ----------
     `cublas<t>gbmv <http://docs.nvidia.com/cuda/cublas/#cublas-lt-t-gt-gbmv>`_
+
     """
     trans_bytes = trans.encode("ascii")
     assert _libcublas
@@ -6763,9 +6767,7 @@ def cublasCher(
 ) -> None:
     """Rank-1 operation (single precision complex Hermitian)."""
     assert _libcublas
-    status = _libcublas.cublasCher_v2(
-        handle, _CUBLAS_FILL_MODE[uplo], n, alpha, x, incx, A, lda
-    )
+    status = _libcublas.cublasCher_v2(handle, _CUBLAS_FILL_MODE[uplo], n, alpha, x, incx, A, lda)
     cublasCheckStatus(status)
 
 
@@ -6796,9 +6798,7 @@ def cublasZher(
 ) -> None:
     """Rank-1 operation (double precision complex Hermitian)."""
     assert _libcublas
-    status = _libcublas.cublasZher_v2(
-        handle, _CUBLAS_FILL_MODE[uplo], n, alpha, x, incx, A, lda
-    )
+    status = _libcublas.cublasZher_v2(handle, _CUBLAS_FILL_MODE[uplo], n, alpha, x, incx, A, lda)
     cublasCheckStatus(status)
 
 
@@ -10574,9 +10574,7 @@ def cublasSgetriBatched(
     """This function performs the inversion of an array of n x n matrices."""
 
     assert _libcublas
-    status = _libcublas.cublasSgetriBatched(
-        handle, n, A, lda, P, C, ldc, info, batchSize
-    )
+    status = _libcublas.cublasSgetriBatched(handle, n, A, lda, P, C, ldc, info, batchSize)
     cublasCheckStatus(status)
 
 
@@ -10616,9 +10614,7 @@ def cublasDgetriBatched(
     """This function performs the inversion of an array of n x n matrices."""
 
     assert _libcublas
-    status = _libcublas.cublasDgetriBatched(
-        handle, n, A, lda, P, C, ldc, info, batchSize
-    )
+    status = _libcublas.cublasDgetriBatched(handle, n, A, lda, P, C, ldc, info, batchSize)
     cublasCheckStatus(status)
 
 
@@ -10658,9 +10654,7 @@ def cublasCgetriBatched(
     """This function performs the inversion of an array of n x n matrices."""
 
     assert _libcublas
-    status = _libcublas.cublasCgetriBatched(
-        handle, n, A, lda, P, C, ldc, info, batchSize
-    )
+    status = _libcublas.cublasCgetriBatched(handle, n, A, lda, P, C, ldc, info, batchSize)
     cublasCheckStatus(status)
 
 
@@ -10700,9 +10694,7 @@ def cublasZgetriBatched(
     """This function performs the inversion of an array of n x n matrices."""
 
     assert _libcublas
-    status = _libcublas.cublasZgetriBatched(
-        handle, n, A, lda, P, C, ldc, info, batchSize
-    )
+    status = _libcublas.cublasZgetriBatched(handle, n, A, lda, P, C, ldc, info, batchSize)
     cublasCheckStatus(status)
 
 
@@ -11016,9 +11008,7 @@ def cublasSdgmm(
     """Multiplies a matrix with a diagonal matrix."""
 
     assert _libcublas
-    status = _libcublas.cublasSdgmm(
-        handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc
-    )
+    status = _libcublas.cublasSdgmm(handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc)
     cublasCheckStatus(status)
 
 
@@ -11044,9 +11034,7 @@ def cublasDdgmm(
     """Multiplies a matrix with a diagonal matrix."""
 
     assert _libcublas
-    status = _libcublas.cublasDdgmm(
-        handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc
-    )
+    status = _libcublas.cublasDdgmm(handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc)
     cublasCheckStatus(status)
 
 
@@ -11072,9 +11060,7 @@ def cublasCdgmm(
     """Multiplies a matrix with a diagonal matrix."""
 
     assert _libcublas
-    status = _libcublas.cublasCdgmm(
-        handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc
-    )
+    status = _libcublas.cublasCdgmm(handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc)
     cublasCheckStatus(status)
 
 
@@ -11100,9 +11086,7 @@ def cublasZdgmm(
     """Multiplies a matrix with a diagonal matrix."""
 
     assert _libcublas
-    status = _libcublas.cublasZdgmm(
-        handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc
-    )
+    status = _libcublas.cublasZdgmm(handle, _CUBLAS_SIDE_MODE[side], m, n, A, lda, x, incx, C, ldc)
     cublasCheckStatus(status)
 
 

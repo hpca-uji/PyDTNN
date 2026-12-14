@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from pydtnn.model import Model
 
 
-class SGD[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
+class SGD[T: Array](Optimizer[T]):
     """Stochastic Gradient Descent optimizer with support for momentum, Nesterov acceleration, and weight decay."""
 
     def __init__(
@@ -35,6 +35,7 @@ class SGD[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
             momentum: The momentum factor for accelerating gradients.
             nesterov: Whether to use Nesterov momentum.
             decay: The weight decay coefficient for L2 regularization.
+
         """
         super().__init__(learning_rate=learning_rate)
         self.momentum: float = momentum
@@ -47,6 +48,7 @@ class SGD[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A dictionary containing optimizer configuration parameters.
+
         """
         props = super()._show_props()
 
@@ -66,6 +68,7 @@ class SGD[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             An initialized SGD optimizer instance.
+
         """
         return SGD(
             learning_rate=model.learning_rate,

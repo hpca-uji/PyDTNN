@@ -32,6 +32,7 @@ def resnet50v15_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> S
 
     Returns:
         A sequence of layers representing the ResNet-50 v1.5 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -87,7 +88,7 @@ def resnet50v15_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> S
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

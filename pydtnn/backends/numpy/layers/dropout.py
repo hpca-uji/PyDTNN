@@ -15,7 +15,7 @@ __all__ = ("DropoutNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class DropoutNumpy(Dropout[np.ndarray], LayerNumpy):
@@ -40,6 +40,7 @@ class DropoutNumpy(Dropout[np.ndarray], LayerNumpy):
 
         Returns:
             The input tensor scaled by the dropout mask during training, or unchanged during evaluation.
+
         """
 
         match self.model.mode:
@@ -69,6 +70,7 @@ class DropoutNumpy(Dropout[np.ndarray], LayerNumpy):
 
         Returns:
             The gradient scaled by the dropout mask.
+
         """
         np.multiply(dy, self.mask, out=dy, dtype=self.model.dtype)
         return np.asarray(dy, dtype=self.model.dtype, order="C")

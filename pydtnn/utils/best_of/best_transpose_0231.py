@@ -30,6 +30,7 @@ def transpose_0231_numpy(
 
     Returns:
         The transposed array.
+
     """
     d0, d1, d2, d3 = original.shape
     if transposed is None:
@@ -51,6 +52,7 @@ def transpose_0231_ijk_cython_wrapper(
 
     Returns:
         The transposed array.
+
     """
     d0, d1, d2, d3 = original.shape
     if transposed is None:
@@ -72,6 +74,7 @@ def transpose_0231_ikj_cython_wrapper(
 
     Returns:
         The transposed array.
+
     """
     d0, d1, d2, d3 = original.shape
     if transposed is None:

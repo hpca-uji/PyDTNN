@@ -124,7 +124,7 @@ def main() -> None:
                 model.dtype,
                 tensor_format=model.tensor_format,
                 mem_type=MemoryType.GLOBAL if model.use_gpudirect else MemoryType.DEVICE,
-                fmt_type=FormatType.TENSOR
+                fmt_type=FormatType.TENSOR,
             )
             _dataset.set(dataset)
             x = _dataset

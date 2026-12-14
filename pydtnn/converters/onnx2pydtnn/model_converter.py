@@ -9,6 +9,7 @@ weights and attributes, and map ONNX nodes to corresponding PyDTNN layers.
 from typing import Any
 
 import numpy as np
+
 # Operations/transformations related
 import onnx
 
@@ -50,6 +51,7 @@ def extract_shape(data: onnx.ValueInfoProto) -> tuple[int]:
 
     Returns:
         A tuple representing the shape of the tensor, excluding the batch dimension.
+
     """
     # The shape of the inputs/ouputs is more or less a list quite hidden.
     #   NOTE: ONNX allows to have shapes of undefined value, e.g.: (N, 3, 224, 224),
@@ -75,6 +77,7 @@ def get_relevant_data(
 
     Returns:
         A tuple containing dictionaries for inputs, outputs, and weights.
+
     """
 
     # onnx.numpy_helper.to_array() is a function that transforms onnx data
@@ -106,6 +109,7 @@ def extract_attributes(node: onnx.NodeProto) -> dict[str, Any]:
 
     Returns:
         A dictionary mapping attribute names to their values.
+
     """
 
     return {
@@ -126,6 +130,7 @@ def get_lists_operations_and_outputs(
 
     Returns:
         A tuple containing a list of operation lists and a list of output names.
+
     """
 
     # NOTE: It is assumed that the model will by a feed-forward network
@@ -133,7 +138,7 @@ def get_lists_operations_and_outputs(
 
     # Making the "path" of layers for every input
     for inpt in info[cons.CONST_INPUTS]:
-        dict_branch[inpt] = dict()
+        dict_branch[inpt] = {}
 
         input_search = inpt
         while input_search is not None:
@@ -165,11 +170,11 @@ def get_lists_operations_and_outputs(
     # "Unenumerating" and sorting the intersection, and getting the first coincidence layer.
     #   ==> NOTE: Due the list was sorting in reverse before,
     # now it is necessary to sort it be reverse again (that's why the "-x[0]").
-    coincidence = [elem[1] for elem in sorted(coincidences, key=lambda x: -x[0])][0]
+    coincidence = next(elem[1] for elem in sorted(coincidences, key=lambda x: -x[0]))
 
     # Trimming the lists from that element (first coincidence)
-    lists_operations = list()
-    lists_outputs = list()
+    lists_operations = []
+    lists_outputs = []
     for inpt in info[cons.CONST_INPUTS]:
         _values = list(dict_branch[inpt].values())
         layers = [elem[0] for elem in _values]
@@ -192,6 +197,7 @@ def get_actual_inputs(list_inputs: list[str], weights_names: list[str]) -> list[
 
     Returns:
         A list of input names that are not weights.
+
     """
     # This function' objective is to remove non layer-to-layer onnx inputs
     # (e.g.: the weigth [_weight], the bias [_bias], etc. )
@@ -215,6 +221,7 @@ def _get_and_put_layer(
         operations: Dictionary of existing operations.
         weights: Dictionary of model weights.
         output: Optional list of output names.
+
     """
 
     info = {  # cons.CONST_NODE: node, # Refererence to the model itself (TODO: see if it's necessary. If not ==> delete)
@@ -274,6 +281,7 @@ def get_layers(
 
     Returns:
         A list of converted PyDTNN layers.
+
     """
 
     # TODO: meter otros parámetros que se puedan necesitar
@@ -292,11 +300,11 @@ def get_layers(
     output_first_layer = get_actual_inputs(
         list_inputs=onnx_model.graph.node[0].input, weights_names=list(weights.keys())
     )[0]
-    print(f"Input: {inputs[list(inputs.keys())[0]]}")
+    print(f"Input: {inputs[next(iter(inputs.keys()))]}")
 
     # [] indicates that it has no previous layers.
     operations: dict[str, tuple[Layerable, list[str]]] = {
-        output_first_layer: (Identity(shape=inputs[list(inputs.keys())[0]]), [])
+        output_first_layer: (Identity(shape=inputs[next(iter(inputs.keys()))]), [])
     }
 
     for i in range(num_operations - 1):
@@ -316,7 +324,7 @@ def get_layers(
     )
 
     # The list of layers is returned.
-    return list(map(lambda x: x[0], operations.values()))
+    return [x[0] for x in operations.values()]
 
 
 def load_layers(model: PyDTNN_Model, operations: list[Layerable]) -> None:
@@ -326,6 +334,7 @@ def load_layers(model: PyDTNN_Model, operations: list[Layerable]) -> None:
     Args:
         model: The PyDTNN model instance.
         operations: The list of layers to add.
+
     """
 
     print(f"Loading layers: {operations}")
@@ -366,6 +375,7 @@ def convert_model(
 
     Returns:
         A fully initialized PyDTNN model.
+
     """
 
     if "tensor_format" not in kwargs:

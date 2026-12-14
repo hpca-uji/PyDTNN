@@ -10,5 +10,5 @@ __all__ = ("CrossEntropy",)
 logger = logging.getLogger(__name__)
 
 
-class CrossEntropy[T: Array](Loss[T]):  # noqa: D101 (generics not detected)
+class CrossEntropy[T: Array](Loss[T]):
     """Computes the cross-entropy loss between predictions and targets."""

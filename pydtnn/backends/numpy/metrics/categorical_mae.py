@@ -13,7 +13,7 @@ __all__ = ("CategoricalMAENumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class CategoricalMAENumpy(CategoricalMAE[np.ndarray], MetricNumpy):
@@ -43,6 +43,7 @@ class CategoricalMAENumpy(CategoricalMAE[np.ndarray], MetricNumpy):
 
         Returns:
             The calculated mean absolute error as a float.
+
         """
         b = self.model.real_batch_size
         y_targ = np.asarray(y_targ[:b], dtype=self.model.dtype, order="C")

@@ -26,6 +26,7 @@ def vgg11(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
 
     Returns:
         A sequence of layers representing the VGG11 model.
+
     """
     model = list[Layerable]()
     _ = model.append

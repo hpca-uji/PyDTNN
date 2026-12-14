@@ -47,6 +47,7 @@ class Conv2DBatchNormalizationReluTestCase(Conv2DTestCase):
 
         Returns:
             A tuple containing the standard layer chain and the fused layer.
+
         """
         params_chain = Params()
         params_chain.tensor_format = TensorFormat.NCHW
@@ -107,6 +108,7 @@ class Conv2DBatchNormalizationReluTestCase(Conv2DTestCase):
         Args:
             layer: The layer instance to update.
             weights: The weights to assign.
+
         """
         if isinstance(layer, ConcatenationBlock):
             layer.paths[0][0].weights = weights.copy()

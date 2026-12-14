@@ -43,6 +43,7 @@ class ConvGemmTestCase(ConvTestCase):
 
         Returns:
             A tuple containing the ConvGemm result and the im2row matrix multiplication result.
+
         """
         c, kh, kw, kn = weights.shape
         # b, c, h, w = x.shape
@@ -98,35 +99,28 @@ class ConvGemmTestCase(ConvTestCase):
         if verbose_test():
             header(f"{inspect.stack()[1][3]} conv_gemm_result", conv_gemm_result)
             logger.info(
-                "Shape: ",
-                conv_gemm_result.shape,
-                " Sum: ",
-                conv_gemm_result.sum(),
-                " Min: ",
-                conv_gemm_result.min(),
-                " Max: ",
-                conv_gemm_result.max(),
+                f"Shape: {conv_gemm_result.shape},"
+                f" Sum: {conv_gemm_result.sum()},"
+                f" Min: {conv_gemm_result.min()},"
+                f" Max: {conv_gemm_result.max()}"
             )
             header(f"{inspect.stack()[1][3]} im2row_mm_result", im2row_mm_result)
             logger.info(
-                "Shape: ",
-                im2row_mm_result.shape,
-                " Sum: ",
-                im2row_mm_result.sum(),
-                " Min: ",
-                im2row_mm_result.min(),
-                " Max: ",
-                im2row_mm_result.max(),
+                f"Shape: {im2row_mm_result.shape},"
+                f" Sum: {im2row_mm_result.sum()},"
+                f" Min: {im2row_mm_result.min()},"
+                f" Max: {im2row_mm_result.max()}"
             )
             logger.info("---")
             logger.info(
-                "Maximum difference: ",
-                max(
-                    [
-                        abs(x - y)
-                        for x, y in zip(conv_gemm_result.flatten(), im2row_mm_result.flatten())
-                    ]
-                ),
+                f"Maximum difference: {
+                    max(
+                        [
+                            abs(x - y)
+                            for x, y in zip(conv_gemm_result.flatten(), im2row_mm_result.flatten())
+                        ]
+                    )
+                }"
             )
             logger.info("---")
         return conv_gemm_result, im2row_mm_result

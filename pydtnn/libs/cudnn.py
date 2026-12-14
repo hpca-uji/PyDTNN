@@ -95,7 +95,9 @@ logger = logging.getLogger(__name__)
 
 
 # Load library:
-_libcudnn = load_library("cudnn", ver="9.24.0.43,9.20.0.48", src="nvidia-cudnn-cu13,nvidia-cudnn-cu12")
+_libcudnn = load_library(
+    "cudnn", ver="9.24.0.43,9.20.0.48", src="nvidia-cudnn-cu13,nvidia-cudnn-cu12"
+)
 
 
 # cuDNN error
@@ -442,7 +444,8 @@ cudnnActivationMode = {
 
 
 def cudnnCheckStatus(status: int) -> None:
-    """Raise cuDNN exception
+    """
+    Raise cuDNN exception
 
     Raise an exception corresponding to the specified cuDNN error code.
 
@@ -450,6 +453,7 @@ def cudnnCheckStatus(status: int) -> None:
     ----------
     status : int
         cuDNN error code
+
     """
 
     if status != 0:
@@ -473,7 +477,8 @@ _libcudnn.cudnnCreate.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreate() -> int:
-    """Initialize cuDNN.
+    """
+    Initialize cuDNN.
 
     Initializes cuDNN and returns a handle to the cuDNN context.
 
@@ -481,6 +486,7 @@ def cudnnCreate() -> int:
     -------
     handle : cudnnHandle
         cuDNN context
+
     """
 
     handle = ctypes.c_void_p()
@@ -497,7 +503,8 @@ _libcudnn.cudnnDestroy.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroy(handle: int) -> None:
-    """Release cuDNN resources.
+    """
+    Release cuDNN resources.
 
     Release hardware resources used by cuDNN.
 
@@ -505,6 +512,7 @@ def cudnnDestroy(handle: int) -> None:
     ----------
     handle : cudnnHandle
         cuDNN context.
+
     """
 
     assert _libcudnn
@@ -517,7 +525,8 @@ _libcudnn.cudnnSetStream.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def cudnnSetStream(handle: int, stream_id: int) -> None:
-    """Set current cuDNN library stream.
+    """
+    Set current cuDNN library stream.
 
     Parameters
     ----------
@@ -525,6 +534,7 @@ def cudnnSetStream(handle: int, stream_id: int) -> None:
         cuDNN context.
     stream_id : cudaStream
         Stream Id.
+
     """
 
     assert _libcudnn
@@ -537,16 +547,19 @@ _libcudnn.cudnnGetStream.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def cudnnGetStream(handle: int) -> int:
-    """Get current cuDNN library stream.
+    """
+    Get current cuDNN library stream.
 
     Parameters
     ----------
     handle : int
         cuDNN context.
+
     Returns
     -------
     stream_id : int
         Stream ID.
+
     """
 
     stream_id = ctypes.c_void_p()
@@ -563,7 +576,8 @@ _libcudnn.cudnnCreateActivationDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateActivationDescriptor() -> int:
-    """Create a Activation descriptor object.
+    """
+    Create a Activation descriptor object.
 
     Allocates a cudnnActivationDescriptor_t structure and returns a pointer to it.
 
@@ -571,6 +585,7 @@ def cudnnCreateActivationDescriptor() -> int:
     -------
     Activation_descriptor : int
         Tensor descriptor.
+
     """
 
     activation = ctypes.c_void_p()
@@ -592,12 +607,13 @@ _libcudnn.cudnnSetActivationDescriptor.argtypes = [
 
 
 def cudnnSetActivationDescriptor(activation_desc: int, mode: int, nan: int, coef: float) -> None:
-    """Set a Activation descriptor object.
+    """
+    Set a Activation descriptor object.
 
     Allocates a cudnnActivationDescriptor_t structure and returns a pointer to it.
 
     Parameters
-    -----------
+    ----------
     activation_desc : cudnnActivationDescriptor
         Handle to a previously created activation descriptor.
     mode : cudnnActivationMode
@@ -610,6 +626,7 @@ def cudnnSetActivationDescriptor(activation_desc: int, mode: int, nan: int, coef
         this input specifies the clipping threshold;
         and when the activation mode is set to CUDNN_ACTIVATION_RELU,
         this input specifies the upper bound.
+
     """
 
     assert _libcudnn
@@ -622,7 +639,8 @@ _libcudnn.cudnnCreateTensorDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateTensorDescriptor() -> int:
-    """Create a Tensor descriptor object.
+    """
+    Create a Tensor descriptor object.
 
     Allocates a cudnnTensorDescriptor_t structure and returns a pointer to it.
 
@@ -630,6 +648,7 @@ def cudnnCreateTensorDescriptor() -> int:
     -------
     tensor_descriptor : int
         Tensor descriptor.
+
     """
 
     tensor = ctypes.c_void_p()
@@ -656,7 +675,8 @@ _libcudnn.cudnnSetTensor4dDescriptor.argtypes = [
 def cudnnSetTensor4dDescriptor(
     tensor_desc: int, tensor_format: int, data_type: int, n: int, c: int, h: int, w: int
 ) -> None:
-    """Initialize a previously created Tensor 4D object.
+    """
+    Initialize a previously created Tensor 4D object.
 
     This function initializes a previously created Tensor4D descriptor object. The strides of
     the four dimensions are inferred from the tensor_format parameter and set in such a way that
@@ -678,6 +698,7 @@ def cudnnSetTensor4dDescriptor(
         Height of each feature map.
     w : int
         Width of each feature map.
+
     """
 
     assert _libcudnn
@@ -712,7 +733,8 @@ def cudnnSetTensor4dDescriptorEx(
     h_stride: int,
     w_stride: int,
 ) -> None:
-    """Initialize a Tensor descriptor object with strides.
+    """
+    Initialize a Tensor descriptor object with strides.
 
     This function initializes a previously created generic Tensor descriptor object into a
     4D tensor, similarly to cudnnSetTensor4dDescriptor but with the strides explicitly
@@ -741,6 +763,7 @@ def cudnnSetTensor4dDescriptorEx(
         Stride between two consecutive rows.
     w_stride : int
         Stride between two consecutive columns.
+
     """
 
     assert _libcudnn
@@ -768,7 +791,8 @@ _libcudnn.cudnnGetTensor4dDescriptor.argtypes = [
 def cudnnGetTensor4dDescriptor(
     tensor_desc: int,
 ) -> tuple[int, int, int, int, int, int, int, int, int]:
-    """Get parameters of a Tensor descriptor object.
+    """
+    Get parameters of a Tensor descriptor object.
 
     This function queries the parameters of the previously initialized Tensor4D descriptor
     object.
@@ -777,6 +801,7 @@ def cudnnGetTensor4dDescriptor(
     ----------
     tensor_desc : cudnnTensorDescriptor
         Handle to a previously initialized tensor descriptor.
+
     Returns
     -------
     data_type : cudnnDataType
@@ -797,6 +822,7 @@ def cudnnGetTensor4dDescriptor(
         Stride between two consecutive rows.
     w_stride : int
         Stride between two consecutive columns.
+
     """
 
     data_type = ctypes.c_int()
@@ -842,7 +868,8 @@ _libcudnn.cudnnDestroyTensorDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroyTensorDescriptor(tensor_desc: int) -> None:
-    """Destroy a Tensor descriptor.
+    """
+    Destroy a Tensor descriptor.
 
     This function destroys a previously created Tensor descriptor object.
 
@@ -850,6 +877,7 @@ def cudnnDestroyTensorDescriptor(tensor_desc: int) -> None:
     ----------
     tensor_desc : cudnnTensorDescriptor
         Previously allocated Tensor descriptor object.
+
     """
 
     assert _libcudnn
@@ -878,7 +906,8 @@ def cudnnTransformTensor(
     y_desc: int,
     y_data: ctypes.c_void_p,
 ) -> None:
-    """Tensor layout conversion helper (dest = alpha * src + beta * dest).
+    """
+    Tensor layout conversion helper (dest = alpha * src + beta * dest).
 
     This function copies the scaled data from one tensor to another tensor with a different
     layout. Those descriptors need to have the same dimensions but not necessarily the
@@ -905,6 +934,7 @@ def cudnnTransformTensor(
         Handle to a previously initialized tensor descriptor.
     y_data : void_p
         Pointer to data of the tensor described by y_desc descriptor.
+
     """
 
     data_type, _, _, _, _, _, _, _, _ = cudnnGetTensor4dDescriptor(y_desc)
@@ -943,7 +973,8 @@ def cudnnAddTensor(
     src_dest_desc: int,
     src_dest_data: ctypes.c_void_p,
 ) -> None:
-    """Tensor Bias addition : srcDest = alpha * bias + beta * src_dest_desc.
+    """
+    Tensor Bias addition : srcDest = alpha * bias + beta * src_dest_desc.
 
     This function adds the scaled values of one tensor to another tensor. The amount
     of data described by the bias_desc descriptor must match exactly the amount of data
@@ -968,6 +999,7 @@ def cudnnAddTensor(
         Handle to a previously initialized tensor descriptor.
     src_dest_data : void_p
         Pointer to data of the tensor described by src_dest_desc.
+
     """
 
     data_type, _, _, _, _, _, _, _, _ = cudnnGetTensor4dDescriptor(src_dest_desc)
@@ -995,7 +1027,8 @@ _libcudnn.cudnnSetTensor.argtypes = [
 
 
 def cudnnSetTensor(handle: int, y_desc: int, y_data: ctypes.c_void_p, value: float) -> None:
-    """Set all data points of a tensor to a given value : srcDest = value.
+    """
+    Set all data points of a tensor to a given value : srcDest = value.
 
     Parameters
     ----------
@@ -1007,6 +1040,7 @@ def cudnnSetTensor(handle: int, y_desc: int, y_data: ctypes.c_void_p, value: flo
         Pointer to data of the tensor described by y_desc descriptor.
     value : float
         Value that all elements of the tensor will be set to.
+
     """
 
     data_type, _, _, _, _, _, _, _, _ = cudnnGetTensor4dDescriptor(y_desc)
@@ -1030,7 +1064,8 @@ _libcudnn.cudnnScaleTensor.argtypes = [
 
 
 def cudnnScaleTensor(handle: int, x_desc: int, x_data: ctypes.c_void_p, alpha: float) -> None:
-    """This function scales all the elements of a tensor by a give factor.
+    """
+    This function scales all the elements of a tensor by a give factor.
 
     Set all data points of a tensor to scaled value : srcDest = alpha * srcDest.
 
@@ -1044,6 +1079,7 @@ def cudnnScaleTensor(handle: int, x_desc: int, x_data: ctypes.c_void_p, alpha: f
         Pointer to data of the tensor described by x_desc descriptor.
     alpha : float
         Value that all elements of the tensor will be scaled with.
+
     """
 
     data_type, _, _, _, _, _, _, _, _ = cudnnGetTensor4dDescriptor(x_desc)
@@ -1062,17 +1098,20 @@ _libcudnn.cudnnCreateFilterDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateFilterDescriptor() -> int:
-    """Create a filter descriptor.
+    """
+    Create a filter descriptor.
 
     This function creates a filter descriptor object by allocating the memory needed
     to hold its opaque structure.
 
     Parameters
     ----------
+
     Returns
     -------
     w_desc : cudnnFilterDescriptor
         Handle to a newly allocated filter descriptor.
+
     """  # noqa: D414
 
     w_desc = ctypes.c_void_p()
@@ -1099,7 +1138,8 @@ _libcudnn.cudnnSetFilter4dDescriptor.argtypes = [
 def cudnnSetFilter4dDescriptor(
     w_desc: int, data_type: int, tensor_format: int, k: int, c: int, h: int, w: int
 ) -> None:
-    """Initialize a filter descriptor.
+    """
+    Initialize a filter descriptor.
 
     This function initializes a previously created filter descriptor object into a 4D filter.
     Filters layout must be contiguous in memory.
@@ -1120,6 +1160,7 @@ def cudnnSetFilter4dDescriptor(
         Height of each filter.
     w : int
         Width of each filter.
+
     """
 
     assert _libcudnn
@@ -1140,7 +1181,8 @@ _libcudnn.cudnnGetFilter4dDescriptor.argtypes = [
 
 
 def cudnnGetFilter4dDescriptor(w_desc: int) -> tuple[int, int, int, int, int, int]:
-    """Get parameters of filter descriptor.
+    """
+    Get parameters of filter descriptor.
 
     This function queries the parameters of the previously initialized filter descriptor object.
 
@@ -1148,6 +1190,7 @@ def cudnnGetFilter4dDescriptor(w_desc: int) -> tuple[int, int, int, int, int, in
     ----------
     w_desc : cudnnFilterDescriptor
         Handle to a previously created filter descriptor.
+
     Returns
     -------
     data_type : cudnnDataType
@@ -1162,6 +1205,7 @@ def cudnnGetFilter4dDescriptor(w_desc: int) -> tuple[int, int, int, int, int, in
         Height of each filter.
     w : int
         Width of each filter.
+
     """
 
     data_type = ctypes.c_int()
@@ -1191,13 +1235,15 @@ _libcudnn.cudnnDestroyFilterDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroyFilterDescriptor(w_desc: int) -> None:
-    """Destroy filter descriptor.
+    """
+    Destroy filter descriptor.
 
     This function destroys a previously created Tensor4D descriptor object.
 
     Parameters
     ----------
     w_desc : cudnnFilterDescriptor
+
     """
 
     assert _libcudnn
@@ -1210,7 +1256,8 @@ _libcudnn.cudnnCreateConvolutionDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateConvolutionDescriptor() -> int:
-    """Create a convolution descriptor.
+    """
+    Create a convolution descriptor.
 
     This function creates a convolution descriptor object by allocating the memory needed to
     hold its opaque structure.
@@ -1219,6 +1266,7 @@ def cudnnCreateConvolutionDescriptor() -> int:
     -------
     conv_desc : cudnnConvolutionDescriptor
         Handle to newly allocated convolution descriptor.
+
     """
 
     conv_desc = ctypes.c_void_p()
@@ -1255,7 +1303,8 @@ def cudnnSetConvolution2dDescriptor(
     mode: int,
     compute_type: int,
 ) -> None:
-    """Initialize a convolution descriptor.
+    """
+    Initialize a convolution descriptor.
 
     This function initializes a previously created convolution descriptor object into a 2D
     correlation. This function assumes that the tensor and filter descriptors corresponds
@@ -1285,6 +1334,7 @@ def cudnnSetConvolution2dDescriptor(
         Select between CUDNN_CONVOLUTION or CUDNN_CROSS_CORRELATION.
     compute_type : cudnnDataType
         Compute precision
+
     """
 
     assert _libcudnn
@@ -1301,7 +1351,8 @@ _libcudnn.cudnnGetConvolution2dDescriptor.argtypes = [ctypes.c_void_p]
 def cudnnGetConvolution2dDescriptor(
     conv_desc: int,
 ) -> tuple[int, int, int, int, int, int, int, int]:
-    """Get a convolution descriptor.
+    """
+    Get a convolution descriptor.
 
     This function queries a previously initialized 2D convolution descriptor object.
 
@@ -1309,6 +1360,7 @@ def cudnnGetConvolution2dDescriptor(
     ----------
     conv_desc : cudnnConvolutionDescriptor
         Handle to a previously created convolution descriptor.
+
     Returns
     -------
     pad_h : int
@@ -1329,6 +1381,7 @@ def cudnnGetConvolution2dDescriptor(
         Either CUDNN_CONVOLUTION or CUDNN_CROSS_CORRELATION.
     compute_type : cudnnDataType
         Compute precision
+
     """
     pad_h = ctypes.c_int()
     pad_w = ctypes.c_int()
@@ -1381,7 +1434,8 @@ _libcudnn.cudnnGetConvolution2dForwardOutputDim.argtypes = [
 def cudnnGetConvolution2dForwardOutputDim(
     conv_desc: int, input_tensor_desc: int, w_desc: int
 ) -> tuple[int, int, int, int]:
-    """Return the dimensions of the output tensor given a convolution descriptor.
+    """
+    Return the dimensions of the output tensor given a convolution descriptor.
 
     This function returns the dimensions of the resulting 4D tensor of a 2D
     convolution, given the convolution descriptor, the input tensor descriptor and
@@ -1396,6 +1450,7 @@ def cudnnGetConvolution2dForwardOutputDim(
         Handle to a previously initialized tensor descriptor.
     w_desc: cudnnFilterDescriptor
         Handle to a previously initialized filter descriptor.
+
     Returns
     -------
     n : int
@@ -1406,6 +1461,7 @@ def cudnnGetConvolution2dForwardOutputDim(
         Height of each output feature map.
     w : int
         Width of each output feature map.
+
     """
     n = ctypes.c_int()
     c = ctypes.c_int()
@@ -1447,7 +1503,8 @@ def cudnnSetConvolutionNdDescriptor(
     mode: int,
     data_type: int,
 ) -> None:
-    """Initialize a N-dimensional convolution descriptor.
+    """
+    Initialize a N-dimensional convolution descriptor.
 
     This function initializes a previously created convolution descriptor object into an N-D
     convolution. This function assumes that the tensor and filter descriptors corresponds
@@ -1469,6 +1526,7 @@ def cudnnSetConvolutionNdDescriptor(
         Select between CUDNN_CONVOLUTION or CUDNN_CROSS_CORRELATION.
     data_type : cudnnDataType
         Compute precision.
+
     """
     dim = len(pad_a)
     assert _libcudnn
@@ -1489,7 +1547,8 @@ _libcudnn.cudnnDestroyConvolutionDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroyConvolutionDescriptor(conv_desc: int) -> None:
-    """Destroy a convolution descriptor.
+    """
+    Destroy a convolution descriptor.
 
     This function destroys a previously created convolution descriptor object.
 
@@ -1497,6 +1556,7 @@ def cudnnDestroyConvolutionDescriptor(conv_desc: int) -> None:
     ----------
     conv_desc : int
         Previously created convolution descriptor.
+
     """
 
     assert _libcudnn
@@ -1516,13 +1576,7 @@ class CudnnConvolutionFwdAlgoPerf(ctypes.Structure):
 
     def __repr__(self) -> str:
         """Performance result structure for forward convolution algorithms representation."""
-        return "%s(algo=%d, status=%d, time=%f, memory=%d)" % (
-            self.__class__.__name__,
-            self.algo,
-            self.status,
-            self.time,
-            self.memory,
-        )
+        return f"{self.__class__.__name__}(algo={self.algo}, status={self.status}, time={self.time}, memory={self.memory})"
 
 
 _libcudnn.cudnnFindConvolutionForwardAlgorithm.restype = int
@@ -1541,7 +1595,8 @@ _libcudnn.cudnnFindConvolutionForwardAlgorithm.argtypes = [
 def cudnnFindConvolutionForwardAlgorithm(
     handle: int, x_desc: int, w_desc: int, conv_desc: int, y_desc: int, requested_algo_count: int
 ) -> list[CudnnConvolutionFwdAlgoPerf]:
-    """Find the best algorithm for forward convolution.
+    """
+    Find the best algorithm for forward convolution.
 
     This function searches for the best algorithm to execute the forward convolution operation
     given the input tensor descriptor, filter descriptor, convolution descriptor, and output tensor descriptor.
@@ -1561,10 +1616,12 @@ def cudnnFindConvolutionForwardAlgorithm(
         Handle to the previously initialized output tensor descriptor.
     requested_algo_count : int
         The number of algorithms to find.
+
     Returns
     -------
     perf_results : list of CudnnConvolutionFwdAlgoPerf
         A list of performance results for the found algorithms.
+
     """
     perf_results_type = CudnnConvolutionFwdAlgoPerf * requested_algo_count
     perf_results = perf_results_type()
@@ -1581,7 +1638,7 @@ def cudnnFindConvolutionForwardAlgorithm(
         ctypes.cast(perf_results, ctypes.POINTER(CudnnConvolutionFwdAlgoPerf)),
     )
     cudnnCheckStatus(status)
-    return perf_results[0: returned_algo_count.value]
+    return perf_results[0 : returned_algo_count.value]
 
 
 # _libcudnn.cudnnGetConvolutionForwardAlgorithm.restype = int
@@ -1649,7 +1706,8 @@ _libcudnn.cudnnSetConvolutionGroupCount.argtypes = [ctypes.c_void_p, ctypes.c_in
 
 
 def cudnnSetConvolutionGroupCount(conv_desc: int, group_count: int) -> None:
-    """This function allows the user to specify the number of groups to be used in the associated convolution.
+    """
+    This function allows the user to specify the number of groups to be used in the associated convolution.
 
     Parameters
     ----------
@@ -1657,6 +1715,7 @@ def cudnnSetConvolutionGroupCount(conv_desc: int, group_count: int) -> None:
         Handle to a previously created convolution descriptor.
     group_count : int
         Number of groups to be used in the associated convolution.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnSetConvolutionGroupCount(conv_desc, group_count)
@@ -1669,7 +1728,8 @@ _libcudnn.cudnnSetConvolutionMathType.argtypes = [ctypes.c_void_p, ctypes.c_int]
 
 
 def cudnnSetConvolutionMathType(conv_desc: int, math_type: int) -> None:
-    """This function allows the user to specify whether or not the use of tensor op is permitted in the library routines associated with a given convolution descriptor.
+    """
+    This function allows the user to specify whether or not the use of tensor op is permitted in the library routines associated with a given convolution descriptor.
 
     Parameters
     ----------
@@ -1677,6 +1737,7 @@ def cudnnSetConvolutionMathType(conv_desc: int, math_type: int) -> None:
         Handle to a previously created convolution descriptor.
     math_type : int
         Number of groups to be used in the associated convolution.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnSetConvolutionMathType(conv_desc, math_type)
@@ -1698,7 +1759,8 @@ _libcudnn.cudnnGetConvolutionForwardWorkspaceSize.argtypes = [
 def cudnnGetConvolutionForwardWorkspaceSize(
     handle: int, x_desc: int, w_desc: int, conv_desc: int, y_desc: int, algo: int
 ) -> int:
-    """This function returns the amount of GPU memory workspace the user needs to allocate to be able to call cudnnConvolutionForward with the specified algorithm.
+    """
+    This function returns the amount of GPU memory workspace the user needs to allocate to be able to call cudnnConvolutionForward with the specified algorithm.
 
     Parameters
     ----------
@@ -1714,11 +1776,13 @@ def cudnnGetConvolutionForwardWorkspaceSize(
         Handle to a previously initialized tensor descriptor.
     algo : cudnnConvolutionFwdAlgo
         Enumerant that specifies the chosen convolution algorithm.
+
     Returns
     -------
     size_in_bytes: c_size_t
         Amount of GPU memory needed as workspace to be able to execute a
         forward convolution with the specified algo.
+
     """
     size_in_bytes = ctypes.c_size_t()
 
@@ -1764,7 +1828,8 @@ def cudnnConvolutionForward(
     y_desc: int,
     y_data: ctypes.c_void_p,
 ) -> None:
-    """Perform forward convolution. All of the form "output = alpha * Op(inputs) + beta * output".
+    """
+    Perform forward convolution. All of the form "output = alpha * Op(inputs) + beta * output".
 
     This function executes convolutions or cross-correlations over x using the specified
     filters, returning results in dest. Scaling factors alpha and beta can be used to scale
@@ -1802,6 +1867,7 @@ def cudnnConvolutionForward(
         Handle to a previously initialized tensor descriptor.
     y_data : void_p
         Data pointer to GPU memory associated with the tensor descriptor y_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(y_desc)[0]
@@ -1852,7 +1918,8 @@ def cudnnConvolutionBackwardBias(
     db_desc: int,
     db_data: ctypes.c_void_p,
 ) -> None:
-    """Compute the gradient wrt the bias.
+    """
+    Compute the gradient wrt the bias.
 
     This function computes the convolution gradient with respect to the bias, which is the
     sum of every element belonging to the same feature map across all of the images of the
@@ -1880,6 +1947,7 @@ def cudnnConvolutionBackwardBias(
     db_data : void_p
         Data pointer to GPU memory associated with the output tensor descriptor
         db_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(db_desc)[0]
@@ -1909,13 +1977,7 @@ class CudnnConvolutionBwdDataAlgoPerf(ctypes.Structure):
 
     def __repr__(self) -> str:
         """Performance result structure for backward data convolution algorithms representation."""
-        return "%s(algo=%d, status=%d, time=%f, memory=%d)" % (
-            self.__class__.__name__,
-            self.algo,
-            self.status,
-            self.time,
-            self.memory,
-        )
+        return f"{self.__class__.__name__}(algo={self.algo}, status={self.status}, time={self.time}, memory={self.memory})"
 
 
 _libcudnn.cudnnFindConvolutionBackwardDataAlgorithm.restype = int
@@ -1934,7 +1996,8 @@ _libcudnn.cudnnFindConvolutionBackwardDataAlgorithm.argtypes = [
 def cudnnFindConvolutionBackwardDataAlgorithm(
     handle: int, w_desc: int, dy_desc: int, conv_desc: int, dx_desc: int, requested_algo_count: int
 ) -> list[CudnnConvolutionBwdDataAlgoPerf]:
-    """Find the best algorithm for backward data convolution.
+    """
+    Find the best algorithm for backward data convolution.
 
     This function searches for the best algorithm to execute the backward data convolution operation
     given the filter descriptor, input differential tensor descriptor, convolution descriptor,
@@ -1955,10 +2018,12 @@ def cudnnFindConvolutionBackwardDataAlgorithm(
         Handle to the previously initialized output differential tensor descriptor.
     requested_algo_count : int
         The number of algorithms to find.
+
     Returns
     -------
     perf_results : list of CudnnConvolutionBwdDataAlgoPerf
         A list of performance results for the found algorithms.
+
     """
     perf_results_type = CudnnConvolutionBwdDataAlgoPerf * requested_algo_count
     perf_results = perf_results_type()
@@ -1975,7 +2040,7 @@ def cudnnFindConvolutionBackwardDataAlgorithm(
         ctypes.cast(perf_results, ctypes.POINTER(CudnnConvolutionBwdDataAlgoPerf)),
     )
     cudnnCheckStatus(status)
-    return perf_results[0: returned_algo_count.value]
+    return perf_results[0 : returned_algo_count.value]
 
 
 # _libcudnn.cudnnGetConvolutionBackwardDataAlgorithm.restype = int
@@ -2045,7 +2110,8 @@ _libcudnn.cudnnGetConvolutionBackwardDataWorkspaceSize.argtypes = [
 def cudnnGetConvolutionBackwardDataWorkspaceSize(
     handle: int, w_desc: int, dy_desc: int, conv_desc: int, dx_desc: int, algo: int
 ) -> int:
-    """Get the workspace size for backward data convolution.
+    """
+    Get the workspace size for backward data convolution.
 
     This function returns the amount of GPU memory workspace required to execute
     the backward data convolution operation with the specified algorithm.
@@ -2064,10 +2130,12 @@ def cudnnGetConvolutionBackwardDataWorkspaceSize(
         Handle to the previously initialized output differential tensor descriptor.
     algo : cudnnConvolutionBwdDataAlgo
         Enumerant that specifies the chosen backward data convolution algorithm.
+
     Returns
     -------
     size_in_bytes : c_size_t
         Amount of GPU memory needed as workspace.
+
     """
     size_in_bytes = ctypes.c_size_t()
     assert _libcudnn
@@ -2111,7 +2179,8 @@ def cudnnConvolutionBackwardData(
     dx_desc: int,
     dx: ctypes.c_void_p,
 ) -> None:
-    """Perform backward data convolution.
+    """
+    Perform backward data convolution.
 
     This function computes the gradient of the convolution operation with respect to the input data.
     The operation is of the form "output = alpha * Op(inputs) + beta * output".
@@ -2145,6 +2214,7 @@ def cudnnConvolutionBackwardData(
         Handle to the previously initialized output differential tensor descriptor.
     dx : void_p
         Data pointer to GPU memory associated with the output differential tensor descriptor dx_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(dy_desc)[0]
@@ -2186,13 +2256,7 @@ class CudnnConvolutionBwdFilterAlgoPerf(ctypes.Structure):
 
     def __repr__(self) -> str:
         """Performance result structure for backward filter convolution algorithms representation."""
-        return "%s(algo=%d, status=%d, time=%f, memory=%d)" % (
-            self.__class__.__name__,
-            self.algo,
-            self.status,
-            self.time,
-            self.memory,
-        )
+        return f"{self.__class__.__name__}(algo={self.algo}, status={self.status}, time={self.time}, memory={self.memory})"
 
 
 _libcudnn.cudnnFindConvolutionBackwardFilterAlgorithm.restype = int
@@ -2211,7 +2275,8 @@ _libcudnn.cudnnFindConvolutionBackwardFilterAlgorithm.argtypes = [
 def cudnnFindConvolutionBackwardFilterAlgorithm(
     handle: int, x_desc: int, dy_desc: int, conv_desc: int, dw_desc: int, requested_algo_count: int
 ) -> list[CudnnConvolutionBwdFilterAlgoPerf]:
-    """Find the best algorithm for backward filter convolution.
+    """
+    Find the best algorithm for backward filter convolution.
 
     This function searches for the best algorithm to execute the backward filter convolution operation
     given the input tensor descriptor, input differential tensor descriptor, convolution descriptor,
@@ -2232,10 +2297,12 @@ def cudnnFindConvolutionBackwardFilterAlgorithm(
         Handle to the previously initialized output differential filter descriptor.
     requested_algo_count : int
         The number of algorithms to find.
+
     Returns
     -------
     perf_results : list of CudnnConvolutionBwdFilterAlgoPerf
         A list of performance results for the found algorithms.
+
     """
     perf_results_type = CudnnConvolutionBwdFilterAlgoPerf * requested_algo_count
     perf_results = perf_results_type()
@@ -2252,7 +2319,7 @@ def cudnnFindConvolutionBackwardFilterAlgorithm(
         ctypes.cast(perf_results, ctypes.POINTER(CudnnConvolutionBwdFilterAlgoPerf)),
     )
     cudnnCheckStatus(status)
-    return perf_results[0: returned_algo_count.value]
+    return perf_results[0 : returned_algo_count.value]
 
 
 # _libcudnn.cudnnGetConvolutionBackwardFilterAlgorithm.restype = int
@@ -2323,7 +2390,8 @@ _libcudnn.cudnnGetConvolutionBackwardFilterWorkspaceSize.argtypes = [
 def cudnnGetConvolutionBackwardFilterWorkspaceSize(
     handle: int, x_desc: int, dy_desc: int, conv_desc: int, grad_desc: int, algo: int
 ) -> int:
-    """Get the workspace size for backward filter convolution.
+    """
+    Get the workspace size for backward filter convolution.
 
     This function returns the amount of GPU memory workspace required to execute
     the backward filter convolution operation with the specified algorithm.
@@ -2342,10 +2410,12 @@ def cudnnGetConvolutionBackwardFilterWorkspaceSize(
         Handle to the previously initialized output differential filter descriptor.
     algo : cudnnConvolutionBwdFilterAlgo
         Enumerant that specifies the chosen backward filter convolution algorithm.
+
     Returns
     -------
     size_in_bytes : c_size_t
         Amount of GPU memory needed as workspace.
+
     """
     size_in_bytes = ctypes.c_size_t()
     assert _libcudnn
@@ -2389,7 +2459,8 @@ def cudnnConvolutionBackwardFilter(
     dw_desc: int,
     dw: ctypes.c_void_p,
 ) -> None:
-    """Perform backward filter convolution.
+    """
+    Perform backward filter convolution.
 
     This function computes the gradient of the convolution operation with respect to the filter weights.
     The operation is of the form "output = alpha * Op(inputs) + beta * output".
@@ -2423,6 +2494,7 @@ def cudnnConvolutionBackwardFilter(
         Handle to the previously initialized output differential filter descriptor.
     dw : void_p
         Data pointer to GPU memory associated with the output differential filter descriptor dw_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(dy_desc)[0]
@@ -2477,7 +2549,8 @@ def cudnnSoftmaxForward(
     y_desc: int,
     y_data: ctypes.c_void_p,
 ) -> None:
-    """This routing computes the softmax function
+    """
+    This routing computes the softmax function
 
     Parameters
     ----------
@@ -2503,6 +2576,7 @@ def cudnnSoftmaxForward(
     y_data : void_p
         Data pointer to GPU memory associated with the output tensor descriptor
         y_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(y_desc)[0]
@@ -2549,7 +2623,8 @@ def cudnnSoftmaxBackward(
     dx_desc: int,
     dx_data: ctypes.c_void_p,
 ) -> None:
-    """This routine computes the gradient of the softmax function.
+    """
+    This routine computes the gradient of the softmax function.
 
     Parameters
     ----------
@@ -2580,6 +2655,7 @@ def cudnnSoftmaxBackward(
     dx_data : void_p
         Data pointer to GPU memory associated with the output tensor descriptor
         dx_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(dx_desc)[0]
@@ -2612,7 +2688,8 @@ _libcudnn.cudnnCreateDropoutDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateDropoutDescriptor() -> int:
-    """Create dropout descriptor.
+    """
+    Create dropout descriptor.
 
     This function creates a dropout descriptor object by allocating the memory needed to
     hold its opaque structure,
@@ -2621,6 +2698,7 @@ def cudnnCreateDropoutDescriptor() -> int:
     -------
     dropout_esc : cudnnDropoutDescriptor
         Newly allocated dropout descriptor.
+
     """
 
     dropout_esc = ctypes.c_void_p()
@@ -2651,7 +2729,8 @@ def cudnnSetDropoutDescriptor(
     state_size_in_bytes: int,
     seed: int,
 ) -> None:
-    """Set dropout descriptor parameters.
+    """
+    Set dropout descriptor parameters.
 
     Parameters
     ----------
@@ -2667,6 +2746,7 @@ def cudnnSetDropoutDescriptor(
         Size of the dropout states buffer in bytes.
     seed : unsigned long long
         Seed for the random number generator.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnSetDropoutDescriptor(
@@ -2680,11 +2760,13 @@ _libcudnn.cudnnDropoutGetReserveSpaceSize.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDropoutGetReserveSpaceSize(x_desc: int) -> int:
-    """This function is used to query the amount of reserve needed to run dropout with the input dimensions given by x_desc
+    """
+    This function is used to query the amount of reserve needed to run dropout with the input dimensions given by x_desc
 
     Returns
     -------
     The size in bytes
+
     """
 
     size_in_bytes = ctypes.c_size_t()
@@ -2701,11 +2783,13 @@ _libcudnn.cudnnDropoutGetStatesSize.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDropoutGetStatesSize(handle: int) -> int:
-    """This function is used to query the amount of space required to store the states of the random number generators used by cudnnDropoutForward() function
+    """
+    This function is used to query the amount of space required to store the states of the random number generators used by cudnnDropoutForward() function
 
     Returns
     -------
     The size in bytes
+
     """
 
     size_in_bytes = ctypes.c_size_t()
@@ -2740,7 +2824,8 @@ def cudnnDropoutForward(
     reserve_space: ctypes.c_void_p,
     reserve_space_size_in_bytes: int,
 ) -> None:
-    """Perform dropout forward pass.
+    """
+    Perform dropout forward pass.
 
     Parameters
     ----------
@@ -2760,6 +2845,7 @@ def cudnnDropoutForward(
         Data pointer to GPU memory for the reserve space.
     reserve_space_size_in_bytes : size_t
         Size of the reserve space in bytes.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnDropoutForward(
@@ -2798,7 +2884,8 @@ def cudnnDropoutBackward(
     reserve_space: ctypes.c_void_p,
     reserve_space_size_in_bytes: int,
 ) -> None:
-    """Perform dropout backward pass.
+    """
+    Perform dropout backward pass.
 
     Parameters
     ----------
@@ -2818,6 +2905,7 @@ def cudnnDropoutBackward(
         Data pointer to GPU memory for the reserve space.
     reserve_space_size_in_bytes : size_t
         Size of the reserve space in bytes.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnDropoutBackward(
@@ -2832,7 +2920,8 @@ _libcudnn.cudnnCreatePoolingDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreatePoolingDescriptor() -> int:
-    """Create pooling descriptor.
+    """
+    Create pooling descriptor.
 
     This function creates a pooling descriptor object by allocating the memory needed to
     hold its opaque structure,
@@ -2841,6 +2930,7 @@ def cudnnCreatePoolingDescriptor() -> int:
     -------
     pooling_desc : cudnnPoolingDescriptor
         Newly allocated pooling descriptor.
+
     """
 
     pooling_desc = ctypes.c_void_p()
@@ -2877,7 +2967,8 @@ def cudnnSetPooling2dDescriptor(
     vertical_stride: int,
     horizontal_stride: int,
 ) -> None:
-    """Initialize a 2D pooling descriptor.
+    """
+    Initialize a 2D pooling descriptor.
 
     This function initializes a previously created pooling descriptor object.
 
@@ -2901,6 +2992,7 @@ def cudnnSetPooling2dDescriptor(
         Pooling vertical stride.
     horizontal_stride : int
         Pooling horizontal stride.
+
     """
 
     assert _libcudnn
@@ -2932,12 +3024,14 @@ _libcudnn.cudnnGetPooling2dDescriptor.argtypes = [
 
 
 def cudnnGetPooling2dDescriptor(pooling_desc: int) -> tuple[int, int, int, int, int, int, int, int]:
-    """This function queries a previously created pooling descriptor object.
+    """
+    This function queries a previously created pooling descriptor object.
 
     Parameters
     ----------
     pooling_desc : cudnnPoolingDescriptor
     Handle to a previously created 2D pooling descriptor.
+
     Returns
     -------
     mode : cudnnPoolingMode
@@ -2957,6 +3051,7 @@ def cudnnGetPooling2dDescriptor(pooling_desc: int) -> tuple[int, int, int, int, 
     horizontal_stride : int
         Pooling horizontal stride.
     https://docs.nvidia.com/deeplearning/cudnn/backend/latest/api/cudnn-ops-library.html#cudnngetpooling2ddescriptor
+
     """
 
     mode = ctypes.c_int()
@@ -2998,11 +3093,13 @@ _libcudnn.cudnnDestroyPoolingDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroyPoolingDescriptor(pooling_desc: int) -> None:
-    """This function destroys a previously created pooling descriptor object.
+    """
+    This function destroys a previously created pooling descriptor object.
 
     Parameters
     ----------
     pooling_desc : cudnnPoolingDescriptor
+
     """
 
     assert _libcudnn
@@ -3024,7 +3121,8 @@ _libcudnn.cudnnGetPooling2dForwardOutputDim.argtypes = [
 def cudnnGetPooling2dForwardOutputDim(
     pooling_desc: int, input_desc: int
 ) -> tuple[int, int, int, int]:
-    """This function provides the output dimensions of a tensor after 2d pooling has been applied.
+    """
+    This function provides the output dimensions of a tensor after 2d pooling has been applied.
 
     Each dimension h and w of the output images is computed as follows:
         outputDim = 1 + (inputDim + 2*padding - windowDim)/poolingStride;
@@ -3046,6 +3144,7 @@ def cudnnGetPooling2dForwardOutputDim(
         Height of images in the output.
     w : int
         Width of images in the output.
+
     """
     n = ctypes.c_int()
     c = ctypes.c_int()
@@ -3084,7 +3183,8 @@ def cudnnPoolingForward(
     y_desc: int,
     y_data: ctypes.c_void_p,
 ) -> None:
-    """Perform pooling.
+    """
+    Perform pooling.
 
     This function computes pooling of input values (i.e., the maximum or average of several
     adjacent values) to produce an output with smaller height and/or width.
@@ -3111,6 +3211,7 @@ def cudnnPoolingForward(
     y_data : void_p
         Data pointer to GPU memory associated with the output tensor descriptor
         y_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(y_desc)[0]
@@ -3159,9 +3260,11 @@ def cudnnPoolingBackward(
     dx_desc: int,
     dx_data: ctypes.c_void_p,
 ) -> None:
-    """Gradients wrt the pooling operation.
+    """
+    Gradients wrt the pooling operation.
 
     This function computes the gradient of a pooling operation.
+
     Parameters
     ----------
     handle : cudnnHandle
@@ -3194,6 +3297,7 @@ def cudnnPoolingBackward(
     dx_data : void_p
         Data pointer to GPU memory associated with the output tensor descriptor
         dx_desc.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
@@ -3227,7 +3331,8 @@ _libcudnn.cudnnDeriveBNTensorDescriptor.argtypes = [ctypes.c_void_p, ctypes.c_vo
 
 
 def cudnnDeriveBNTensorDescriptor(derive_bn_desc: int, x_desc: int, mode: int) -> None:
-    """This function derives a secondary tensor descriptor for the batch normalization scale, invVariance, bn_bias, and bn_scale subtensors from the layer's x data descriptor.
+    """
+    This function derives a secondary tensor descriptor for the batch normalization scale, invVariance, bn_bias, and bn_scale subtensors from the layer's x data descriptor.
 
     Parameters
     ----------
@@ -3237,6 +3342,7 @@ def cudnnDeriveBNTensorDescriptor(derive_bn_desc: int, x_desc: int, mode: int) -
         Handle to a previously created and initialized layer's x data descriptor.
     mode : int
         Batch normalization layer mode of operation.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnDeriveBNTensorDescriptor(derive_bn_desc, x_desc, mode)
@@ -3249,7 +3355,8 @@ _libcudnn.cudnnCreateSeqDataDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateSeqDataDescriptor() -> int:
-    """Create a SeqData descriptor object.
+    """
+    Create a SeqData descriptor object.
 
     Allocates a cudnnSeqDataDescriptor_t structure and returns a pointer to it.
 
@@ -3257,6 +3364,7 @@ def cudnnCreateSeqDataDescriptor() -> int:
     -------
     seqdata_descriptor : int
         SeqData descriptor.
+
     """
 
     seq_data = ctypes.c_void_p()
@@ -3291,7 +3399,8 @@ def cudnnSetSeqDataDescriptor(
     seq_length_array: tuple[int, ...],
     padding_fill: None,
 ) -> None:
-    """Initialize a previously created SeqData object.
+    """
+    Initialize a previously created SeqData object.
 
     This function initializes a previously created sequence data descriptor object. In the most
     simplified view, this descriptor defines dimensions (dimA) and the data layout (axes) of a
@@ -3322,6 +3431,7 @@ def cudnnSetSeqDataDescriptor(
     padding_fill : void
         Must be NULL. Pointer to a value of dataType that is used to fill up output vectors beyond
         the valid length of each sequence or NULL to ignore this setting.
+
     """
     dim_a_ref = (ctypes.c_int32 * len(dim_a))(dim_a)
     axes_ref = (ctypes.c_int32 * len(axes))(axes)
@@ -3345,7 +3455,8 @@ _libcudnn.cudnnDestroySeqDataDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroySeqDataDescriptor(seq_data_desc: int) -> None:
-    """Destroy a SeqData descriptor.
+    """
+    Destroy a SeqData descriptor.
 
     This function destroys a previously created SeqData descriptor object.
 
@@ -3353,6 +3464,7 @@ def cudnnDestroySeqDataDescriptor(seq_data_desc: int) -> None:
     ----------
     seq_data_desc : cudnnSeqDataDescriptor
         Previously allocated SeqData descriptor object.
+
     """
 
     assert _libcudnn
@@ -3365,7 +3477,8 @@ _libcudnn.cudnnCreateAttnDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnCreateAttnDescriptor() -> int:
-    """Create a attnDesc descriptor object.
+    """
+    Create a attnDesc descriptor object.
 
     Allocates a cudnnAttnDescriptor_t structure and returns a pointer to it.
 
@@ -3373,6 +3486,7 @@ def cudnnCreateAttnDescriptor() -> int:
     -------
     cudnnAttnDescriptor : int
         attnDesc descriptor.
+
     """
 
     attn_desc = ctypes.c_void_p()
@@ -3430,7 +3544,8 @@ def cudnnSetAttnDescriptor(
     max_batch_size: int,
     max_beam_size: int,
 ) -> None:
-    """This function configures a multi-head attention descriptor that was previously created using the cudnnCreateAttnDescriptor() function.
+    """
+    This function configures a multi-head attention descriptor that was previously created using the cudnnCreateAttnDescriptor() function.
 
     The function sets attention parameters that are
     necessary to compute internal buffer sizes, dimensions of weight and bias tensors, or to
@@ -3477,6 +3592,7 @@ def cudnnSetAttnDescriptor(
         Largest batch size expected in any cudnnSeqDataDescriptor_t container.
     max_beam_size : int
         Largest beam size expected in any cudnnSeqDataDescriptor_t container.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnSetAttnDescriptor(
@@ -3509,7 +3625,8 @@ _libcudnn.cudnnDestroyAttnDescriptor.argtypes = [ctypes.c_void_p]
 
 
 def cudnnDestroyAttnDescriptor(attn_desc: int) -> None:
-    """Destroy a Attn descriptor.
+    """
+    Destroy a Attn descriptor.
 
     This function destroys a previously created Attn descriptor object.
 
@@ -3517,6 +3634,7 @@ def cudnnDestroyAttnDescriptor(attn_desc: int) -> None:
     ----------
     attn_desc : cudnnAttnDescriptor
         Previously allocated Attn descriptor object.
+
     """
 
     assert _libcudnn
@@ -3539,7 +3657,8 @@ _libcudnn.cudnnGetMultiHeadAttnWeights.argtypes = [
 def cudnnGetMultiHeadAttnWeights(
     handle: int, attn_desc: int, w_kind: int, weight_size_in_bytes: int, weights: ctypes.c_void_p
 ) -> tuple[int, ctypes.c_void_p]:
-    """This function obtains the shape of the weight or bias tensor.
+    """
+    This function obtains the shape of the weight or bias tensor.
 
     It also retrieves the start address of tensor data located in the weight buffer.
     Use the wKind argument to select a particular tensor. For more information,
@@ -3557,6 +3676,7 @@ def cudnnGetMultiHeadAttnWeights(
         Buffer size that stores all multi-head attention weights and biases.
     weights : void
     Input. Pointer to the weight buffer in the host or device memory.
+
     Returns
     -------
     w_desc : cudnnTensorDescriptor
@@ -3567,6 +3687,7 @@ def cudnnGetMultiHeadAttnWeights(
     w_addr : void_p
         Pointer to a location where the start address of the requested tensor should be written. When the
         corresponding projection is disabled, the address written to wAddr is NULL.
+
     """
     w_desc = ctypes.c_void_p()
     assert _libcudnn
@@ -3592,7 +3713,8 @@ _libcudnn.cudnnGetMultiHeadAttnBuffers.argtypes = [
 
 
 def cudnnGetMultiHeadAttnBuffers(handle: int, attn_desc: int) -> tuple[int, int, int]:
-    """This function computes weight, work, and reserve space buffer sizes used by the following functions: cudnnMultiHeadAttnForward(), cudnnMultiHeadAttnBackwardData(), cudnnMultiHeadAttnBackwardWeights()
+    """
+    This function computes weight, work, and reserve space buffer sizes used by the following functions: cudnnMultiHeadAttnForward(), cudnnMultiHeadAttnBackwardData(), cudnnMultiHeadAttnBackwardWeights()
 
     Returns
     -------
@@ -3602,6 +3724,7 @@ def cudnnGetMultiHeadAttnBuffers(handle: int, attn_desc: int) -> tuple[int, int,
         The size in bytes
     reserveSpaceSizeInBytes : size_t
         The size in bytes
+
     """
 
     weight_size_in_bytes = ctypes.c_size_t()
@@ -3676,7 +3799,8 @@ def cudnnMultiHeadAttnForward(
     reserve_space_size_in_bytes: int,
     reserve_space: ctypes.c_void_p,
 ) -> None:
-    """The cudnnMultiHeadAttnForward function computes the forward responses of the multi-head attention layer.
+    """
+    The cudnnMultiHeadAttnForward function computes the forward responses of the multi-head attention layer.
 
     When reserveSpaceSizeInBytes=0 and reserveSpace=NULL, the function operates in the inference mode in which
     backward (gradient) functions are not invoked, otherwise, the training mode is assumed. In the training mode,
@@ -3734,6 +3858,7 @@ def cudnnMultiHeadAttnForward(
     reserve_space : void_p
         Pointer to the reserve-space buffer in device memory. This argument should be NULL in inference mode
         and non-NULL in the training mode.
+
     """
     assert _libcudnn
     status = _libcudnn.cudnnMultiHeadAttnForward(
@@ -3816,7 +3941,8 @@ def cudnnMultiHeadAttnBackwardData(
     reserve_space_size_in_bytes: int,
     reserve_space: ctypes.c_void_p,
 ) -> None:
-    """This function computes exact, first-order derivatives of the multi-head attention block with respect to its inputs: Q, K, V.
+    """
+    This function computes exact, first-order derivatives of the multi-head attention block with respect to its inputs: Q, K, V.
 
     If y=F(x) is a vector-valued function that represents the multi-head attention layer and it takes some vector
     x ϵ ℝ n as an input (with all other parameters and inputs constant), and outputs vector y ϵ ℝ m , then
@@ -3824,6 +3950,7 @@ def cudnnMultiHeadAttnBackwardData(
     loss function with respect to multi-head attention outputs. The δ out gradient is back propagated through prior layers
     of the deep learning model. ∂ y i / ∂ x j is the m × n Jacobian matrix of F(x). The input is supplied via the dout argument
     and gradient results for Q, K, V are written to the dqueries, dkeys, and dvalues buffers.
+
     Parameters
     ----------
     handle : cudnnHandle
@@ -3873,6 +4000,7 @@ def cudnnMultiHeadAttnBackwardData(
     reserve_space : void_p
         Pointer to the reserve-space buffer in device memory. This argument should be NULL in inference mode
         and non-NULL in the training mode.
+
     """
 
     assert _libcudnn
@@ -3947,7 +4075,8 @@ def cudnnMultiHeadAttnBackwardWeights(
     reserve_space_size_in_bytes: int,
     reserve_space: ctypes.c_void_p,
 ) -> None:
-    """This function computes exact, first-order derivatives of the multi-head attention block with respect to its trainable parameters: projection weights and projection biases.
+    """
+    This function computes exact, first-order derivatives of the multi-head attention block with respect to its trainable parameters: projection weights and projection biases.
 
     If y=F(w) is a vector-valued function that represents the multi-head attention layer and it takes some vector
     w ϵ ℝⁿ of flattened weights or biases as an input (with all other parameters and inputs fixed), and outputs
@@ -3996,6 +4125,7 @@ def cudnnMultiHeadAttnBackwardWeights(
         API calls.
     reserve_space : void_p
         Pointer to the reserve-space buffer in device memory.
+
     """
 
     assert _libcudnn
@@ -4095,7 +4225,8 @@ def cudnnNormalizationForwardTraining(
     reserve_space_size_in_bytes: int,
     group_cnt: int,
 ) -> None:
-    """This function performs the forward normalization layer computation for the training phase.
+    """
+    This function performs the forward normalization layer computation for the training phase.
 
     Depending on mode, different normalization operations will be performed.
 
@@ -4160,6 +4291,7 @@ def cudnnNormalizationForwardTraining(
         Size of the reserve-space buffer in bytes.
     group_cnt : int
         Number of groups. Currently only the value 1 is supported.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
@@ -4252,7 +4384,8 @@ def cudnnNormalizationForwardInference(
     epsilon: float,
     group_cnt: int,
 ) -> None:
-    """This function performs the forward normalization layer computation for the inference phase.
+    """
+    This function performs the forward normalization layer computation for the inference phase.
 
     Parameters
     ----------
@@ -4297,6 +4430,7 @@ def cudnnNormalizationForwardInference(
         Epsilon value used in the normalization formula.
     group_cnt : int
         Number of groups. Currently only the value 1 is supported.
+
     """
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
     if data_type == cudnnDataType["CUDNN_DATA_DOUBLE"]:
@@ -4405,7 +4539,8 @@ def cudnnNormalizationBackward(
     reserve_space_size_in_bytes: int,
     group_cnt: int,
 ) -> None:
-    """This function performs backward normalization layer computation.
+    """
+    This function performs backward normalization layer computation.
 
     Parameters
     ----------
@@ -4482,6 +4617,7 @@ def cudnnNormalizationBackward(
         Size of the reserve-space buffer in bytes.
     group_cnt : int
         Number of groups. Currently only the value 1 is supported.
+
     """
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
     if data_type == cudnnDataType["CUDNN_DATA_DOUBLE"]:
@@ -4567,7 +4703,8 @@ def cudnnGetNormalizationBackwardWorkspaceSize(
     norm_mean_var_desc: int,
     group_cnt: int,
 ) -> int:
-    """Returns the workspace size required for backward normalization.
+    """
+    Returns the workspace size required for backward normalization.
 
     Parameters
     ----------
@@ -4602,6 +4739,7 @@ def cudnnGetNormalizationBackwardWorkspaceSize(
     -------
     ctypes.c_size_t
         Workspace size in bytes.
+
     """
     size_in_bytes = ctypes.c_size_t()
     assert _libcudnn
@@ -4655,7 +4793,8 @@ def cudnnGetNormalizationForwardTrainingWorkspaceSize(
     norm_mean_var_desc: int,
     group_cnt: int,
 ) -> int:
-    """Returns the workspace size required for forward training normalization.
+    """
+    Returns the workspace size required for forward training normalization.
 
     Parameters
     ----------
@@ -4686,6 +4825,7 @@ def cudnnGetNormalizationForwardTrainingWorkspaceSize(
     -------
     ctypes.c_size_t
         Workspace size in bytes.
+
     """
     size_in_bytes = ctypes.c_size_t()
     assert _libcudnn
@@ -4729,7 +4869,8 @@ def cudnnGetNormalizationTrainingReserveSpaceSize(
     x_desc: int,
     group_cnt: int,
 ) -> int:
-    """Returns the reserve-space size required for training normalization.
+    """
+    Returns the reserve-space size required for training normalization.
 
     Parameters
     ----------
@@ -4752,6 +4893,7 @@ def cudnnGetNormalizationTrainingReserveSpaceSize(
     -------
     ctypes.c_size_t
         Reserve-space size in bytes.
+
     """
 
     size_in_bytes = ctypes.c_size_t()
@@ -4816,7 +4958,8 @@ def cudnnBatchNormalizationBackward(
     saved_mean: ctypes.c_void_p,
     saved_inv_variance: ctypes.c_void_p,
 ) -> None:
-    """This function performs the backward batch normalization computation.
+    """
+    This function performs the backward batch normalization computation.
 
     This layer is based on the paper *Batch Normalization: Accelerating Deep Network Training
     by Reducing Internal Covariate Shift*, S. Ioffe and C. Szegedy, 2015.
@@ -4868,6 +5011,7 @@ def cudnnBatchNormalizationBackward(
         Pointer to the saved mean tensor computed during the forward pass.
     saved_inv_variance : void_p
         Pointer to the saved inverse variance tensor computed during the forward pass.
+
     """
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
     if data_type == cudnnDataType["CUDNN_DATA_DOUBLE"]:
@@ -4940,7 +5084,8 @@ def cudnnBatchNormalizationForwardInference(
     estimated_variance: ctypes.c_void_p,
     epsilon: float,
 ) -> None:
-    """This function performs the forward batch normalization computation for the inference phase.
+    """
+    This function performs the forward batch normalization computation for the inference phase.
 
     This layer is based on the paper *Batch Normalization: Accelerating Deep Network Training
     by Reducing Internal Covariate Shift*, S. Ioffe and C. Szegedy, 2015.
@@ -4977,6 +5122,7 @@ def cudnnBatchNormalizationForwardInference(
         Pointer to the estimated variance tensor computed during training.
     epsilon : float
         Epsilon value used in the batch normalization formula.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
@@ -5047,7 +5193,8 @@ def cudnnBatchNormalizationForwardTraining(
     result_save_mean: ctypes.c_void_p,
     result_save_inv_variance: ctypes.c_void_p,
 ) -> None:
-    """This function performs the forward batch normalization computation for the training phase.
+    """
+    This function performs the forward batch normalization computation for the training phase.
 
     This layer is based on the paper *Batch Normalization: Accelerating Deep Network Training
     by Reducing Internal Covariate Shift*, S. Ioffe and C. Szegedy, 2015.
@@ -5091,6 +5238,7 @@ def cudnnBatchNormalizationForwardTraining(
         Pointer to the saved mean tensor used during the backward pass.
     result_save_inv_variance : void_p
         Pointer to the saved inverse variance tensor used during the backward pass.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
@@ -5146,7 +5294,8 @@ def cudnnActivationForward(
     y_desc: int,
     y_data: ctypes.c_void_p,
 ) -> None:
-    """Applies an activation function element-wise to the input tensor.
+    """
+    Applies an activation function element-wise to the input tensor.
 
     In-place operation is supported. In that case, ``x_data`` and ``y_data`` may point
     to the same memory location, provided that ``x_desc`` and ``y_desc`` are identical.
@@ -5170,6 +5319,7 @@ def cudnnActivationForward(
         Descriptor for the output tensor.
     y_data : void_p
         Pointer to the output tensor in device memory.
+
     """
 
     data_type = cudnnGetTensor4dDescriptor(y_desc)[0]
@@ -5225,7 +5375,8 @@ def cudnnActivationBackward(
     dx_desc: int,
     dx_data: ctypes.c_void_p,
 ) -> None:
-    """Computes the gradient of an activation function.
+    """
+    Computes the gradient of an activation function.
 
     In-place operation is supported. In that case, the input and output tensors, as well as
     their corresponding gradient tensors, may share the same memory locations, provided that
@@ -5258,6 +5409,7 @@ def cudnnActivationBackward(
         Descriptor for the input gradient tensor.
     dx_data : void_p
         Pointer to the input gradient tensor in device memory.
+
     """
     data_type = cudnnGetTensor4dDescriptor(x_desc)[0]
     if data_type == cudnnDataType["CUDNN_DATA_DOUBLE"]:

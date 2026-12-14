@@ -28,6 +28,7 @@ def resnet1202(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[La
 
     Returns:
         A sequence of layers defining the ResNet-1202 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -73,7 +74,7 @@ def resnet1202(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[La
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

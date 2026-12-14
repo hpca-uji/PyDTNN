@@ -29,6 +29,7 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
 
     Returns:
         A sequence of layers representing the InceptionV3 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -54,7 +55,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                 [
                     [Conv2D(nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform)],
                     [
-                        Conv2D(nfilters=n5x5red, filter_shape=(1, 1), weights_initializer=he_uniform),
+                        Conv2D(
+                            nfilters=n5x5red, filter_shape=(1, 1), weights_initializer=he_uniform
+                        ),
                         Conv2D(
                             nfilters=n5x5,
                             filter_shape=(5, 5),
@@ -63,7 +66,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                         ),
                     ],
                     [
-                        Conv2D(nfilters=n3x3red, filter_shape=(1, 1), weights_initializer=he_uniform),
+                        Conv2D(
+                            nfilters=n3x3red, filter_shape=(1, 1), weights_initializer=he_uniform
+                        ),
                         Conv2D(
                             nfilters=n3x3,
                             filter_shape=(3, 3),
@@ -80,7 +85,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                     [
                         AveragePool2D(pool_shape=(3, 3), stride=1, padding=1),
                         Conv2D(
-                            nfilters=pool_planes, filter_shape=(1, 1), weights_initializer=he_uniform
+                            nfilters=pool_planes,
+                            filter_shape=(1, 1),
+                            weights_initializer=he_uniform,
                         ),
                     ],
                 ]
@@ -103,7 +110,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                         )
                     ],
                     [
-                        Conv2D(nfilters=n3x3red, filter_shape=(1, 1), weights_initializer=he_uniform),
+                        Conv2D(
+                            nfilters=n3x3red, filter_shape=(1, 1), weights_initializer=he_uniform
+                        ),
                         Conv2D(nfilters=n3x3, filter_shape=(3, 3), weights_initializer=he_uniform),
                         Conv2D(
                             nfilters=n3x3,
@@ -184,7 +193,10 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                     [
                         Conv2D(nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform),
                         Conv2D(
-                            nfilters=n3x3, filter_shape=(3, 3), stride=2, weights_initializer=he_uniform
+                            nfilters=n3x3,
+                            filter_shape=(3, 3),
+                            stride=2,
+                            weights_initializer=he_uniform,
                         ),
                     ],
                     [
@@ -207,7 +219,10 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                             weights_initializer=he_uniform,
                         ),
                         Conv2D(
-                            nfilters=n1x1, filter_shape=(3, 3), stride=2, weights_initializer=he_uniform
+                            nfilters=n1x1,
+                            filter_shape=(3, 3),
+                            stride=2,
+                            weights_initializer=he_uniform,
                         ),
                     ],
                     [MaxPool2D(pool_shape=(3, 3), stride=2)],
@@ -223,7 +238,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                 [
                     [Conv2D(nfilters=n1x1b0, filter_shape=(1, 1), weights_initializer=he_uniform)],
                     [
-                        Conv2D(nfilters=n1x1b1, filter_shape=(1, 1), weights_initializer=he_uniform),
+                        Conv2D(
+                            nfilters=n1x1b1, filter_shape=(1, 1), weights_initializer=he_uniform
+                        ),
                         ConcatenationBlock(
                             [
                                 [
@@ -246,7 +263,9 @@ def inceptionv3(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
                         ),
                     ],
                     [
-                        Conv2D(nfilters=n1x1b2, filter_shape=(1, 1), weights_initializer=he_uniform),
+                        Conv2D(
+                            nfilters=n1x1b2, filter_shape=(1, 1), weights_initializer=he_uniform
+                        ),
                         Conv2D(
                             nfilters=n1x1b1,
                             filter_shape=(3, 3),

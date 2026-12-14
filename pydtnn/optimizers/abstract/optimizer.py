@@ -16,13 +16,14 @@ __all__ = ("Optimizer",)
 logger = logging.getLogger(__name__)
 
 
-class Optimizer[T: Array](Base[T]):  # noqa: D101 (generics not detected)
+class Optimizer[T: Array](Base[T]):
     """
     Optimizer abstract base class for updating model parameters.
 
     Attributes:
         learning_rate (float): The step size used for parameter updates.
         context (dict): Internal state storage for optimizer-specific parameters.
+
     """
 
     def __init__(self, learning_rate: float = 1e-2) -> None:
@@ -31,6 +32,7 @@ class Optimizer[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             learning_rate (float): The learning rate for the optimizer.
+
         """
         super().__init__()
         self.learning_rate: float = learning_rate
@@ -42,6 +44,7 @@ class Optimizer[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             layers (list[Layerable[T]]): List of layers to be optimized.
+
         """
         super()._model_init()
         self.layers = layers
@@ -52,8 +55,11 @@ class Optimizer[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
 
         Raises:
             NotImplementedError: If the method is not implemented by the subclass.
+
         """
         raise NotImplementedError("method update of an Optimizer's child class is not implemented")

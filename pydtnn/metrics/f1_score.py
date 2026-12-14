@@ -11,12 +11,13 @@ __all__ = ("F1Score",)
 logger = logging.getLogger(__name__)
 
 
-class F1Score[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class F1Score[T: Array](Metric[T]):
     """Computes the F1-score based on a BinaryConfusionMatrix."""
 
     conf_matrix_metric: BinaryConfusionMatrix = None  # pyright: ignore[reportAssignmentType]
 
     def order(self) -> int:
+        """Metric priority"""
         for metric in self.model.metric_funcs:
             if isinstance(metric, BinaryConfusionMatrix):
                 break

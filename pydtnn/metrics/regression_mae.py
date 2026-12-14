@@ -10,5 +10,5 @@ __all__ = ("RegressionMAE",)
 logger = logging.getLogger(__name__)
 
 
-class RegressionMAE[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class RegressionMAE[T: Array](Metric[T]):
     """Computes the Mean Absolute Error (MAE) for regression tasks."""

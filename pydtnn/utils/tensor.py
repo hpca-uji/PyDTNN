@@ -83,8 +83,10 @@ def format_reshape(shape: ArrayShape, src: str, dst: str) -> ArrayShape:
         shape (ArrayShape): source shape data.
         src (str): current format.
         dst (str): desired format.
+
     Returns:
         (ArrayShape): `shape` with `dst` order.
+
     """
 
     assert len(shape) == len(src) == len(dst), (
@@ -108,8 +110,10 @@ def format_transpose(data: np.ndarray, src: str, dst: str) -> np.ndarray:
         data (np.ndarray): source numpy array.
         src (str): current format.
         dst (str): desired format.
+
     Returns:
         np.ndarray: `data` with `dst` format.
+
     """
     if src == dst:
         return data
@@ -124,10 +128,12 @@ def encode_shape(shape: ArrayShape, format: str = TensorFormat.NCHW) -> ArraySha
     Args:
         shape (ArrayShape): source shape data.
         format (str): encoded format (NCHW).
+
     Returns:
         (ArrayShape): `shape` with encoded order.
+
     """
-    return format_reshape(shape, TensorFormat.NCHW[-len(shape):], format[-len(shape):])
+    return format_reshape(shape, TensorFormat.NCHW[-len(shape) :], format[-len(shape) :])
 
 
 def decode_shape(shape: ArrayShape, format: str = TensorFormat.NCHW) -> ArrayShape:
@@ -137,10 +143,12 @@ def decode_shape(shape: ArrayShape, format: str = TensorFormat.NCHW) -> ArraySha
     Args:
         shape (ArrayShape): encoded shape data.
         format (str): encoded format (NCHW).
+
     Returns:
         (ArrayShape): `shape` with `NCHW` order.
+
     """
-    return format_reshape(shape, format[-len(shape):], TensorFormat.NCHW[-len(shape):])
+    return format_reshape(shape, format[-len(shape) :], TensorFormat.NCHW[-len(shape) :])
 
 
 def encode_tensor(data: np.ndarray, format: str = TensorFormat.NCHW) -> np.ndarray:
@@ -150,10 +158,12 @@ def encode_tensor(data: np.ndarray, format: str = TensorFormat.NCHW) -> np.ndarr
     Args:
         data (np.ndarray): source data.
         format (str): encoded format (NCHW).
+
     Returns:
         (np.ndarray): `data` with encoded order.
+
     """
-    return format_transpose(data, TensorFormat.NCHW[-len(data.shape):], format[-len(data.shape):])
+    return format_transpose(data, TensorFormat.NCHW[-len(data.shape) :], format[-len(data.shape) :])
 
 
 def decode_tensor(data: np.ndarray, format: str = TensorFormat.NCHW) -> np.ndarray:
@@ -163,7 +173,9 @@ def decode_tensor(data: np.ndarray, format: str = TensorFormat.NCHW) -> np.ndarr
     Args:
         data (np.ndarray): encoded data.
         format (str): encoded format (NCHW).
+
     Returns:
         (np.ndarray): `data` with `NCHW` order.
+
     """
-    return format_transpose(data, format[-len(data.shape):], TensorFormat.NCHW[-len(data.shape):])
+    return format_transpose(data, format[-len(data.shape) :], TensorFormat.NCHW[-len(data.shape) :])

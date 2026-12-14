@@ -6,8 +6,15 @@ from typing import TYPE_CHECKING
 from pydtnn.backends.numpy.layers.abstract.block_layer import AbstractBlockLayerNumpy
 from pydtnn.layers.addition_block import AdditionBlock
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT, PYDTNN_MDL_EVENTS,
-                                            PYDTNN_OPS_EVENT, PYDTNN_OPS_EVENTS, MdlEventEnum, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    MdlEventEnum,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 
 __all__ = ("AdditionBlockNumpy",)
@@ -15,7 +22,7 @@ __all__ = ("AdditionBlockNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AdditionBlockNumpy(AdditionBlock[np.ndarray], AbstractBlockLayerNumpy):
@@ -37,6 +44,7 @@ class AdditionBlockNumpy(AdditionBlock[np.ndarray], AbstractBlockLayerNumpy):
 
         Returns:
             The element-wise sum of the outputs of all paths.
+
         """
 
         num_paths = len(self.paths)
@@ -77,6 +85,7 @@ class AdditionBlockNumpy(AdditionBlock[np.ndarray], AbstractBlockLayerNumpy):
 
         Returns:
             The accumulated gradient with respect to the input.
+
         """
         num_paths = len(self.paths)
         real_batch_size = dy.shape[0]

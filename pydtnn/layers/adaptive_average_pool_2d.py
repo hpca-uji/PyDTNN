@@ -11,7 +11,7 @@ __all__ = ("AdaptiveAveragePool2D",)
 logger = logging.getLogger(__name__)
 
 
-class AdaptiveAveragePool2D[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class AdaptiveAveragePool2D[T: Array](Layer[T]):
     """
     Applies a 2D adaptive average pooling over an input signal composed of several input planes.
 
@@ -26,12 +26,15 @@ class AdaptiveAveragePool2D[T: Array](Layer[T]):  # noqa: D101 (generics not det
     #  -> int: if all the output shape's dimensions share values
     #  -> Tuple[int, int]: if it is necessary or it is preferred to define each output dimension individually
 
-    def __init__(self, output_shape: int | ArrayShape | None = None, shape: ArrayShape = ()) -> None:
+    def __init__(
+        self, output_shape: int | ArrayShape | None = None, shape: ArrayShape = ()
+    ) -> None:
         """
         Initializes the AdaptiveAveragePool2D layer.
 
         Args:
             output_shape: The target output shape (H, W). If None, output shape equals input shape.
+
         """
         super().__init__(shape)
         self.output_shape = output_shape
@@ -47,6 +50,7 @@ class AdaptiveAveragePool2D[T: Array](Layer[T]):  # noqa: D101 (generics not det
         Args:
             prev_shape: The shape of the input tensor.
             x: Optional input tensor.
+
         """
         super()._model_init(prev_shape, x)
 
@@ -63,9 +67,7 @@ class AdaptiveAveragePool2D[T: Array](Layer[T]):  # noqa: D101 (generics not det
 
         if not (self.ho > 0 and self.wo > 0):
             raise LayerError(
-                f"The output height and width should be grater than 0. height: {self.ho} width: {
-                    self.wo
-                }"
+                f"The output height and width should be grater than 0. height: {self.ho} width: {self.wo}"
             )
         self.co = self.ci
 

@@ -16,7 +16,7 @@ __all__ = ("AbstractPool2DLayerNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AbstractPool2DLayerNumpy(AbstractPool2DLayer[np.ndarray], LayerNumpy):
@@ -35,9 +35,7 @@ class AbstractPool2DLayerNumpy(AbstractPool2DLayer[np.ndarray], LayerNumpy):
                 self.backward = self._backward_nhwc
             case _:
                 raise TypeError(
-                    f"Function: 'AbstractPool2DLayerNumpy'. Error:\n\tFormat: '{
-                        self.model.tensor_format
-                    }' not supported."
+                    f"Function: 'AbstractPool2DLayerNumpy'. Error:\n\tFormat: '{self.model.tensor_format}' not supported."
                 )
 
         # I2C-based implementations have been temporarily discarded

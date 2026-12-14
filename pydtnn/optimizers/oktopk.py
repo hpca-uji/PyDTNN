@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from pydtnn.model import Model
 
 
-class OkTopk[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
+class OkTopk[T: Array](Optimizer[T]):
     """OkTopk Optimizer"""
 
     def __init__(
@@ -37,10 +37,12 @@ class OkTopk[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
         Args:
             learning_rate: Learning rate for the optimizer.
             momentum: Momentum factor.
+            decay: Decay rate.
             tau: Threshold parameter for local updates.
             tau_prime: Threshold parameter for global updates.
             density: Sparsity density for gradient compression.
             min_k: Minimum number of elements per layer to apply top-k.
+
         """
 
         super().__init__(learning_rate=learning_rate)
@@ -63,6 +65,7 @@ class OkTopk[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             Dictionary containing optimizer configuration parameters.
+
         """
         props = super()._show_props()
 
@@ -80,7 +83,8 @@ class OkTopk[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
         Initialize the optimizer with model layers.
 
         Args:
-            list_layers: List of layers in the model.
+            layers: List of layers in the model.
+
         """
         super()._model_init(layers)
 
@@ -97,6 +101,7 @@ class OkTopk[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             An initialized OkTopk optimizer.
+
         """
         return OkTopk(
             learning_rate=model.learning_rate,

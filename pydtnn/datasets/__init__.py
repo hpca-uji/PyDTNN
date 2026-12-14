@@ -24,6 +24,7 @@ def select(name: str) -> type[Dataset]:
 
     Raises:
         AssertionError: If the package context cannot be determined.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

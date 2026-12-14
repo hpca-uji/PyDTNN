@@ -8,7 +8,7 @@ from collections import abc, defaultdict
 from collections.abc import Callable, Hashable
 from contextlib import suppress
 from timeit import default_timer as timer
-from typing import Any
+from typing import Any, ClassVar
 
 import numpy as np
 from rich import box
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 class _BestOfExecution:
     """Tracks the execution state and hierarchy of BestOf calls."""
 
-    _names = defaultdict(lambda: 0)
+    _names: ClassVar = defaultdict(lambda: 0)
     _longest_name = 0
 
     def __init__(
@@ -72,7 +72,8 @@ class _BestOfExecution:
 
     @property
     def is_blocked(self) -> bool:
-        """Determines whether this BestOfExecution is blocked or not.
+        """
+        Determines whether this BestOfExecution is blocked or not.
 
         To get rid of stale blockers, each block_by counter
         is decreased by one every time this function is called.
@@ -80,6 +81,7 @@ class _BestOfExecution:
         Returns
         -------
         It this BestOfExecution is still blocked.
+
         """
 
         # warning: as the blocked_by dictionary could be modified inside the for loop, the keys() generator is first
@@ -108,11 +110,9 @@ class _BestOfExecution:
         assert self.best_of
         count = [0] * len(self.best_of.alternatives)
         # Get best_idx for this execution problem sizes
-        best_idx = dict(
-            (k, self.best_of.best_idx[k])
-            for k in self.problem_sizes.keys()
-            if k in self.best_of.best_idx
-        )
+        best_idx = {
+            k: self.best_of.best_idx[k] for k in self.problem_sizes if k in self.best_of.best_idx
+        }
         for idx in best_idx.values():
             count[idx] += 1
         parts = []
@@ -130,16 +130,17 @@ class _BestOfExecution:
         # Get the obtained speedups for this execution problem sizes
         assert self.best_of
         all_speedups = self.best_of.speedups()
-        speedups = dict(
-            (k, all_speedups[k]) for k in self.problem_sizes.keys() if k in all_speedups
-        )
+        speedups = {k: all_speedups[k] for k in self.problem_sizes if k in all_speedups}
         if not len(speedups):
             return None
         total = 0
         speedup = 0
-        for problem_size in speedups:  # only those with an actual speedup are considered
+        for (
+            problem_size,
+            problem_speedup,
+        ) in speedups.items():  # only those with an actual speedup are considered
             count = self.problem_sizes[problem_size]
-            speedup += speedups[problem_size] * count
+            speedup += problem_speedup * count
             total += count
         return speedup / total
 
@@ -160,7 +161,7 @@ class _BestOfExecution:
         _BestOfExecution._walk_nodes(self, tree)
         c = Console(force_terminal=True, width=120)
         with c.capture() as capture:
-            c.print(tree)  # noqa: DB100
+            c.print(tree)
         logger.info(capture.get())
 
     # Protected members
@@ -172,7 +173,8 @@ class _BestOfExecution:
 
 
 class BestOf:
-    """Automatically executes one of a set of alternatives and eventually selects the best one.
+    """
+    Automatically executes one of a set of alternatives and eventually selects the best one.
 
     i.e., the fastest one, for each problem size.
 
@@ -201,7 +203,7 @@ class BestOf:
     """
 
     _use_first_alternative: bool = False
-    _current_parents: list[_BestOfExecution] = [
+    _current_parents: ClassVar[list[_BestOfExecution]] = [
         _BestOfExecution(best_of=None, execution_id=None, parent=None)
     ]
     _root: _BestOfExecution = _current_parents[0]
@@ -273,7 +275,8 @@ class BestOf:
         return v
 
     def _stages_times_arrays(self) -> list[list]:
-        """Create stages times arrays.
+        """
+        Create stages times arrays.
 
         Returns an array with n arrays with m Nones each, where n is the number of
         alternatives to be evaluated, and m is the number of stages.
@@ -298,7 +301,8 @@ class BestOf:
 
     @classmethod
     def use_always_the_first_alternative(cls, value: bool = True, update: bool = False) -> None:
-        """Forces all BestOf classes to always call the first alternative.
+        """
+        Forces all BestOf classes to always call the first alternative.
 
         Deactivating any competition among the different alternatives.
         """
@@ -323,7 +327,8 @@ class BestOf:
         return self.__call__(*args, **kwargs)  # This seems like an error
 
     def __call_first_alternative__(self, /, *_args: Any, **kwargs: Any) -> Any:
-        """The first of the provided alternatives is called.
+        """
+        The first of the provided alternatives is called.
 
         The received parameters will be passed to it and its output will be returned.
         """
@@ -337,13 +342,13 @@ class BestOf:
             )  # Convert args to a list (so that its first element can be removed)
             stage = int(args.pop(0))
             assert stage < self.stages, (
-                f"The stage number ({stage}) must be less than the specified number of stages"
-                f" ({self.stages})."
+                f"The stage number ({stage}) must be less than the specified number of stages ({self.stages})."
             )
             return self.alternatives[0][1][stage](*args, **kwargs)  # pyright: ignore[reportIndexIssue]
 
     def __call_best__(self, *_args: Any, **kwargs: Any) -> Any:  # noqa: C901 (cleanup)
-        """The best of the provided alternatives is called.
+        """
+        The best of the provided alternatives is called.
 
         Each time this instance is called, it will call one of the different
         methods provided as alternatives. The received parameters will be passed
@@ -372,6 +377,7 @@ class BestOf:
         Returns
         -------
         The output returned by the called method.
+
         """
 
         # Get stage
@@ -380,8 +386,7 @@ class BestOf:
         )  # Convert args to a list (so that its first element can be removed if in a pipeline)
         stage = int(args.pop(0)) if self.stages > 1 else 0
         assert stage < self.stages, (
-            f"The stage number ({stage}) must be less than the specified number of stages"
-            f" ({self.stages})."
+            f"The stage number ({stage}) must be less than the specified number of stages ({self.stages})."
         )
 
         # Get problem size and current execution
@@ -514,7 +519,7 @@ class BestOf:
                             self.alternatives[self.best_idx[problem_size]]
                         )
                     else:
-                        self.best_name[problem_size], self.best_pipeline[problem_size] = (  # pyright: ignore[reportArgumentType] # noqa: E501
+                        self.best_name[problem_size], self.best_pipeline[problem_size] = (  # pyright: ignore[reportArgumentType]
                             self.alternatives[self.best_idx[problem_size]]
                         )
 
@@ -532,7 +537,7 @@ class BestOf:
     def best_method_has_been_found(self, *args: Any, **kwargs: dict) -> bool:
         """Checks if the best method has been identified for the given problem size."""
         problem_size: Hashable = self.get_problem_size(*args, **kwargs)
-        return problem_size in self.best_idx.keys()
+        return problem_size in self.best_idx
 
     def medians(self) -> dict[Hashable, list[float]]:
         """Calculates the median execution times for each alternative per problem size."""
@@ -551,7 +556,7 @@ class BestOf:
         """Calculates the speedup of the best alternative relative to others."""
         out = dict[Hashable, float]()
         medians = self.medians()
-        for problem_size, times in self._times.items():
+        for problem_size in self._times:
             best_idx = self.best_idx[problem_size]
             if best_idx != -1:
                 out[problem_size] = max(medians[problem_size]) / medians[problem_size][best_idx]
@@ -572,7 +577,7 @@ class BestOf:
         t.add_column("speedup", justify="right")
         medians = self.medians()
         speedups = self.speedups()
-        for problem_size in self._times.keys():
+        for problem_size in self._times:
             if execution is not None and problem_size not in execution.problem_sizes:
                 continue
             row_contents = [""] * self.total_alternatives
@@ -589,7 +594,7 @@ class BestOf:
             row_contents.insert(0, str(problem_size))
             t.add_row(*row_contents)
         with c.capture() as capture:
-            c.print(t)  # noqa: DB100
+            c.print(t)
         logger.info(capture.get())
 
     @staticmethod

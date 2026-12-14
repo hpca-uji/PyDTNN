@@ -28,6 +28,7 @@ def densenet21k8(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[
 
     Returns:
         A sequence of layers representing the DenseNet21 model.
+
     """
     model = list[Layerable]()
     _ = model.append

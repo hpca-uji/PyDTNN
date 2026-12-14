@@ -10,5 +10,5 @@ __all__ = ("KLDivergence",)
 logger = logging.getLogger(__name__)
 
 
-class KLDivergence[T: Array](Loss[T]):  # noqa: D101 (generics not detected)
+class KLDivergence[T: Array](Loss[T]):
     """Computes the Kullback-Leibler divergence between two probability distributions."""

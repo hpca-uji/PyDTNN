@@ -1,7 +1,7 @@
 """Performance modeling utilities for PyDTNN."""
 
 import logging
-from math import ceil, log
+from math import ceil, log, log2
 
 import numpy as np
 
@@ -96,18 +96,18 @@ def allreduce_time(
     match network_algo:
         case NetworkAlgoEnum.BTA:
             time = (
-                2.0 * log(nprocs, 2) * network_lat
+                2.0 * log2(nprocs) * network_lat
                 + 2.0 * ((nprocs - 1.0) / nprocs) * ((elems * bfp * 8.0) / network_bw)
                 + ((nprocs - 1.0) / nprocs) * (elems / cpu_speed)
             )
             comp_time = ((nprocs - 1.0) / nprocs) * (elems / cpu_speed)
         case NetworkAlgoEnum.VDG:
             time = (
-                ceil(log(nprocs, 2)) * network_lat
-                + 2.0 * ceil(log(nprocs, 2)) * ((elems * bfp * 8.0) / network_bw)
-                + ceil(log(nprocs, 2)) * (elems / cpu_speed)
+                ceil(log2(nprocs)) * network_lat
+                + 2.0 * ceil(log2(nprocs)) * ((elems * bfp * 8.0) / network_bw)
+                + ceil(log2(nprocs)) * (elems / cpu_speed)
             )
-            comp_time = ceil(log(nprocs, 2)) * (elems / cpu_speed)
+            comp_time = ceil(log2(nprocs)) * (elems / cpu_speed)
         case _:
             raise ValueError(f"network_algo ({network_algo}) not in {list(NetworkAlgoEnum)}")
     # print("allreduce_time; s; %8d; t; %8.8f" % (elems, time))
@@ -128,16 +128,16 @@ def reduce_time(
     time, comp_time = 0, 0
     match network_algo:
         case NetworkAlgoEnum.BTA:
-            comp_time = ceil(log(nprocs, 2)) * (elems / cpu_speed)
+            comp_time = ceil(log2(nprocs)) * (elems / cpu_speed)
             time = (
-                ceil(log(nprocs, 2)) * network_lat
-                + ceil(log(nprocs, 2)) * (elems * bfp * 8.0) / network_bw
+                ceil(log2(nprocs)) * network_lat
+                + ceil(log2(nprocs)) * (elems * bfp * 8.0) / network_bw
                 + comp_time
             )
         case NetworkAlgoEnum.VDG:
             comp_time = ((nprocs - 1.0) / nprocs) * (elems / cpu_speed)
             time = (
-                2.0 * log(nprocs, 2) * network_lat
+                2.0 * log2(nprocs) * network_lat
                 + 2.0 * ((nprocs - 1.0) / nprocs) * ((elems * bfp * 8.0) / network_bw)
                 + comp_time
             )
@@ -162,9 +162,9 @@ def bcast_time(
     time = 0
     match network_algo:
         case NetworkAlgoEnum.BTA:
-            time = ceil(log(nprocs, 2)) * ((3 * network_lat) + ((elems * bfp * 8.0) / network_bw))
+            time = ceil(log2(nprocs)) * ((3 * network_lat) + ((elems * bfp * 8.0) / network_bw))
         case NetworkAlgoEnum.VDG:
-            time = (log(nprocs, 2) + nprocs - 1.0) * (network_lat) + 2.0 * (
+            time = (log2(nprocs) + nprocs - 1.0) * (network_lat) + 2.0 * (
                 (nprocs - 1.0) / nprocs
             ) * ((elems * bfp * 8.0) / network_bw)
         # print("bcast_time; s; %8d; t; %8.8f" % (elems, time))
@@ -188,7 +188,7 @@ def scatter_time(
     time = 0
     match network_algo:
         case NetworkAlgoEnum.BTA:
-            time = ceil(log(nprocs, 2)) * network_lat + ((nprocs - 1) / nprocs) * (
+            time = ceil(log2(nprocs)) * network_lat + ((nprocs - 1) / nprocs) * (
                 (elems * bfp * 8.0) / network_bw
             )
         case NetworkAlgoEnum.VDG:
@@ -234,7 +234,7 @@ def allgather_time(
                 (elems * bfp * 8.0) / network_bw
             )
         case NetworkAlgoEnum.VDG:
-            time = ceil(log(nprocs, 2)) * (4 * network_lat) + (
+            time = ceil(log2(nprocs)) * (4 * network_lat) + (
                 ((nprocs - 1) / nprocs) * ((elems * bfp * 8.0) / network_bw)
             )
         case _:

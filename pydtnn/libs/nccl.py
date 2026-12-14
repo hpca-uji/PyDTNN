@@ -50,12 +50,14 @@ class NcclError(Exception):
     """Custom exception for NCCL errors."""
 
     def __init__(self, status: int) -> None:
-        """Initializes NcclError with the NCCL status code.
+        """
+        Initializes NcclError with the NCCL status code.
 
         Parameters
         ----------
         status : int
             The NCCL error code.
+
         """
         self.status = status
 
@@ -67,12 +69,14 @@ class NcclError(Exception):
 
 
 def ncclCheckStatus(status: int) -> None:
-    """Raise NCCL exception if the status code indicates an error.
+    """
+    Raise NCCL exception if the status code indicates an error.
 
     Parameters
     ----------
     status : int
         NCCL error code.
+
     """
 
     if status != 0:
@@ -106,7 +110,8 @@ _libnccl.ncclGetVersion.argtypes = []
 
 
 def ncclGetVersion() -> int:
-    """Get the NCCL library version.
+    """
+    Get the NCCL library version.
 
     The version is returned as an integer where bits represent major, minor, and patch versions.
 
@@ -114,6 +119,7 @@ def ncclGetVersion() -> int:
     -------
     int
         The NCCL version code.
+
     """
     version = ctypes.c_int()
     assert _libnccl
@@ -127,7 +133,8 @@ _libnccl.ncclGetUniqueId.argtypes = []
 
 
 def ncclGetUniqueId() -> NcclUniqueId:
-    """Generates a unique ID to be used in `ncclCommInitRank`.
+    """
+    Generates a unique ID to be used in `ncclCommInitRank`.
 
     This function should be called once, and the generated ID must be distributed
     to all ranks in the communicator before calling `ncclCommInitRank`.
@@ -136,6 +143,7 @@ def ncclGetUniqueId() -> NcclUniqueId:
     -------
     NcclUniqueId
         The generated unique ID.
+
     """
 
     unique_id = NcclUniqueId()
@@ -156,7 +164,8 @@ _libnccl.ncclCommInitRank.argtypes = [
 
 
 def ncclCommInitRank(nranks: int, comm_id: NcclUniqueId, rank: int) -> ctypes._Pointer[NcclComm]:
-    """Creates a new NCCL communicator for a given rank.
+    """
+    Creates a new NCCL communicator for a given rank.
 
     This is the multi-thread/process version of communicator initialization.
     The `rank` must be between 0 and `nranks`-1 and unique within a communicator clique.
@@ -177,6 +186,7 @@ def ncclCommInitRank(nranks: int, comm_id: NcclUniqueId, rank: int) -> ctypes._P
     -------
     ncclComm_t
         The initialized NCCL communicator.
+
     """
 
     comm = ncclComm_t()
@@ -192,7 +202,8 @@ _libnccl.ncclCommInitAll.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.POINT
 
 
 def ncclCommInitAll(dev_list: tuple[int, ...] | None) -> ctypes._Pointer[NcclComm]:
-    """Creates a clique of communicators for a single process.
+    """
+    Creates a clique of communicators for a single process.
 
     This is a convenience function to create a single-process communicator clique.
     It returns an array of `ndev` newly initialized communicators.
@@ -210,6 +221,7 @@ def ncclCommInitAll(dev_list: tuple[int, ...] | None) -> ctypes._Pointer[NcclCom
     -------
     ncclComm_t
         The first communicator in the array of initialized NCCL communicators.
+
     """
     if dev_list is None:
         comms = (ncclComm_t * 1)()
@@ -228,7 +240,8 @@ _libnccl.ncclCommDestroy.argtypes = [ncclComm_t]
 
 
 def ncclCommDestroy(comm: ctypes._Pointer[NcclComm]) -> None:
-    """Frees resources associated with a communicator object.
+    """
+    Frees resources associated with a communicator object.
 
     This function waits for any operations that might still be running on the
     device associated with the communicator to complete before freeing resources.
@@ -237,6 +250,7 @@ def ncclCommDestroy(comm: ctypes._Pointer[NcclComm]) -> None:
     ----------
     comm : ncclComm_t
         The NCCL communicator to destroy.
+
     """
     assert _libnccl
     status = _libnccl.ncclCommDestroy(comm)
@@ -249,7 +263,8 @@ _libnccl.ncclCommAbort.argtypes = [ctypes.c_void_p]
 
 
 def ncclCommAbort(comm: ctypes._Pointer[NcclComm]) -> None:
-    """Aborts all operations on a communicator and frees its resources.
+    """
+    Aborts all operations on a communicator and frees its resources.
 
     This function is typically used to clean up a communicator in case of an error.
     It frees resources associated with the communicator object and waits for any
@@ -259,6 +274,7 @@ def ncclCommAbort(comm: ctypes._Pointer[NcclComm]) -> None:
     ----------
     comm : ncclComm_t
         The NCCL communicator to abort.
+
     """
     assert _libnccl
     status = _libnccl.ncclCommAbort(comm)
@@ -271,7 +287,8 @@ _libnccl.ncclCommGetAsyncError.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def ncclCommGetAsyncError(comm: ctypes._Pointer[NcclComm]) -> int:
-    """Checks if the communicator has encountered any asynchronous errors.
+    """
+    Checks if the communicator has encountered any asynchronous errors.
 
     Parameters
     ----------
@@ -282,6 +299,7 @@ def ncclCommGetAsyncError(comm: ctypes._Pointer[NcclComm]) -> int:
     -------
     int
         The NCCL status code of the asynchronous error, or 0 if no error occurred.
+
     """
     async_error = ctypes.c_int()
     assert _libnccl
@@ -296,7 +314,8 @@ _libnccl.ncclCommCount.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def ncclCommCount(comm: ctypes._Pointer[NcclComm]) -> int:
-    """Gets the number of ranks in the communicator clique.
+    """
+    Gets the number of ranks in the communicator clique.
 
     Parameters
     ----------
@@ -307,6 +326,7 @@ def ncclCommCount(comm: ctypes._Pointer[NcclComm]) -> int:
     -------
     int
         The number of ranks in the communicator.
+
     """
 
     count = ctypes.c_int()
@@ -322,7 +342,8 @@ _libnccl.ncclCommCuDevice.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def ncclCommCuDevice(comm: ctypes._Pointer[NcclComm]) -> int:
-    """Returns the CUDA device number associated with the communicator.
+    """
+    Returns the CUDA device number associated with the communicator.
 
     Parameters
     ----------
@@ -333,6 +354,7 @@ def ncclCommCuDevice(comm: ctypes._Pointer[NcclComm]) -> int:
     -------
     int
         The CUDA device ID.
+
     """
 
     device = ctypes.c_int()
@@ -348,7 +370,8 @@ _libnccl.ncclCommUserRank.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
 
 
 def ncclCommUserRank(comm: ctypes._Pointer[NcclComm]) -> int:
-    """Returns the user-ordered "rank" associated with the communicator.
+    """
+    Returns the user-ordered "rank" associated with the communicator.
 
     This is the rank that was passed during `ncclCommInitRank` or determined
     by the order in `dev_list` for `ncclCommInitAll`.
@@ -362,6 +385,7 @@ def ncclCommUserRank(comm: ctypes._Pointer[NcclComm]) -> int:
     -------
     int
         The user-defined rank.
+
     """
 
     rank = ctypes.c_int()
@@ -435,7 +459,8 @@ def ncclReduce(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Performs a reduction operation on data arrays.
+    """
+    Performs a reduction operation on data arrays.
 
     Reduces data arrays of length `count` in `sendbuff` into `recvbuff` using the specified `op` operation.
     `recvbuff` can be NULL on all calls except for the root device.
@@ -464,6 +489,7 @@ def ncclReduce(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -496,7 +522,8 @@ def ncclBroadcast(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Broadcasts data from a root to all other devices.
+    """
+    Broadcasts data from a root to all other devices.
 
     Copies `count` values from the `root` device to all other devices.
     The `root` is the rank where the data resides before the operation is started.
@@ -522,6 +549,7 @@ def ncclBroadcast(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -552,7 +580,8 @@ def ncclAllReduce(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Performs an all-reduce operation.
+    """
+    Performs an all-reduce operation.
 
     Reduces data arrays of length `count` in `sendbuff` using the specified `op` operation,
     and leaves identical copies of the result on each `recvbuff`.
@@ -578,6 +607,7 @@ def ncclAllReduce(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -611,7 +641,8 @@ def ncclReduceScatter(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Performs a reduce-scatter operation.
+    """
+    Performs a reduce-scatter operation.
 
     Reduces data in `sendbuff` using the `op` operation and scatters the reduced result
     over the devices. `recvbuff` on rank `i` will contain the `i`-th block of the result.
@@ -639,6 +670,7 @@ def ncclReduceScatter(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -669,7 +701,8 @@ def ncclAllGather(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Performs an all-gather operation.
+    """
+    Performs an all-gather operation.
 
     Each device gathers `sendcount` values from other GPUs into `recvbuff`.
     Data from rank `i` is received at offset `i` * `sendcount` in `recvbuff`.
@@ -695,6 +728,7 @@ def ncclAllGather(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -723,7 +757,8 @@ def ncclSend(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Sends data from a buffer to a specific peer rank.
+    """
+    Sends data from a buffer to a specific peer rank.
 
     The peer rank must call `ncclRecv` with the same `datatype` and `count` from this rank.
     This operation is blocking for the GPU. If multiple `ncclSend` and `ncclRecv` operations
@@ -747,6 +782,7 @@ def ncclSend(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -775,7 +811,8 @@ def ncclRecv(
     comm: ctypes._Pointer[NcclComm],
     stream: ctypes.c_void_p,
 ) -> None:
-    """Receives data into a buffer from a specific peer rank.
+    """
+    Receives data into a buffer from a specific peer rank.
 
     The peer rank must call `ncclSend` with the same `datatype` and `count` to this rank.
     This operation is blocking for the GPU. If multiple `ncclSend` and `ncclRecv` operations
@@ -799,6 +836,7 @@ def ncclRecv(
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -812,7 +850,8 @@ _libnccl.ncclGroupStart.argtypes = []
 
 
 def ncclGroupStart() -> None:
-    """Starts a group of NCCL operations.
+    """
+    Starts a group of NCCL operations.
 
     All calls to NCCL functions until `ncclGroupEnd` will be fused into a single
     NCCL operation. Nothing will be started on the CUDA stream until `ncclGroupEnd` is called.
@@ -820,6 +859,7 @@ def ncclGroupStart() -> None:
     Returns
     -------
     None
+
     """
 
     assert _libnccl
@@ -833,7 +873,8 @@ _libnccl.ncclGroupEnd.argtypes = []
 
 
 def ncclGroupEnd() -> None:
-    """Ends a group of NCCL operations and starts the fused operation.
+    """
+    Ends a group of NCCL operations and starts the fused operation.
 
     Starts a fused NCCL operation consisting of all calls made since `ncclGroupStart`.
     Operations on the CUDA stream that depend on the NCCL operations need to be called
@@ -842,6 +883,7 @@ def ncclGroupEnd() -> None:
     Returns
     -------
     None
+
     """
 
     assert _libnccl

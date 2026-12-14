@@ -47,6 +47,7 @@ class Cyclone(Memory):
             model: The model instance associated with the dataset.
             force_test_as_validation: Whether to use the test set as validation.
             debug: Whether to enable debug mode.
+
         """
         src_filename = os.path.join(model.dataset_path, "cyclone-binary.tar.gz")
         train_filenames = [
@@ -114,6 +115,7 @@ class Cyclone(Memory):
 
         Args:
             part: The dataset partition to generate.
+
         """
         for x, y in super()._data_generator(part):
             x = self.model.encode_tensor(x)
@@ -132,6 +134,7 @@ class Cyclone(Memory):
 
         Returns:
             A tuple of (images, labels).
+
         """
         chunk_size = math.prod(INPUT_SHAPE) + 1
         f.seek(offset * chunk_size)

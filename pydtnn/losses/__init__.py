@@ -21,6 +21,7 @@ def select(name: str) -> type[Loss]:
 
     Raises:
         AssertionError: If the package is not defined.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

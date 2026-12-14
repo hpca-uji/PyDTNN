@@ -139,8 +139,7 @@ class PerformanceCounter:
             _report = []
             _report.append(f"Training time (from model): {self.training_time:5.4f} s")
             _report.append(
-                "Training time per epoch (from model):"
-                f" {self.training_time / self.num_epochs:5.4f} s"
+                f"Training time per epoch (from model): {self.training_time / self.num_epochs:5.4f} s"
             )
             _report.append(
                 f"Training throughput (from model): {self.training_throughput:5.4f} samples/s"
@@ -205,7 +204,7 @@ class PerformanceCounter:
         else:
             records_per_epoch = []
             for array in arrays:
-                array_last_half = array[len(array) // 2:]
+                array_last_half = array[len(array) // 2 :]
                 if len(array_last_half) > 0:
                     records_per_epoch.append(
                         np.sum(array_last_half) * len(array) / len(array_last_half)
@@ -233,7 +232,7 @@ class PerformanceCounter:
                 maximum_memory_first_evaluation = np.max(self._memory_record[where][0])
                 return maximum_memory_first_evaluation
             case _:
-                NotImplementedError(f'_maximum_memory not implemented for "{where}" case.')
+                # NotImplementedError(f'_maximum_memory not implemented for "{where}" case.')
                 return -1
 
     def _mean_memory(self, where: Dataset.Part) -> float:
@@ -249,5 +248,5 @@ class PerformanceCounter:
                 mean_memory_first_evaluation = np.mean(self._memory_record[where][0])
                 return mean_memory_first_evaluation.item()
             case _:
-                NotImplementedError(f'_maximum_memory not implemented for "{where}" case.')
+                # NotImplementedError(f'_maximum_memory not implemented for "{where}" case.')
                 return -1.0

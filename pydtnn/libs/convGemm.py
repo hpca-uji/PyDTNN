@@ -98,6 +98,7 @@ class ConvGemm:
         python -m unittest tests.ConvGemmTestCase
 
     (see tests/conv_gemm.py for more instructions on testing)
+
     """
 
     lib_cg: ctypes.CDLL = None  # pyright: ignore[reportAssignmentType]
@@ -134,6 +135,7 @@ class ConvGemm:
         TypeError
             If the specified `dtype` is not supported by the loaded `libconvGemm`
             library.
+
         """
         if is_conv_gemm_available:
             self.lib_cg = _libconvGemm  # pyright: ignore[reportAttributeAccessIssue]
@@ -283,6 +285,7 @@ class ConvGemm:
         TypeError
             If the input matrices do not have the same data type as specified
             during `ConvGemm` instantiation.
+
         """
 
         # Get matrices dimensions
@@ -328,8 +331,7 @@ class ConvGemm:
             "All the matrices must have the same type of data!"
         )
         assert weights.dtype == self.dtype, (
-            "The input matrices must have the same type of data as the one specified when this"
-            " class was instantiated!"
+            "The input matrices must have the same type of data as the one specified when this class was instantiated!"
         )
 
         # Call the appropriate convGemm function from libconvGemm
@@ -464,6 +466,7 @@ class ConvGemm:
         TypeError
             If the input matrices do not have the same data type as specified
             during `ConvGemm` instantiation.
+
         """
 
         # Get matrices dimensions
@@ -509,8 +512,7 @@ class ConvGemm:
             "All the matrices must have the same type of data!"
         )
         assert weights.dtype == self.dtype, (
-            "The input matrices must have the same type of data as the one specified when this"
-            " class was instantiated!"
+            "The input matrices must have the same type of data as the one specified when this class was instantiated!"
         )
 
         # Call the appropriate convGemm function from libconvGemm
@@ -604,6 +606,7 @@ class ConvGemm:
         ------
         AssertionError
             If input tensor dimensions are inconsistent.
+
         """
 
         # Get matrices dimensions
@@ -697,6 +700,7 @@ class ConvGemm:
         ------
         AssertionError
             If input tensor dimensions are inconsistent.
+
         """
 
         ck, kh, kw, kn = weights.shape
@@ -748,6 +752,7 @@ def libc_free(pack: ctypes._Pointer) -> None:
     ------
     AssertionError
         If the operating system is not supported or if `libc` cannot be found.
+
     """
 
     def find_msvcr():
@@ -836,6 +841,7 @@ def time_it_func(
         The result of the operation, likely a numerical value or array.
         The return type hint `int | float` seems potentially inaccurate given
         the operations performed; it might return a numpy array.
+
     """
 
     res = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)

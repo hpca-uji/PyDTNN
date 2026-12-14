@@ -15,7 +15,7 @@ __all__ = ("Conv2DTestCase",)
 logger = logging.getLogger(__name__)
 
 
-class Conv2DTestCase[T: Conv2D](TestCase):  # noqa: D101 (generics not detected)
+class Conv2DTestCase[T: Conv2D](TestCase):
     """Abstract base class for testing and comparing two Conv2D layer implementations."""
 
     @staticmethod

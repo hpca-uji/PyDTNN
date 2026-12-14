@@ -22,7 +22,7 @@ class ForwardedOutputPycuda(ForwardedOutput[TensorArray], LayerPycuda):
             self.forward_initializer(self.shape, self.model.param_dtype, self.model.random),
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.seted_forward_output.nbytes
 
@@ -30,6 +30,6 @@ class ForwardedOutputPycuda(ForwardedOutput[TensorArray], LayerPycuda):
             self.backward_initializer(self.shape, self.model.param_dtype, self.model.random),
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.seted_backward_output.nbytes

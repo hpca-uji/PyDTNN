@@ -27,14 +27,14 @@ class MulticlassConfusionMatrixPycuda(MulticlassConfusionMatrix[TensorArray], Me
             dtype=np.dtype(np.int32),
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.local_cm = TensorArray[tuple[int, int, int, int], np.dtype[np.int32]].zeros(
             shape=(1, n, target_classes, target_classes),
             dtype=np.dtype(np.int32),
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
 
     def compute(self, y_pred: TensorArray, y_targ: TensorArray) -> np.ndarray:

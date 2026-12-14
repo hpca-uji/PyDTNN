@@ -2,7 +2,7 @@
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
 
-def sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None:  # noqa: D103,E302
+def sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None:  # noqa: E302
     """
     Computes the forward pass of the sigmoid activation function.
 
@@ -11,9 +11,10 @@ def sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None: 
         y (npDT_1Dims): 1-dimensional array where the ouput is stored
     Returns:
         Nothing. The output is stored in "y".
+
     """
 
-def sigmoid_bwd_cython[T: _npDT](dy: _npDT_1Dims[T], y: _npDT_1Dims[T], dx: _npDT_1Dims[T]) -> None:  # noqa: D103,E302
+def sigmoid_bwd_cython[T: _npDT](dy: _npDT_1Dims[T], y: _npDT_1Dims[T], dx: _npDT_1Dims[T]) -> None:  # noqa: E302
     """
     Computes the backward pass of the sigmoid activation function.
 
@@ -21,6 +22,8 @@ def sigmoid_bwd_cython[T: _npDT](dy: _npDT_1Dims[T], y: _npDT_1Dims[T], dx: _npD
         dy (npDT_1Dims): 1-dimensional backward input's array.
         y (npDT_1Dims): 1-dimensional forward output's array.
         dx (npDT_1Dims): 1-dimensional array where the output will be stored.
+
     Returns:
         Nothing. The output is stored in "dx".
+
     """

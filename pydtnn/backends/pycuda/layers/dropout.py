@@ -8,8 +8,12 @@ import numpy as np
 from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
 from pydtnn.layers.dropout import Dropout
 from pydtnn.libs import cudnn
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
@@ -42,7 +46,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.y.nbytes
 
@@ -52,7 +56,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.dx.nbytes
 
@@ -62,7 +66,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
             np.byte,
             host_shape=True,
             mem_type=MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.space.nbytes
 
@@ -72,7 +76,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
             np.byte,
             host_shape=True,
             mem_type=MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.states.nbytes
 

@@ -14,10 +14,8 @@ __all__ = ("Conv2DPointwise",)
 logger = logging.getLogger(__name__)
 
 
-class Conv2DPointwise[T: Array](Conv2D[T]):  # noqa: D101 (generics not detected)
-    """
-    A 2D pointwise convolution layer that performs a 1x1 convolution across input channels.
-    """
+class Conv2DPointwise[T: Array](Conv2D[T]):
+    """A 2D pointwise convolution layer that performs a 1x1 convolution across input channels."""
 
     def __init__(
         self,
@@ -26,7 +24,7 @@ class Conv2DPointwise[T: Array](Conv2D[T]):  # noqa: D101 (generics not detected
         use_bias: bool = True,
         weights_initializer: InitializerFunc = glorot_uniform,
         biases_initializer: InitializerFunc = zeros,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the Conv2DPointwise layer.
@@ -37,6 +35,7 @@ class Conv2DPointwise[T: Array](Conv2D[T]):  # noqa: D101 (generics not detected
             use_bias: Whether to include a bias term.
             weights_initializer: Function to initialize weights.
             biases_initializer: Function to initialize biases.
+
         """
         # NOTE: These are the values to make a Conv2D as a Pointwise.
         filter_shape = 1
@@ -53,5 +52,5 @@ class Conv2DPointwise[T: Array](Conv2D[T]):  # noqa: D101 (generics not detected
             use_bias,
             weights_initializer,
             biases_initializer,
-            shape=shape
+            shape=shape,
         )

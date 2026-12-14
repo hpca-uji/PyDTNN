@@ -24,6 +24,7 @@ class SigmoidCython(SigmoidNumpy, ActivationCython):
 
         Returns:
             Output tensor after applying Sigmoid.
+
         """
         self.y: np.ndarray = self._y[: x.shape[0], :]
         sigmoid_fwd_cython(x.reshape(-1, copy=False), self.y.reshape(-1, copy=False))
@@ -38,6 +39,7 @@ class SigmoidCython(SigmoidNumpy, ActivationCython):
 
         Returns:
             Gradient of the loss with respect to the input.
+
         """
         dx: np.ndarray = self.dx[: dy.shape[0], :]
         sigmoid_bwd_cython(

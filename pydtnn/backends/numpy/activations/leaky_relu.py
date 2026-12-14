@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class LeakyReluNumpy(LeakyRelu[np.ndarray], ActivationNumpy):
@@ -40,6 +40,7 @@ class LeakyReluNumpy(LeakyRelu[np.ndarray], ActivationNumpy):
 
         Returns:
             The activated output tensor.
+
         """
         self.y = self._y[: x.shape[0], :]
         self.mask = self._mask[: x.shape[0], :]
@@ -64,6 +65,7 @@ class LeakyReluNumpy(LeakyRelu[np.ndarray], ActivationNumpy):
 
         Returns:
             Gradient of the loss with respect to the input.
+
         """
         # return dy * self.mask
         np.multiply(dy, self.mask, out=dy, dtype=self.model.dtype)

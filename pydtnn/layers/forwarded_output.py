@@ -11,7 +11,7 @@ __all__ = ("ForwardedOutput",)
 logger = logging.getLogger(__name__)
 
 
-class ForwardedOutput[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class ForwardedOutput[T: Array](Layer[T]):
     """A layer that return a previously setted value."""
 
     def __init__(
@@ -20,13 +20,14 @@ class ForwardedOutput[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
         forward_initializer: InitializerFunc = zeros,
         backward_initializer: InitializerFunc = zeros,
         use_fwd_seted_value: bool = True,
-        use_bwd_seted_value: bool = True
+        use_bwd_seted_value: bool = True,
     ) -> None:
         """
         Initializes the Scalar layer.
 
         Args:
             shape: The shape of the input data.
+
         """
         super().__init__(shape)
         self.forward_initializer = forward_initializer

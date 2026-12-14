@@ -13,7 +13,7 @@ __all__ = ("CrossEntropyNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class CrossEntropyNumpy(CrossEntropy[np.ndarray], LossNumpy):
@@ -66,6 +66,7 @@ class CrossEntropyNumpy(CrossEntropy[np.ndarray], LossNumpy):
 
         Returns:
             A tuple containing the scalar loss value and the gradient array.
+
         """
         b = self.model.real_batch_size
         _argmax = self._argmax[:b]

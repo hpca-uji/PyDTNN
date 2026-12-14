@@ -22,6 +22,7 @@ def compute_stats(iterator: abc.Iterable[np.ndarray]) -> tuple[float, float]:
 
     Returns:
         A tuple containing the global mean and standard deviation as floats.
+
     """
     n_total = 0
     mean = 0.0
@@ -59,6 +60,7 @@ def get_full_x(dataset: Dataset) -> abc.Iterable[np.ndarray]:
 
     Yields:
         Numpy arrays containing the input features (x) from the dataset.
+
     """
     xy = itertools.chain(
         dataset._data_generator(Dataset.Part.TRAIN),

@@ -20,6 +20,7 @@ def Dropout(args: dict[str, Any]) -> Dropout_PyDTNN:
 
     Returns:
         An instance of the PyDTNN Dropout layer.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Dropout.html#torch.nn.Dropout
 

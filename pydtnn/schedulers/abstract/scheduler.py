@@ -19,6 +19,7 @@ class Scheduler(Base):
 
         Args:
             verbose: Whether to enable logging output.
+
         """
         super().__init__()
         self.verbose = verbose

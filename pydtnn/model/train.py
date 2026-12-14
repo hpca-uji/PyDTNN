@@ -12,8 +12,12 @@ from tqdm import tqdm
 from pydtnn.datasets.abstract import Dataset
 from pydtnn.model.base import ModelMode
 from pydtnn.model.eval import Eval
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT,
-                                            PYDTNN_MDL_EVENTS, MdlEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    MdlEventEnum,
+)
 from pydtnn.utils.constants import Array, SyncMode
 
 __all__ = ("Train",)
@@ -21,18 +25,15 @@ __all__ = ("Train",)
 logger = logging.getLogger(__name__)
 
 
-class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
-    """
-    Handles the training process for a model, including weight synchronization,
-    gradient updates, and training loop management.
-    """
+class Train[T: Array](Eval[T]):
+    """Handles the training process for a model"""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         """Initializes the training instance with synchronization parameters and schedulers."""
         super().__init__(*args, **kwargs)
         self._training_round: int = 0
 
-    def _train_batch(  # noqa: C901
+    def _train_batch(
         self, x_batch: np.ndarray, y_batch: np.ndarray, sync_model: bool = True
     ) -> np.ndarray:
         """Executes a single training batch including forward pass, backward pass, and weight updates."""
@@ -59,9 +60,7 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
         else:
             if y_targ.shape[0] != x.shape[0]:
                 raise ValueError(
-                    f"y_targ.shape[0] ({y_targ.shape[0]})"
-                    f" and x.shape[0] ({x.shape[0]})"
-                    " must have the same value."
+                    f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value."
                 )
             loss, dx = 0.0, y_targ
 
@@ -109,7 +108,7 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
         global_loss: np.ndarray,
         part: Dataset.Part,
         terminate: bool = False,
-    ) -> tuple[bool, float]:  # noqa: C901
+    ) -> tuple[bool, float]:
         """Executes a full training round over the provided batch generator."""
         sync_epoch = False
         total_delta = 0
@@ -242,11 +241,11 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
                 sched.on_epoch_begin()
 
             # --- TRAIN ---
-            fmt = "%%0%dd" % (len(str(self.num_epochs)))
-            epoch_string = "Training   (%s/%s)" % (fmt, fmt)
+            fmt = f"%%0{len(str(self.num_epochs))}d"
+            epoch_string = f"Training   ({fmt}/{fmt})"
             pbar = self._create_progress_bar(
                 total=sum(self.comm_nsamples[Dataset.Part.TRAIN]),
-                desc=epoch_string % (epoch + 1, self.num_epochs)
+                desc=epoch_string % (epoch + 1, self.num_epochs),
             )
 
             train_sync_epoch, delta = self._train_round(
@@ -274,11 +273,11 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
             )
 
             # --- VAL ---
-            fmt = "%%0%dd" % (len(str(self.num_epochs)))
-            epoch_string = "Validating (%s/%s)" % (fmt, fmt)
+            fmt = f"%%0{len(str(self.num_epochs))}d"
+            epoch_string = f"Validating ({fmt}/{fmt})"
             pbar = self._create_progress_bar(
                 total=sum(self.comm_nsamples[Dataset.Part.VAL]),
-                desc=epoch_string % (epoch + 1, self.num_epochs)
+                desc=epoch_string % (epoch + 1, self.num_epochs),
             )
 
             val_sync_epoch, delta = self._evaluate_round(
@@ -323,6 +322,7 @@ class Train[T: Array](Eval[T]):  # noqa: D101 (generics not detected)
             if sync_epoch:
                 if self.comm:
                     from pydtnn.libs.mpi import MPI  # NOTE: differ import until comm validated
+
                     global_terminate = self.comm.allreduce(terminate, op=MPI.LAND)
                 else:
                     global_terminate = terminate

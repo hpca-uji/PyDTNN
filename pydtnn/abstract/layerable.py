@@ -9,8 +9,12 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from pydtnn.abstract.base import Base
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import Array, ArrayShape, Parameters, SyncMode
 
 __all__ = ("Layerable",)
@@ -26,7 +30,7 @@ if TYPE_CHECKING:
     from pydtnn.optimizers.abstract.optimizer import Optimizer
 
 
-class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
+class Layerable[T: Array](Base[T]):
     """
     Abstract base class for all neural network layers in the PyDTNN framework.
 
@@ -41,6 +45,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             shape: The expected output shape of the layer. Defaults to an empty tuple.
+
         """
         # The following attributes will be initialized later
         super().__init__()
@@ -155,6 +160,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
         Args:
             prev_shape: The shape of the input data to this layer.
             x: Optional input tensor. If provided, it's stored for potential use.
+
         """
         super()._model_init()
         self.id = next(self.model._layer_ids)
@@ -175,6 +181,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             Output tensor after the layer's transformation.
+
         """
         return x
 
@@ -190,6 +197,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             Gradient of the loss with respect to the input of this layer.
+
         """
         return dy
 
@@ -204,6 +212,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             gradient: If True, reduce gradients; otherwise, reduce weights.
+
         """
         self._state_reduce(mode, self._state_reduce_async)
 
@@ -217,9 +226,10 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             gradient: If True, wait for gradients; otherwise, wait for weights.
+
         """
 
-        def reducer(key):
+        def reducer(key) -> None:
             try:
                 self._state_reduce_wait(key)
             except KeyError:
@@ -238,6 +248,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             gradient: If True, reduce gradients; otherwise, reduce weights.
+
         """
         self._state_reduce(mode, self._state_reduce_sync)
 
@@ -327,7 +338,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
         """
         children: list[Layerable[T]] = []
         for path in self.paths:
-            children += [layer for layer in path]
+            children += list(path)
         return children
 
     def update_weights(
@@ -341,6 +352,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Args:
             optimizer: The optimizer instance to use for updating the layer's weights.
+
         """
         optimizer.update(self, update)
 
@@ -356,6 +368,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             The value of the requested property.
+
         """
         match key:
             case Parameters.PATHS:
@@ -374,6 +387,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
         Args:
             key: The property key to set.
             value: The value to assign to the property.
+
         """
         match key:
             case Parameters.PATHS:
@@ -394,6 +408,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A dictionary containing the layer's serializable state.
+
         """
         data = {}
 
@@ -423,6 +438,7 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
         Raises:
             TypeError: If the canonical name in the data does not match the
                        layer's canonical name.
+
         """
         if data[Parameters.CANONICAL_NAME] != self.canonical_name:
             raise TypeError(
@@ -448,5 +464,6 @@ class Layerable[T: Array](Base[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             tuple[T, T]: A tuple containing the input and target batches.
+
         """
         return (x_batch, y_batch)  # pyright: ignore[reportReturnType]

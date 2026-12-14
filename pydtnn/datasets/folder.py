@@ -26,7 +26,8 @@ type ClassName = int
 
 
 class Folder(Dataset):
-    """File system dataset loader
+    """
+    File system dataset loader
 
     This class will receive the path to a dataset divided in different sub-folders
      where every sub-folder is a different data class, and will generate the samples.
@@ -50,6 +51,7 @@ class Folder(Dataset):
             model (Model): Model's object.
             force_test_as_validation (bool): True to force the use of the test dataset as validation. default: False.
             debug (bool): True to show debug prints. default: False.
+
         """
 
         # NOTE: Validation dataset is extracted from the Test one.
@@ -106,7 +108,7 @@ class Folder(Dataset):
         self.class_weights: list[float] = [1.0] * num_classes_train
 
         num_elems = sum(self.folder_class_elems.values())
-        for folder_class in self.folder_class_elems.keys():
+        for folder_class in self.folder_class_elems:
             self.class_weights[folder_class] = num_elems / (
                 self.folder_class_elems[folder_class] * num_classes_train
             )
@@ -132,6 +134,7 @@ class Folder(Dataset):
         Returns:
             tuple: A tuple containing the list of (class_index, file_path) pairs,
                    the total number of classes, and the total number of images.
+
         """
         dict_class_file = dict[ClassName, set[DataPath]]()
         num_images = 0
@@ -141,13 +144,13 @@ class Folder(Dataset):
             file = list_dir[class_name]
             path_folder = os.path.join(path, file)
             if os.path.isdir(path_folder):
-                data_set = set(
+                data_set = {
                     file
                     for file in [
                         os.path.join(path_folder, file) for file in sorted(os.listdir(path_folder))
                     ]
                     if os.path.isfile(file)
-                )
+                }
                 dict_class_file[class_name] = data_set
                 num_images += len(data_set)
 
@@ -159,7 +162,7 @@ class Folder(Dataset):
             for class_name, set_path_image in dict_class_file.items()
             for path_image in set_path_image
         ]
-        for folder_class in dict_class_file.keys():
+        for folder_class in dict_class_file:
             if folder_class not in self.folder_class_elems:
                 self.folder_class_elems[folder_class] = 0
             self.folder_class_elems[folder_class] += len(dict_class_file[folder_class])
@@ -182,6 +185,7 @@ class Folder(Dataset):
 
         Yields:
             tuple: A tuple containing the input data tensor and the label tensor.
+
         """
         nsamples = self._nsamples[part]
         local_offset = self._local_offset[part]
@@ -193,7 +197,7 @@ class Folder(Dataset):
             self.model.random.shuffle(labels_and_images_part)
             labels_and_images[:nsamples] = labels_and_images_part
 
-        labels_and_images = labels_and_images[local_offset: local_offset + local_nsamples]
+        labels_and_images = labels_and_images[local_offset : local_offset + local_nsamples]
 
         for label, path_image in labels_and_images:
             x = self._load_rgb_image(path_image)

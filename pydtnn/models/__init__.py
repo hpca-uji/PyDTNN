@@ -18,6 +18,7 @@ def select(name: str) -> Callable[[ArrayShape, ArrayShape], Sequence[Layerable]]
 
     Returns:
         A callable that constructs a sequence of Layerable objects.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

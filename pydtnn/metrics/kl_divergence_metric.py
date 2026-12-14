@@ -10,5 +10,5 @@ __all__ = ("KLDivergenceMetric",)
 logger = logging.getLogger(__name__)
 
 
-class KLDivergenceMetric[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class KLDivergenceMetric[T: Array](Metric[T]):
     """Metric class for computing the Kullback-Leibler divergence between two distributions."""

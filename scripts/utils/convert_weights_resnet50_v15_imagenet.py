@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """PyDTNN: TF to PyDTNN ResNet-50-v1.5 weights converter"""
 
 import logging

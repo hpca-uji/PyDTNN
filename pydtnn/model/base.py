@@ -60,7 +60,7 @@ class SyncAlgorithm(enum.StrEnum):
     INVAVG = enum.auto()
 
 
-class Base[T: Array]:  # noqa: D101 (generics not detected)
+class Base[T: Array]:
     """
     Base class for all models in PyDTNN.
 
@@ -235,7 +235,6 @@ class Base[T: Array]:  # noqa: D101 (generics not detected)
     parallel_pipeline: bool = False
     use_blocking_mpi: bool = True
     use_mpi_buffers: bool = None  # pyright: ignore[reportAssignmentType]
-    use_gpudirect: bool = False
     use_mpi_cuda: bool = False
     use_nccl: bool = False
     use_cudnn_auto_conv_algo: bool = True

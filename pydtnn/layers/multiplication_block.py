@@ -11,7 +11,7 @@ __all__ = ("MultiplicationBlock",)
 logger = logging.getLogger(__name__)
 
 
-class MultiplicationBlock[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class MultiplicationBlock[T: Array](AbstractBlockLayer[T]):
     """Layer that performs element-wise multiplication of input tensors."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:

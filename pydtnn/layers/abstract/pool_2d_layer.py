@@ -11,7 +11,7 @@ __all__ = ("AbstractPool2DLayer",)
 logger = logging.getLogger(__name__)
 
 
-class AbstractPool2DLayer[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class AbstractPool2DLayer[T: Array](Layer[T]):
     """Base class for 2D pooling operations providing shared configuration and shape inference."""
 
     def __init__(
@@ -20,7 +20,7 @@ class AbstractPool2DLayer[T: Array](Layer[T]):  # noqa: D101 (generics not detec
         padding: tuple[int, int] | int = 0,
         stride: tuple[int, int] | int = 1,
         dilation: tuple[int, int] | int = 1,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the pooling layer parameters.
@@ -30,6 +30,7 @@ class AbstractPool2DLayer[T: Array](Layer[T]):  # noqa: D101 (generics not detec
             padding: Padding applied to the input.
             stride: Stride of the pooling operation.
             dilation: Dilation factor for the pooling window.
+
         """
         super().__init__(shape)
         self.pool_shape = (pool_shape, pool_shape) if isinstance(pool_shape, int) else pool_shape
@@ -50,6 +51,7 @@ class AbstractPool2DLayer[T: Array](Layer[T]):  # noqa: D101 (generics not detec
         Args:
             prev_shape: Shape of the preceding layer's output.
             x: Optional input tensor.
+
         """
         super()._model_init(prev_shape, x)
         self.ci, self.hi, self.wi = self.model.decode_shape(prev_shape)
@@ -78,6 +80,7 @@ class AbstractPool2DLayer[T: Array](Layer[T]):  # noqa: D101 (generics not detec
 
         Returns:
             Dictionary containing pooling configuration.
+
         """
         props = super()._show_props()
 

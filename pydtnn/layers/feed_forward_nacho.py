@@ -10,7 +10,7 @@ __all__ = ("FeedForwardNacho",)
 logger = logging.getLogger(__name__)
 
 
-class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):
     """
     A feed-forward neural network block layer.
 
@@ -18,6 +18,7 @@ class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics
         shape (ArrayShape): The input shape of the layer.
         d_ff (int): The dimensionality of the hidden feed-forward layer.
         dropout_rate (float): The dropout probability applied to the hidden layer.
+
     """
 
     def __init__(
@@ -30,6 +31,7 @@ class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics
             shape (ArrayShape): The input shape of the layer.
             d_ff (int): The dimensionality of the hidden feed-forward layer.
             dropout_rate (float): The dropout probability applied to the hidden layer.
+
         """
         super().__init__(shape)
         self.shape = shape

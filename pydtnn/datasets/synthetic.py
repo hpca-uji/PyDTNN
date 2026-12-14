@@ -40,6 +40,7 @@ class Synthetic(Dataset):
             model: The model instance containing configuration for synthetic data.
             force_test_as_validation: Whether to use test data as validation data.
             debug: Whether to enable debug mode.
+
         """
         super().__init__(
             model,
@@ -68,7 +69,8 @@ class Synthetic(Dataset):
             self._y[part] = np.zeros(y_shape, dtype=self.model.dtype)
 
     def _data_generator(self, part: Dataset.Part) -> Generator[tuple[np.ndarray, np.ndarray]]:
-        """Generates synthetic data for each dataset part
+        """
+        Generates synthetic data for each dataset part
 
         Returns (slices of) _x[part] and _y[part] initialized in _model_init().
 

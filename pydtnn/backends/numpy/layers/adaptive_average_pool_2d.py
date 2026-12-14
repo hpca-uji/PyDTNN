@@ -6,8 +6,12 @@ from typing import TYPE_CHECKING
 from pydtnn.backends.numpy.layers.abstract.layer import LayerNumpy
 from pydtnn.layers.adaptive_average_pool_2d import AdaptiveAveragePool2D
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor import TensorFormat
 
@@ -16,7 +20,7 @@ __all__ = ("AdaptiveAveragePool2DNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AdaptiveAveragePool2DNumpy(AdaptiveAveragePool2D[np.ndarray], LayerNumpy):
@@ -35,9 +39,7 @@ class AdaptiveAveragePool2DNumpy(AdaptiveAveragePool2D[np.ndarray], LayerNumpy):
                 self._backward = self._backward_nhwc
             case _:
                 raise NotImplementedError(
-                    f"AdaptiveAveragePool2DNumpy is not implemented for {
-                        self.model.tensor_format
-                    } format."
+                    f"AdaptiveAveragePool2DNumpy is not implemented for {self.model.tensor_format} format."
                 )
 
         y_shape = self.model.encode_shape((self.model.batch_size, self.co, self.ho, self.wo))

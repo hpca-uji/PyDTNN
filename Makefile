@@ -690,12 +690,14 @@ pydtnn-lint:
 	mkdir -p "$(PYDTNN_DST)"
 	cd "$(PYDTNN_SRC)" && \
 		rm -f "$(PYDTNN_DST)/lint.json" && \
-		flake8 \
-			--tee \
-			--jobs "$(NPROC)" \
-			--format=gl-codeclimate \
-			--output-file="$(PYDTNN_DST)/lint.json" \
-			"$(PYDTNN_PKG)"
+		gitlab-cq \
+			--merge --echo \
+			--output "$(PYDTNN_DST)/lint.json" \
+			pyright "$(PYDTNN_PKG)" && \
+		gitlab-cq \
+			--merge --echo \
+			--output "$(PYDTNN_DST)/lint.json" \
+			ruff check "$(PYDTNN_PKG)"
 
 pydtnn-clean:
 	cd "$(PYDTNN_SRC)" && \

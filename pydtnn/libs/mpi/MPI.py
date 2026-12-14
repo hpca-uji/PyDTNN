@@ -11,6 +11,7 @@ if _rc.proto:
 else:
     from mpi4py import MPI as _module  # noqa: N811
 
+
 # Replace module
 _sys.modules[__name__] = _module
 

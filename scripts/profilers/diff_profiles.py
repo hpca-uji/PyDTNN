@@ -25,12 +25,12 @@ Please, report bugs to <barrachi@uji.es>.
 
 def log(text: str) -> None:
     """Log a message to stderr."""
-    sys.stderr.write(">>> %s\n" % text)
+    sys.stderr.write(f">>> {text}\n")
 
 
 def error(text: str) -> None:
     """Report an error message and exit."""
-    sys.stderr.write("ERROR: %s\n" % text)
+    sys.stderr.write(f"ERROR: {text}\n")
     raise SystemExit(-1)
 
 
@@ -69,7 +69,7 @@ def file_to_dict(file: TextIO) -> tuple[dict, float]:
     # ncalls, tottime, percall, cumtime, percall, filename:lineno(function)
     file.readline()  # Ignore header
 
-    for line in file.readlines():
+    for line in file:
         values: list[Any] = line.split(",", 5)
         for i in range(5):
             try:
@@ -110,10 +110,7 @@ def do_diff() -> None:
         rows.sort(key=lambda row: float(row[1]), reverse=True)
 
         table = [headers] + rows
-        widths = [
-            max(len(str(row[i])) for row in table)
-            for i in range(len(headers))
-        ]
+        widths = [max(len(str(row[i])) for row in table) for i in range(len(headers))]
 
         for row in table:
             print(
@@ -158,10 +155,7 @@ def do_diff() -> None:
     for i in range(2):
         if data[i]:
             print(f"Calls only in '{INPUT_FILE_NAME[i]}'")
-            rows = [
-                [*values[:5], key]
-                for key, values in data[i].items()
-            ]
+            rows = [[*values[:5], key] for key, values in data[i].items()]
             print_rows(rows)
             print()
 

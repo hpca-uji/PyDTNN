@@ -17,7 +17,7 @@ if TYPE_CHECKING:
     from pydtnn.model import Model
 
 
-class Nadam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
+class Nadam[T: Array](Optimizer[T]):
     """
     Nadam (Nesterov-accelerated Adaptive Moment Estimation) optimizer.
 
@@ -43,6 +43,7 @@ class Nadam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
             beta2: The exponential decay rate for the second moment estimates. Defaults to 0.999.
             epsilon: A small constant for numerical stability to prevent division by zero. Defaults to 1e-7.
             decay: The learning rate decay factor. Defaults to 0.0.
+
         """
         super().__init__(learning_rate=learning_rate)
         self.beta1 = beta1
@@ -60,6 +61,7 @@ class Nadam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
         Returns:
             A dictionary containing optimizer configuration parameters, including
             learning rate, betas, epsilon, and decay.
+
         """
         props = super()._show_props()
 
@@ -86,6 +88,7 @@ class Nadam[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
         Returns:
             An initialized Nadam optimizer instance configured with parameters
             from the provided model.
+
         """
         return Nadam(
             learning_rate=model.learning_rate,

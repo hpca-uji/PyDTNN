@@ -6,8 +6,12 @@ from typing import TYPE_CHECKING, Any
 from pydtnn.backends.numpy.layers.abstract.pool_2d_layer import AbstractPool2DLayerNumpy
 from pydtnn.layers.max_pool_2d import MaxPool2D
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 
 __all__ = ("MaxPool2DNumpy",)
@@ -15,7 +19,7 @@ __all__ = ("MaxPool2DNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 type tuple_4D = tuple[int, int, int, int]
@@ -189,7 +193,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
                 h_end = h_start + self.hstride * self.ho
                 w_end = w_start + self.wstride * self.wo
 
-                _x = x[:, :, h_start: h_end: self.hstride, w_start: w_end: self.wstride]
+                _x = x[:, :, h_start : h_end : self.hstride, w_start : w_end : self.wstride]
                 max_val: np.ndarray = np.max(_x, axis=(2, 3))
                 _idx_maxval: np.ndarray = np.argmax(np.argmax(_x, axis=3), axis=2)
 

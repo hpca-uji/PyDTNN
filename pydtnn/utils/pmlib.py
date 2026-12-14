@@ -90,7 +90,8 @@ class PMLibError(Exception):
 
 
 def check_pmlib_returned_status(func: Callable) -> Callable:
-    """Decorator to check the return status of PMLib C functions.
+    """
+    Decorator to check the return status of PMLib C functions.
 
     This decorator wraps a function that calls a PMLib C function.
     It checks if the return status is non-zero, indicating an error.
@@ -108,7 +109,8 @@ def check_pmlib_returned_status(func: Callable) -> Callable:
 
 
 class PMLib:
-    """Interface class for interacting with the PMLib library.
+    """
+    Interface class for interacting with the PMLib library.
 
     This class provides a Python wrapper around the PMLib C library,
     enabling power measurement operations such as setting up servers,
@@ -119,7 +121,8 @@ class PMLib:
     _pmlib: ctypes.CDLL = None  # pyright: ignore[reportAssignmentType]
 
     def __init__(self, server_ip: str, port: int, verbose: bool = False) -> None:
-        """Initialize the PMLib interface with server details.
+        """
+        Initialize the PMLib interface with server details.
 
         Loads the PMLib shared library and sets up the connection parameters
         for the power measurement server. It also initializes internal
@@ -129,6 +132,7 @@ class PMLib:
             server_ip (str): The IP address of the power measurement server.
             port (int): The port number of the power measurement server.
             verbose (bool, optional): If True, enables verbose logging. Defaults to False.
+
         """
         if self._pmlib is None:
             self._pmlib = load_library("pmlib")
@@ -192,17 +196,20 @@ class PMLib:
         self.watts = None
 
     def info(self, msg: str) -> None:
-        """Log informational messages if verbose mode is enabled.
+        """
+        Log informational messages if verbose mode is enabled.
 
         Args:
             msg (str): The message to log.
+
         """
         if self.verbose is True:
-            logger.info("[PMLib]:", msg)
+            logger.info(f"[PMLib]: {msg}")
 
     @check_pmlib_returned_status
     def set_server(self, server_ip: str, port: int) -> None:
-        """Configure the server connection.
+        """
+        Configure the server connection.
 
         Sets the IP address and port for the PMLib server.
 
@@ -215,6 +222,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Setting server...")
         assert self._pmlib
@@ -222,7 +230,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def create_lines(self, lines_string: str) -> None:
-        """Define the lines to be monitored.
+        """
+        Define the lines to be monitored.
 
         Parses a string representing the lines to be measured and configures
         the internal `PMLibLines` structure.
@@ -235,6 +244,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Setting lines...")
         assert self._pmlib
@@ -242,7 +252,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def create_counter(self, counter_string: str, aggregate: int = 0, interval: int = 0) -> None:
-        """Initialize a power measurement counter.
+        """
+        Initialize a power measurement counter.
 
         Creates a counter object in the PMLib library, associated with a
         specific ID, lines, aggregation mode, and interval.
@@ -257,6 +268,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Creating counter...")
         assert self._pmlib
@@ -271,7 +283,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def start_counter(self) -> None:
-        """Start the power measurement counter.
+        """
+        Start the power measurement counter.
 
         Begins the data acquisition process for the configured counter.
 
@@ -280,6 +293,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Starting counter...")
         assert self._pmlib
@@ -287,7 +301,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def stop_counter(self) -> None:
-        """Stop the power measurement counter.
+        """
+        Stop the power measurement counter.
 
         Halts the data acquisition process for the configured counter.
 
@@ -296,6 +311,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Stopping counter...")
         assert self._pmlib
@@ -303,7 +319,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def _get_counter_data(self) -> None:
-        """Internal method to fetch raw counter data from the library.
+        """
+        Internal method to fetch raw counter data from the library.
 
         Retrieves the latest measurement data from the PMLib counter.
 
@@ -312,6 +329,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Getting counter data...")
         assert self._pmlib
@@ -319,7 +337,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def print_data_text(self, output_string: str, set_value: int) -> None:
-        """Export counter data to a text file.
+        """
+        Export counter data to a text file.
 
         Saves the current counter data to a specified text file.
 
@@ -332,6 +351,7 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info(f"Writing data to '{output_string}' file...")
         assert self._pmlib
@@ -341,7 +361,8 @@ class PMLib:
 
     @check_pmlib_returned_status
     def finalize_counter(self) -> None:
-        """Finalize and clean up the counter resources.
+        """
+        Finalize and clean up the counter resources.
 
         Releases resources associated with the PMLib counter.
 
@@ -350,13 +371,15 @@ class PMLib:
 
         Raises:
             PMLibException: If the underlying C function call fails.
+
         """
         self.info("Finalizing counter...")
         assert self._pmlib
         return self._pmlib.pm_finalize_counter(ctypes.byref(self.counter))
 
     def get_counter_data(self) -> None:
-        """Fetch, parse, and store counter data into numpy arrays.
+        """
+        Fetch, parse, and store counter data into numpy arrays.
 
         Retrieves raw data from the PMLib counter, parses it into time series
         of power measurements (Watts) and timestamps, and stores them as
@@ -388,7 +411,8 @@ class PMLib:
             self.len_lines += 1
 
     def _next_sample_from_start(self, start_time: float) -> int:
-        """Calculate the index of the next sample relative to start_time.
+        """
+        Calculate the index of the next sample relative to start_time.
 
         Determines the index of the sample in the `self.times` array that
         corresponds to or is immediately after the given `start_time`.
@@ -398,13 +422,15 @@ class PMLib:
 
         Returns:
             int: The index of the next sample.
+
         """
         assert self.len_samples
         assert self.times
         return min(self.len_samples - 1, int((start_time - self.times[0]) / self.period) + 1)
 
     def _previous_sample_from_end(self, end_time: float) -> int:
-        """Calculate the index of the previous sample relative to end_time.
+        """
+        Calculate the index of the previous sample relative to end_time.
 
         Determines the index of the sample in the `self.times` array that
         corresponds to or is immediately before the given `end_time`.
@@ -414,12 +440,14 @@ class PMLib:
 
         Returns:
             int: The index of the previous sample.
+
         """
         assert self.times
         return max(0, int(np.ceil((end_time - self.times[0]) / self.period)) - 1)
 
     def get_number_of_intermediate_samples(self, start_time: float, end_time: float) -> int:
-        """Return the count of samples between the given time range.
+        """
+        Return the count of samples between the given time range.
 
         Calculates the number of discrete time samples that fall strictly
         between the `start_time` and `end_time`.
@@ -430,6 +458,7 @@ class PMLib:
 
         Returns:
             int: The number of intermediate samples.
+
         """
         # Next and previous samples from start_time and end_time, respectively
         next_sample_from_start = self._next_sample_from_start(start_time)
@@ -437,7 +466,8 @@ class PMLib:
         return max(0, previous_sample_from_end + 1 - next_sample_from_start)
 
     def get_joules(self, start_time: float, end_time: float, debug: bool = False) -> np.ndarray:
-        """Calculate total energy in Joules for a specified time interval.
+        """
+        Calculate total energy in Joules for a specified time interval.
 
         Integrates the power measurements (Watts) over the given time interval
         (`start_time` to `end_time`) to compute the total energy consumed in Joules.
@@ -455,6 +485,7 @@ class PMLib:
         Raises:
             ValueError: If `start_time` is not less than `end_time`, or if the
                         given times are outside the range of recorded data.
+
         """
         # Check boundaries
         assert self.times
@@ -505,7 +536,7 @@ class PMLib:
             if elapsed_time > 0:
                 joules += (
                     np.mean(
-                        self.watts[:, next_sample_from_start: previous_sample_from_end + 1], axis=1
+                        self.watts[:, next_sample_from_start : previous_sample_from_end + 1], axis=1
                     )
                     * elapsed_time
                 )

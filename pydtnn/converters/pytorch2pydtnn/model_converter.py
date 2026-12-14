@@ -28,6 +28,7 @@ def load_layers(model: PyDTNN_Model, layers: list[Layerable]) -> None:
         model: The PyDTNN model to populate.
         layers: A list of layer objects to add.
         activation_layer: An optional activation layer to append if not present.
+
     """
     for layer in layers:
         model.add(layer)
@@ -45,13 +46,14 @@ def extract_layers_relations(
 
     Returns:
         A dictionary mapping output variable names to a tuple of (operation/layer, arguments).
+
     """
     # TODO: Search the way "torch.fx.symbolic_trace" generates ".code" and not extracting the data from a
     # graph: torch.fx.GraphModule
     graph = torch.fx.symbolic_trace(model)
 
     # {[output's variable name]: tuple([string with operation name or the layer object], [string with the args])}
-    relations_dic = dict()
+    relations_dic = {}
 
     # -- CONSTANTS --
     by_lines = "\n"
@@ -174,9 +176,10 @@ def convert_layers(
 
     Returns:
         A list of converted PyDTNN layers.
+
     """
 
-    converted_layers: dict[str, tuple[Layerable | None, str | None]] = dict()
+    converted_layers: dict[str, tuple[Layerable | None, str | None]] = {}
 
     # NOTE: There is no way to get the input shape from a PyTorch model due
     # depends of the dataset ==> The input shape will be a parameter set by
@@ -188,7 +191,7 @@ def convert_layers(
     converted_layers[_input] = (None, None)
     is_the_first_layer: bool = True
 
-    dict_equivalent_layer = dict()
+    dict_equivalent_layer = {}
     # If there are two layers like the following ones:
     #   "cat_1 = torch.cat([features_pool0, features_denseblock1_denselayer1_conv2], 1)"
     #   "cat_2 = torch.cat([features_pool0, features_denseblock1_denselayer1_conv2, features_denseblock1_denselayer2_conv2], 1)"
@@ -222,7 +225,7 @@ def convert_layers(
                 cm.LAYERS: converted_layers,
                 cm.EQUIVALENT_LAYERS: dict_equivalent_layer,
                 cm.OPERATION_VAR: operation_variable,
-                cm.SHAPE: input_shape
+                cm.SHAPE: input_shape,
             }
 
             converted_layers[operation_variable] = cm.function_operation_to_pydtnn(operation)(args)
@@ -240,6 +243,7 @@ def check_kwargs_and_set_default(kwargs: dict) -> None:
 
     Args:
         kwargs: Dictionary of user-provided arguments.
+
     """
 
     assert kwargs.get("tensor_format") == TensorFormat.NCHW, (
@@ -263,6 +267,7 @@ def get_layers_from_torch(
 
     Returns:
         A list with the equivalent PyDTNN's layers from a PyTorch model.
+
     """
     # Obtaining the model's layers/operations, activations, etc.; and the relation between them.
     dict_layers = extract_layers_relations(model=model)
@@ -294,6 +299,7 @@ def convert_model(
 
     Returns:
         A converted PyDTNN model.
+
     """
     # "default_output_activation_layer" parameter: if there is no activation layer at the end,
     #  the one in this parameter is added to the converted model.

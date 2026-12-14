@@ -130,8 +130,7 @@ class ConvTestCase(TestCase):
         diff = test_result - ref_result
         self.assertTrue(
             np.allclose(test_result, ref_result),
-            f"The difference is to big (rtol=1.e-5, atol=1.e-8). max diff: {diff.max()}. min diff:"
-            f" {diff.min()}",
+            f"The difference is to big (rtol=1.e-5, atol=1.e-8). max diff: {diff.max()}. min diff: {diff.min()}",
         )
 
     def test_with_different_kn(self) -> None:
@@ -187,16 +186,10 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "{:3}    {:9.7f}             {:11.2f}".format(
-                        kn,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                        np.sum(test_result),
-                    )
+                    f"{kn:3}    {max([
+                        abs(x - y)
+                        for x, y in zip(test_result.flatten(), ref_result.flatten())
+                    ]):9.7f}             {np.sum(test_result):11.2f}"
                 )
             np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
                 test_result, ref_result
@@ -256,15 +249,7 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "{:3}    {:9.7f}".format(
-                        b,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                    )
+                    f"{b:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                 )
             np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
                 test_result, ref_result
@@ -324,15 +309,7 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "{:3}    {:9.7f}".format(
-                        padding,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                    )
+                    f"{padding:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                 )
             np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
                 test_result, ref_result
@@ -392,15 +369,7 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "{:3}    {:9.7f}".format(
-                        stride,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                    )
+                    f"{stride:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                 )
             np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
                 test_result, ref_result
@@ -462,16 +431,10 @@ class ConvTestCase(TestCase):
                 ref_result = x_c @ w_c
                 if verbose_test():
                     print(
-                        "{:3} {:3}    {:9.7f}".format(
-                            vstride,
-                            hstride,
-                            max(
-                                [
-                                    abs(x - y)
-                                    for x, y in zip(test_result.flatten(), ref_result.flatten())
-                                ]
-                            ),
-                        )
+                        f"{vstride:3} {hstride:3}    {max([
+                            abs(x - y)
+                            for x, y in zip(test_result.flatten(), ref_result.flatten())
+                        ]):9.7f}"
                     )
                 self.assertTrue(
                     np.allclose(test_result, ref_result),
@@ -531,15 +494,7 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "{:3}    {:9.7f}".format(
-                        dilation,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                    )
+                    f"{dilation:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                 )
             np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
                 test_result, ref_result
@@ -597,15 +552,7 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    "   {:2}      {:9.7f}".format(
-                        n,
-                        max(
-                            [
-                                abs(x - y)
-                                for x, y in zip(test_result.flatten(), ref_result.flatten())
-                            ]
-                        ),
-                    )
+                    f"   {n:2}      {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                 )
                 if n == 9:
                     print("Flags for last test_result output:")

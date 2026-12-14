@@ -35,6 +35,7 @@ def mobilenetv1(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[L
 
     Returns:
         A sequence of layers representing the MobileNetV1 model.
+
     """
     first_filters = 32
 

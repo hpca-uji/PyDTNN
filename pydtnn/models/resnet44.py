@@ -28,6 +28,7 @@ def resnet44(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
 
     Returns:
         A sequence of layers defining the ResNet-44 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -73,7 +74,7 @@ def resnet44(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
                             BatchNormalization(),
                         ]
                         if stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

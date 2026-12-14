@@ -48,6 +48,7 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
 
         Args:
             layers (list[LayerPycuda]): List of layers to track.
+
         """
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
 
@@ -58,15 +59,17 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
                 self.context[layer.id] = dict[str, TensorArray]()  # pyright: ignore[reportArgumentType]
                 for w_ in list_grad_vars:
                     w = getattr(layer, w_)
-                    self.context[layer.id]["cache_%s" % w_] = TensorArray.zeros(
+                    self.context[layer.id][f"cache_{w_}"] = TensorArray.zeros(
                         w.shape,
                         layer.model.dtype,
-                        mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-                        fmt_type=FormatType.NONE
+                        mem_type=MemoryType.GLOBAL
+                        if self.model.use_gpudirect
+                        else MemoryType.DEVICE,
+                        fmt_type=FormatType.NONE,
                     )
 
                     # NOTE: They are both "gpuarray" and not "int"
-                    self.memory_used += self.context[layer.id]["cache_%s" % w_].nbytes  # pyright: ignore[reportAttributeAccessIssue] # noqa: E501
+                    self.memory_used += self.context[layer.id][f"cache_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue] # noqa: E501
 
     def update(self, layer: LayerPycuda, update: bool = True, sync: bool = True) -> None:
         """
@@ -74,13 +77,14 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
 
         Args:
             layer (LayerPycuda): The layer to update.
+
         """
         if not layer.grad_vars or not update:
             return
 
         for w_, dw_ in layer.grad_vars.items():
             w, dw = getattr(layer, w_), getattr(layer, dw_)
-            cache: TensorArray = self.context[layer.id]["cache_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            cache: TensorArray = self.context[layer.id][f"cache_{w_}"]  # pyright: ignore[reportAssignmentType]
             w: TensorArray
             dw: TensorArray
 

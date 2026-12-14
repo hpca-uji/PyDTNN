@@ -10,5 +10,5 @@ __all__ = ("NegativeLikelihood",)
 logger = logging.getLogger(__name__)
 
 
-class NegativeLikelihood[T: Array](Loss[T]):  # noqa: D101 (generics not detected)
+class NegativeLikelihood[T: Array](Loss[T]):
     """Computes the categorical cross-entropy loss between predictions and targets."""

@@ -17,6 +17,7 @@ def Conv2d(args: dict[str, Any]) -> Conv2D:
 
     Returns:
         An initialized PyDTNN Conv2D layer.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html#torch.nn.Conv2d
 

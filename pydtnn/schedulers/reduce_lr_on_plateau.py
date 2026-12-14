@@ -40,6 +40,7 @@ class ReduceLROnPlateau(SchedulerWithLossOrMetric):
             min_lr (float): A lower bound on the learning rate.
             minimize (bool): Whether the metric should be minimized.
             verbose (bool): Whether to print updates to the logger.
+
         """
         # NOTE: loss_or_metric default value is "val_categorical_accuracy" in Parser.
         super().__init__(loss_or_metric, verbose, minimize)
@@ -65,6 +66,7 @@ class ReduceLROnPlateau(SchedulerWithLossOrMetric):
         Args:
             train_loss: Array of training losses.
             val_loss: Array of validation losses.
+
         """
         idx = self._get_idx()
         self.epoch_count += 1
@@ -93,6 +95,7 @@ class ReduceLROnPlateau(SchedulerWithLossOrMetric):
 
         Returns:
             An instance of ReduceLROnPlateau.
+
         """
         return ReduceLROnPlateau(
             model.reduce_lr_on_plateau_metric,

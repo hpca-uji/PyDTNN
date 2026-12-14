@@ -5,8 +5,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING
 
+from pydtnn.tracers.abstract.base import EventType, StreamType
 from pydtnn.tracers.simple_tracer import SimpleTracer
-from pydtnn.tracers.abstract.base import StreamType, EventType
 
 __all__ = ("GpuTracer",)
 
@@ -28,6 +28,7 @@ class GpuTracer(SimpleTracer):
             tracing: Whether tracing is enabled.
             output_filename: Path to the output file for trace data.
             comm: MPI communicator for distributed tracing.
+
         """
         super().__init__(tracing, output_filename, comm)
         self.event_cls = None
@@ -41,6 +42,7 @@ class GpuTracer(SimpleTracer):
 
         Returns:
             A tuple containing (start_event, end_event).
+
         """
         if len(self.event_vars) == 0:
             assert self.event_cls is not None, "Event not defined"
@@ -61,6 +63,7 @@ class GpuTracer(SimpleTracer):
             evt_type_val: The category identifier of the event.
             evt_val: The specific event identifier (0 for end, non-zero for start).
             stream: The PyCUDA stream to record on.
+
         """
         if stream is None:
             stream = self.stream
@@ -96,6 +99,7 @@ class GpuTracer(SimpleTracer):
             evt_type_val_list: List of event category identifiers.
             evt_val_list: List of event identifiers.
             stream: The GPU stream to record on.
+
         """
         zipped_list = list(zip(evt_type_val_list, evt_val_list))
         if evt_val_list[0] == 0:

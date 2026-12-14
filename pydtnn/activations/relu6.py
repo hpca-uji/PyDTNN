@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 # NOTE -> "CappedRelu": https://www.cs.utoronto.ca/~kriz/conv-cifar10-aug2010.pdf
 
 
-class Relu6[T: Array](Relu[T]):  # noqa: D101 (generics not detected)
+class Relu6[T: Array](Relu[T]):
     """Capped ReLU activation layer that limits the output to a specified maximum value."""
 
     # NOTE: This is a ReLU6 *iif* cap is 6, but it's more interesting a
@@ -25,6 +25,7 @@ class Relu6[T: Array](Relu[T]):  # noqa: D101 (generics not detected)
         Args:
             shape: The shape of the input tensor.
             cap: The upper bound for the activation output.
+
         """
         super().__init__(shape)
         self.cap: float = cap

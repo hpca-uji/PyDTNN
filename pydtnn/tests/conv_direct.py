@@ -43,6 +43,7 @@ class ConvDirectTestCase(ConvTestCase):
 
         Returns:
             A tuple containing the direct convolution result and the im2row matrix multiplication result.
+
         """
         c, kh, kw, kn = weights.shape
         # b, c, h, w = x.shape
@@ -98,35 +99,30 @@ class ConvDirectTestCase(ConvTestCase):
         if verbose_test():
             header(f"{inspect.stack()[1][3]} conv_direct_result", conv_direct_result)
             logger.info(
-                "Shape: ",
-                conv_direct_result.shape,
-                " Sum: ",
-                conv_direct_result.sum(),
-                " Min: ",
-                conv_direct_result.min(),
-                " Max: ",
-                conv_direct_result.max(),
+                f"Shape: {conv_direct_result.shape},"
+                f" Sum: {conv_direct_result.sum()},"
+                f" Min: {conv_direct_result.min()},"
+                f" Max: {conv_direct_result.max()}"
             )
             header(f"{inspect.stack()[1][3]} im2row_mm_result", im2row_mm_result)
             logger.info(
-                "Shape: ",
-                im2row_mm_result.shape,
-                " Sum: ",
-                im2row_mm_result.sum(),
-                " Min: ",
-                im2row_mm_result.min(),
-                " Max: ",
-                im2row_mm_result.max(),
+                f"Shape: {im2row_mm_result.shape},"
+                f" Sum: {im2row_mm_result.sum()},"
+                f" Min: {im2row_mm_result.min()},"
+                f" Max: {im2row_mm_result.max()}"
             )
             logger.info("---")
             logger.info(
-                "Maximum difference: ",
-                max(
-                    [
-                        abs(x - y)
-                        for x, y in zip(conv_direct_result.flatten(), im2row_mm_result.flatten())
-                    ]
-                ),
+                f"Maximum difference: {
+                    max(
+                        [
+                            abs(x - y)
+                            for x, y in zip(
+                                conv_direct_result.flatten(), im2row_mm_result.flatten()
+                            )
+                        ]
+                    )
+                }"
             )
             logger.info("---")
         return conv_direct_result, im2row_mm_result
@@ -150,6 +146,7 @@ class ConvDirectTestCase(ConvTestCase):
 
         Raises:
             SkipTest: If biases are provided, as the current direct implementation does not support them.
+
         """
         if biases is not None:
             raise SkipTest("Direct does not support biases")

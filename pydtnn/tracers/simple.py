@@ -32,6 +32,7 @@ class SimpleTracer(Tracer):
             tracing: Whether tracing is enabled.
             output_filename: Path to the output file.
             comm: MPI communicator for rank-aware output.
+
         """
         super().__init__(tracing)
         self.output_filename = output_filename
@@ -59,6 +60,7 @@ class SimpleTracer(Tracer):
             evt_type_val: The integer identifier for the event type.
             evt_val: The integer identifier for the specific event value.
             stream: Optional stream context.
+
         """
         """This method will be called only if tracing is enabled"""
         if evt_val != 0:
@@ -88,6 +90,7 @@ class SimpleTracer(Tracer):
             evt_type_val_list: List of event type identifiers.
             evt_val_list: List of event value identifiers.
             stream: Optional stream context.
+
         """
         """This method will be called only if tracing is enabled"""
         zipped_list = list(zip(evt_type_val_list, evt_val_list))
@@ -109,6 +112,7 @@ class SimpleTracer(Tracer):
         Args:
             event_type_value: The event type identifier.
             event_value: The event value identifier.
+
         """
         event_type = self.event_types[event_type_value]
         event_type_name = event_type.name
@@ -117,9 +121,7 @@ class SimpleTracer(Tracer):
         _times.sort()
         total_time = sum(_times)
         mean_of_times = _times[len(_times) // 2]
-        return f"{event_type_name},{event_value},{event_type[event_value]},{_calls},{total_time},{
-            mean_of_times
-        }"
+        return f"{event_type_name},{event_value},{event_type[event_value]},{_calls},{total_time},{mean_of_times}"
         # return
         # f"{event_type_name};{event_value};{event_type[event_value]};{_calls};{total_time};{mean_of_times}"
 
@@ -133,8 +135,7 @@ class SimpleTracer(Tracer):
         if output_filename != self.output_filename or self.rank == 0:
             if len(self.pending_events):
                 logger.warning(
-                    "Warning: finishing simple tracer while there are pending events to be marked"
-                    " as finished."
+                    "Warning: finishing simple tracer while there are pending events to be marked as finished."
                 )
             path = Path(output_filename).resolve()
             with open(output_filename, "w") as f:
@@ -142,6 +143,6 @@ class SimpleTracer(Tracer):
                 for event_type_value, events in self.events.items():
                     f.writelines(
                         self._output_row(event_type_value, event_value) + "\n"
-                        for event_value in events.keys()
+                        for event_value in events
                     )
             logger.info(f"Dumped tracer details to: {path}")

@@ -6,8 +6,12 @@ from typing import TYPE_CHECKING
 from pydtnn.backends.numpy.layers.abstract.conv_2d import AbstractConv2DNumpy
 from pydtnn.layers.conv_2d_depthwise import Conv2DDepthwise
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor import TensorFormat
 
@@ -16,7 +20,7 @@ __all__ = ("Conv2DDepthwiseNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
@@ -45,8 +49,7 @@ class Conv2DDepthwiseNumpy(Conv2DDepthwise[np.ndarray], AbstractConv2DNumpy):
                 _y_shape = None
                 dx_shape = None
                 raise NotImplementedError(
-                    f"Format {self.model.tensor_format}"
-                    " is not supported in Conv2DDepthwiseNumpy layer."
+                    f"Format {self.model.tensor_format} is not supported in Conv2DDepthwiseNumpy layer."
                 )
 
         _y_shape = self.model.encode_shape((self.model.batch_size, self.co, self.ho, self.wo))

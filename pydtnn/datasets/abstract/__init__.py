@@ -20,9 +20,10 @@ class Dataset(Augment, State, Repr):
     for machine learning models. It supports various data augmentation techniques,
     normalization, and distributed data loading.
 
-    NOTE
+    Note:
     - input_shape is expected to be in NCHW format
     - data_generator() is expected to be in model.dtype, normalized to [0, 1]
     - data_generator(x) is expected to be in model.tensor_format format
     - data_generator(y) is expected to be in NC format
+
     """

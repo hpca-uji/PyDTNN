@@ -15,9 +15,10 @@ def get_names(source: str) -> list[str]:
         return public_names
 
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if not node.name.startswith("_"):
-                public_names.append(node.name)
+        if isinstance(
+            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+        ) and not node.name.startswith("_"):
+            public_names.append(node.name)
 
     return sorted(public_names)
 
@@ -55,9 +56,12 @@ def find_insert(source: str) -> int:
     body = list(tree.body)
 
     # Skip module docstring
-    if body and isinstance(body[0], ast.Expr) \
-            and isinstance(body[0].value, ast.Constant) \
-            and isinstance(body[0].value.value, str):
+    if (
+        body
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    ):
         body = body[1:]
 
     # Skip imports

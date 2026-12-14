@@ -25,7 +25,7 @@ class RecallPycuda(Recall[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.recall.nbytes
         self.local_recall = TensorArray.zeros(
@@ -33,7 +33,7 @@ class RecallPycuda(Recall[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_recall.nbytes
 
@@ -47,6 +47,7 @@ class RecallPycuda(Recall[TensorArray], MetricPycuda):
 
         Returns:
             The computed recall value as a float.
+
         """
 
         target_classes = self.model.output_shape[0]

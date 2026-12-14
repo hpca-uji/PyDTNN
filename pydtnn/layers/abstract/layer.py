@@ -18,5 +18,5 @@ class ParameterException(LayerError):
     """Exception raised for invalid layer parameters."""
 
 
-class Layer[T: Array](Layerable[T]):  # noqa: D101 (generics not detected)
+class Layer[T: Array](Layerable[T]):
     """Base class for all neural network layers in PyDTNN."""

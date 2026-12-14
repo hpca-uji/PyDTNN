@@ -7,9 +7,9 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-
 from pydtnn.backends.numpy.layers.conv_2d.direct_cpu import Conv2DDirectNumpy
 from pydtnn.backends.numpy.layers.conv_2d.winograd_cpu import Conv2DWinogradNumpy
+
 from pydtnn.model.base import ModelMode
 from pydtnn.utils.best_of.best_of import BestOf
 from pydtnn.utils.constants import ArrayShape
@@ -38,6 +38,7 @@ class BestOfVariant(Conv2DWinogradNumpy, Conv2DDirectNumpy):  # pyright: ignore[
         Args:
             prev_shape: The shape of the input tensor.
             x: Optional input data for initialization.
+
         """
         super().initialize(prev_shape, x)
         if self.model.enable_best_of:
@@ -133,6 +134,7 @@ class BestOfVariant(Conv2DWinogradNumpy, Conv2DDirectNumpy):  # pyright: ignore[
 
         Returns:
             A list containing the forward and backward callable methods.
+
         """
         return [
             getattr(self.__class__, f"_forward_{variant}_{self.model.tensor_format}"),
@@ -146,6 +148,7 @@ class BestOfVariant(Conv2DWinogradNumpy, Conv2DDirectNumpy):  # pyright: ignore[
         Args:
             stage: The stage index (0 for forward, 1 for backward).
             x_or_y: The input tensor for forward or gradient tensor for backward.
+
         """
         match self.model.mode:
             case ModelMode.TRAIN:
@@ -154,8 +157,7 @@ class BestOfVariant(Conv2DWinogradNumpy, Conv2DDirectNumpy):  # pyright: ignore[
                 return self._best_fw(self, x_or_y)
             case _:
                 raise RuntimeError(
-                    "Conv2D BestOf variant requires Model.mode to be set to ModelModeEnum.EVALUATE"
-                    " or ModelModeEnum.TRAIN"
+                    "Conv2D BestOf variant requires Model.mode to be set to ModelModeEnum.EVALUATE or ModelModeEnum.TRAIN"
                 )
 
     def _forward_best_of_nhwc(self, x: np.ndarray) -> BestOf:

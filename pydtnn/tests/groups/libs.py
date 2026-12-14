@@ -18,17 +18,17 @@ try:
     from pydtnn.tests.conv_2d_conv_gemm import Conv2DConvGemmTestCase
     from pydtnn.tests.conv_gemm import ConvGemmTestCase
     from pydtnn.tests.model_conv_gemm import ModelConvGemmTestCase
-except Exception:
-    logger.warning("ConvGemm not available, skiping tests!")
+except Exception as exc:
+    logger.warning("ConvGemm not available, skiping tests!", exc_info=exc)
 
 # ConvWinograd
 try:
     from pydtnn.tests.conv_winograd import ConvWinogradTestCase
-except Exception:
-    logger.warning("ConvWinograd not available, skiping tests!")
+except Exception as exc:
+    logger.warning("ConvWinograd not available, skiping tests!", exc_info=exc)
 
 # ConvDirect
 try:
     from pydtnn.tests.conv_direct import ConvDirectTestCase
-except Exception:
-    logger.warning("ConvDirect not available, skiping tests!")
+except Exception as exc:
+    logger.warning("ConvDirect not available, skiping tests!", exc_info=exc)

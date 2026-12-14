@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from pydtnn.model import Model
 
 
-class RMSProp[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
+class RMSProp[T: Array](Optimizer[T]):
     """RMSProp optimizer that maintains a moving average of squared gradients."""
 
     def __init__(
@@ -37,6 +37,7 @@ class RMSProp[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
             rho: Discounting factor for the history of squared gradients.
             epsilon: Small constant for numerical stability.
             decay: Learning rate decay factor.
+
         """
         super().__init__(learning_rate=learning_rate)
         self.rho = rho
@@ -49,6 +50,7 @@ class RMSProp[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             A dictionary containing optimizer configuration parameters.
+
         """
         props = super()._show_props()
 
@@ -68,6 +70,7 @@ class RMSProp[T: Array](Optimizer[T]):  # noqa: D101 (generics not detected)
 
         Returns:
             An initialized RMSProp optimizer.
+
         """
         return RMSProp(
             learning_rate=model.learning_rate,

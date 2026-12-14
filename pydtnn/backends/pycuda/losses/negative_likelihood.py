@@ -26,7 +26,7 @@ class NegativeLikelihoodPycuda(NegativeLikelihood[TensorArray], LossPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.argmax.nbytes
 
@@ -40,6 +40,7 @@ class NegativeLikelihoodPycuda(NegativeLikelihood[TensorArray], LossPycuda):
 
         Returns:
             A tuple containing the scalar loss value and the gradient tensor.
+
         """
         batch_size = self.model.real_batch_size
 

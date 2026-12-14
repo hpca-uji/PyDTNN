@@ -13,13 +13,15 @@ __all__ = ("LayerNormalizationNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
     """NumPy implementation of Layer Normalization."""
 
-    def _model_init(self, prev_shape: ArrayShape, x: np.ndarray[tuple[Any, ...], np.dtype[Any]]) -> None:
+    def _model_init(
+        self, prev_shape: ArrayShape, x: np.ndarray[tuple[Any, ...], np.dtype[Any]]
+    ) -> None:
         super()._model_init(prev_shape, x)
         shape_mu = list(self.shape)
         # try:
@@ -32,16 +34,36 @@ class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
         # TODO: CHECK THIS!!
         # print("MODEL INIT LAYER NORM.")
         # TODO: Check how to initialize this parameters outside (in the initalization step)
-        self._mu_mean: np.ndarray = np.zeros((self.model.batch_size, *shape_mu), dtype=self.model.dtype, order="C")
-        self._xc: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._var: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._xn: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self.y: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._std: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._dgamma: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._dbeta: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._temp: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
-        self._dx: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._mu_mean: np.ndarray = np.zeros(
+            (self.model.batch_size, *shape_mu), dtype=self.model.dtype, order="C"
+        )
+        self._xc: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._var: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._xn: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self.y: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._std: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._dgamma: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._dbeta: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._temp: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
+        self._dx: np.ndarray = np.zeros(
+            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
+        )
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         """
@@ -52,13 +74,14 @@ class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
 
         Returns:
             Normalized output tensor.
+
         """
-        mu = self._mu_mean[x.shape[0]:]
-        xc = self._xc[x.shape[0]:]
-        var = self._var[x.shape[0]:]
-        y = self.y[x.shape[0]:]
-        self.xn = self._xn[x.shape[0]:]
-        self.std = self._std[x.shape[0]:]
+        mu = self._mu_mean[x.shape[0] :]
+        xc = self._xc[x.shape[0] :]
+        var = self._var[x.shape[0] :]
+        y = self.y[x.shape[0] :]
+        self.xn = self._xn[x.shape[0] :]
+        self.std = self._std[x.shape[0] :]
 
         # TODO: CHECK THIS!
         # breakpoint()
@@ -93,12 +116,13 @@ class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
 
         Returns:
             Gradient of the loss with respect to the input.
+
         """
-        self.dgamma = self._dgamma[dy.shape[0]:]
-        self.dbeta = self._dbeta[dy.shape[0]:]
-        dx = self._dx[dy.shape[0]:]
-        temp = self._temp[dy.shape[0]:]
-        _mean = self._mu_mean[dy.shape[0]:]
+        self.dgamma = self._dgamma[dy.shape[0] :]
+        self.dbeta = self._dbeta[dy.shape[0] :]
+        dx = self._dx[dy.shape[0] :]
+        temp = self._temp[dy.shape[0] :]
+        _mean = self._mu_mean[dy.shape[0] :]
 
         # self.dgamma = np.sum(dy * self.xn, axis=0)
         np.multiply(dy, self.xn, out=temp)

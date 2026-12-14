@@ -10,10 +10,16 @@ import sys
 from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
-from pydtnn.tracers.abstract.events import (PYDTNN_MDL_EVENT, PYDTNN_MDL_EVENTS, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, MdlEventEnum, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    MdlEventEnum,
+    OpsEventEnum,
+)
 
-__all__ = ("TracerType", "EventDescriptor", "PostInitCaller", "StreamType", "EventType", "Tracer", )
+__all__ = ("EventDescriptor", "EventType", "PostInitCaller", "StreamType", "Tracer", "TracerType")
 
 logger = logging.getLogger(__name__)
 
@@ -51,6 +57,7 @@ class EventDescriptor:
 
         Args:
             name: The name of the event category.
+
         """
         self.name = name
         self._events = {}
@@ -64,14 +71,13 @@ class EventDescriptor:
 
         Returns:
             The description string or an error message if not found.
+
         """
         try:
             description = self._events[item]
         except KeyError:
             sys.stderr.write(
-                f"SimpleTracer warning: No event with code '{item}' in the '{
-                    self.name
-                }' type of events.\n"
+                f"SimpleTracer warning: No event with code '{item}' in the '{self.name}' type of events.\n"
             )
             return f"Unknown code {self.name}"
         return description
@@ -83,6 +89,7 @@ class EventDescriptor:
         Args:
             value: The event code.
             description: The description string.
+
         """
         self._events[value] = description
 
@@ -98,7 +105,7 @@ class EventDescriptor:
 class PostInitCaller(type):
     """Metaclass that triggers __post_init__ after object instantiation."""
 
-    def __call__[T](cls: type[T], *args: Any, **kwargs: Any) -> T:  # noqa: D102 (generics not detected)
+    def __call__[T](cls: type[T], *args: Any, **kwargs: Any) -> T:
         """Create an instance and call its __post_init__ method."""
         obj = type.__call__(cls, *args, **kwargs)
         obj.__post_init__()
@@ -114,6 +121,7 @@ class Tracer(metaclass=PostInitCaller):
 
         Args:
             tracing: Whether tracing is enabled.
+
         """
         self.event_types = {
             PYDTNN_MDL_EVENT: EventDescriptor("Model"),
@@ -177,6 +185,7 @@ class Tracer(metaclass=PostInitCaller):
 
         Returns:
             A flat list of all nested layers.
+
         """
         all_layers = []
         for layer in layers:
@@ -190,6 +199,7 @@ class Tracer(metaclass=PostInitCaller):
 
         Args:
             model: The model instance to extract layers from.
+
         """
         mdl_event = self.event_types[PYDTNN_MDL_EVENT]
         ops_event = self.event_types[PYDTNN_OPS_EVENT]
@@ -224,6 +234,7 @@ class Tracer(metaclass=PostInitCaller):
 
         Args:
             text: Optional prefix text for the log message.
+
         """
         u = resource.getrusage(resource.RUSAGE_SELF)
         if text != "":
@@ -238,4 +249,6 @@ class Tracer(metaclass=PostInitCaller):
 
         Args:
             stream: The stream object to use for output.
+            event: The event class for time tracking to use.
+
         """

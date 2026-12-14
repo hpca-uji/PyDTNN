@@ -25,7 +25,7 @@ class F1ScorePycuda(F1Score[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.f1.nbytes
         self.local_f1 = TensorArray.zeros(
@@ -33,7 +33,7 @@ class F1ScorePycuda(F1Score[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_f1.nbytes
 
@@ -47,6 +47,7 @@ class F1ScorePycuda(F1Score[TensorArray], MetricPycuda):
 
         Returns:
             The computed F1-Score as a float.
+
         """
 
         target_classes = self.model.output_shape[0]

@@ -30,6 +30,7 @@ def densenet121k12_cifar10(
 
     Returns:
         A sequence of layers forming the DenseNet model.
+
     """
     model = list[Layerable]()
     _ = model.append

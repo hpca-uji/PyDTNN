@@ -3,16 +3,16 @@
 import logging
 from typing import TYPE_CHECKING
 
-from pydtnn.libs import numpy as np
 from pydtnn.backends.cupy.metrics.abstract.metric import MetricCupy
 from pydtnn.backends.numpy.metrics.binary_confusion_matrix import BinaryConfusionMatrixNumpy
+from pydtnn.libs import numpy as np
 
 __all__ = ("BinaryConfusionMatrixCupy",)
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class BinaryConfusionMatrixCupy(BinaryConfusionMatrixNumpy, MetricCupy):
@@ -28,5 +28,6 @@ class BinaryConfusionMatrixCupy(BinaryConfusionMatrixNumpy, MetricCupy):
 
         Returns:
             A CuPy array containing the confusion matrix.
+
         """
         return np.asarray(super().compute(y_pred, y_targ))

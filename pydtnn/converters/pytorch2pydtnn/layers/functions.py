@@ -41,12 +41,13 @@ def adaptive_avg_pool_2d(args: dict[str, Any]) -> tuple[AdaptiveAveragePool2D, s
 
     Returns:
         A tuple containing the initialized AdaptiveAveragePool2D layer and the input layer name.
+
     """
     # It is not the layer, but the operation itself.
     # from torch.nn.functional import adaptive_avg_pool2d
     # adaptive_avg_pool2d(input: Tensor, output_size: BroadcastingList2[int])
 
-    dict_params = dict()
+    dict_params = {}
     # Example: torch.nn.functional.adaptive_avg_pool2d(relu, (1, 1)) | args = 'relu, (1, 1)'
     params: list = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
     # removing the input layer:
@@ -82,6 +83,7 @@ def add(args: dict[str, Any]) -> tuple[AdditionBlock, str]:
 
     Returns:
         A tuple containing the initialized AdditionBlock layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.add.html
 
@@ -110,7 +112,7 @@ def add(args: dict[str, Any]) -> tuple[AdditionBlock, str]:
     for elem in to_remove:
         dict_equivalent_layers[elem] = layer_name
 
-    shape = args[cm.SHAPE] if cm.SHAPE in args else ()
+    shape = args.get(cm.SHAPE, ())
 
     # AdditionBlock expects every "branch" (layer list) as a different argument.
     return (AdditionBlock(paths=list_layers, shape=shape), input_layer_name)
@@ -125,6 +127,7 @@ def concat(args: dict[str, Any]) -> tuple[ConcatenationBlock, str]:
 
     Returns:
         A tuple containing the initialized ConcatenationBlock layer and the input layer name.
+
     """
     # https://pytorch.org/docs/main/generated/torch.cat.html
 
@@ -160,7 +163,7 @@ def concat(args: dict[str, Any]) -> tuple[ConcatenationBlock, str]:
     for elem in to_remove:
         dict_equivalent_layers[elem] = layer_name
 
-    shape = args[cm.SHAPE] if cm.SHAPE in args else ()
+    shape = args.get(cm.SHAPE, ())
 
     # ConcatenationBlock expects every "branch" (layer list) as a different argument.
     return (ConcatenationBlock(list_layers, shape=shape), input_layer_name)
@@ -175,14 +178,17 @@ def flatten(args: dict[str, Any]) -> tuple[Flatten, str]:
 
     Returns:
         A tuple containing the initialized Flatten layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.flatten.html
     # torch.flatten(input, start_dim=0, end_dim=-1)
 
-    def switch(list_params: list[str], dict_params: dict[str, str] = dict()) -> dict[str, str]:
+    def switch(list_params: list[str], dict_params: dict[str, str] | None = None) -> dict[str, str]:
         """Helper to parse flatten parameters recursively."""
         # This is a switch with "fall through".
         # FIXME: this also changes types but typing says otherwise
+        if dict_params is None:
+            dict_params = {}
         match len(list_params):
             case 3:
                 var = list_params.pop().split("end_dim=")
@@ -201,7 +207,7 @@ def flatten(args: dict[str, Any]) -> tuple[Flatten, str]:
     params = args[cm.PARAMETERS].strip()
     dict_params = switch(params.split(cm.ARGS_SEPARATOR))
 
-    shape = args[cm.SHAPE] if cm.SHAPE in args else ()
+    shape = args.get(cm.SHAPE, ())
 
     # return (Flatten(**dict_params), dict_params["input"])
     return (Flatten(shape=shape), dict_params["input"])
@@ -219,10 +225,11 @@ def log_sigmoid(args: dict[str, Any]) -> tuple[LogSigmoid, str]:
 
     Returns:
         A tuple containing the initialized LogSigmoid layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.logsigmoid.html#torch.nn.functional.logsigmoid
 
-    dict_params = dict()
+    dict_params = {}
 
     # Example: torch.nn.functional.relu(features_norm5, inplace = True)
     params = args[cm.PARAMETERS].strip().split("inplace=")
@@ -247,14 +254,17 @@ def log_softmax(args: dict[str, Any]) -> tuple[LogSoftmax, str]:
 
     Returns:
         A tuple containing the initialized LogSoftmax layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.logsigmoid.html#torch.nn.functional.logsigmoid
     # log_softmax(input, dim=None, _stacklevel=3, dtype=None)
 
-    def switch(list_params: list[str], dict_params: dict[str, str] = dict()) -> dict[str, str]:
+    def switch(list_params: list[str], dict_params: dict[str, str] | None = None) -> dict[str, str]:
         """Helper to parse softmax parameters recursively."""
         # This is a switch with "fall through".
         # FIXME: this also changes types but typing says otherwise
+        if dict_params is None:
+            dict_params = {}
         match len(list_params):
             case 3:
                 var = list_params.pop().split("dim=")
@@ -288,6 +298,7 @@ def relu(args: dict[str, str]) -> tuple[Relu, str]:
 
     Returns:
         A tuple containing the initialized Relu layer and the input layer name.
+
     """
 
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.relu.html#torch.nn.functional.relu
@@ -295,7 +306,7 @@ def relu(args: dict[str, str]) -> tuple[Relu, str]:
     # from torch.nn.functional import relu
     # relu(input: Tensor, inplace: bool = False)
 
-    dict_params = dict()
+    dict_params = {}
 
     # Example: torch.nn.functional.relu(features_norm5, inplace = True)
     params = args[cm.PARAMETERS].strip().split("inplace=")
@@ -320,11 +331,12 @@ def sigmoid(args: dict[str, Any]) -> tuple[Sigmoid, str]:
 
     Returns:
         A tuple containing the initialized Sigmoid layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.sigmoid.html#torch.nn.functional.sigmoid
     # Not used Pytorch's parameters: inplace.
 
-    dict_params = dict()
+    dict_params = {}
 
     params: list[str] = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
     # removing the input layer:
@@ -345,14 +357,17 @@ def softmax(args: dict[str, Any]) -> tuple[Softmax, str]:
 
     Returns:
         A tuple containing the initialized Softmax layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.softmax.html#torch.nn.functional.softmax
     # softmax(input, dim=None, _stacklevel=3, dtype=None)
 
-    def switch(list_params: list[str], dict_params: dict[str, str] = dict()) -> dict[str, str]:
+    def switch(list_params: list[str], dict_params: dict[str, str] | None = None) -> dict[str, str]:
         """Helper to parse softmax parameters recursively."""
         # This is a switch with "fall through".
         # FIXME: this also changes types but typing says otherwise
+        if dict_params is None:
+            dict_params = {}
         match len(list_params):
             case 3:
                 var = list_params.pop().split("dim=")
@@ -386,9 +401,10 @@ def tanh(args: dict[str, Any]) -> tuple[Tanh, str]:
 
     Returns:
         A tuple containing the initialized Tanh layer and the input layer name.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.functional.tanh.html#torch.nn.functional.tanh
-    dict_params = dict()
+    dict_params = {}
 
     params: list[str] = args[cm.PARAMETERS].split(cm.ARGS_SEPARATOR)
     # removing the input layer:

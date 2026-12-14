@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """PyDTNN Benchmark script."""
 
 import logging
@@ -86,9 +85,7 @@ def main(config: Namespace) -> None:  # noqa: C901
         delta = toc - tic
         if model.evaluate_only:
             logger.info(f"Testing time: {delta:5.4f} s")
-            logger.info(
-                f"Testing throughput: {model.dataset.test_nsamples / delta:5.4f} samples/s"
-            )
+            logger.info(f"Testing throughput: {model.dataset.test_nsamples / delta:5.4f} samples/s")
         if model.evaluate_only:
             model.perf_counter.print_report()
             raise SystemExit(0)
@@ -116,8 +113,7 @@ def main(config: Namespace) -> None:  # noqa: C901
     logger.info(f"Training and validation time: {delta:5.4f} s")
     if model.perf_counter.num_epochs > 0:
         logger.info(
-            "Training and validation time per epoch:"
-            f" {delta / model.perf_counter.num_epochs:5.4f} s"
+            f"Training and validation time per epoch: {delta / model.perf_counter.num_epochs:5.4f} s"
         )
         logger.info(
             "Training and validation throughput:"
@@ -134,9 +130,7 @@ def main(config: Namespace) -> None:  # noqa: C901
 
         if not model.evaluate_only:
             logger.info(f"Testing time: {delta:5.4f} s")
-            logger.info(
-                f"Testing throughput: {model.dataset.test_nsamples / delta:5.4f} samples/s"
-            )
+            logger.info(f"Testing throughput: {model.dataset.test_nsamples / delta:5.4f} samples/s")
 
     # Print model reports
     if model.profile:
@@ -151,6 +145,7 @@ def main(config: Namespace) -> None:  # noqa: C901
         # automatically called at exit)
 
         from pydtnn.libs.mpi import MPI  # NOTE: differed to allow conditional support
+
         MPI.Finalize()
 
 

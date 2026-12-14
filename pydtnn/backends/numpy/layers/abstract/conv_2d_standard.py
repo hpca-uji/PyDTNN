@@ -12,7 +12,7 @@ __all__ = ("AbstractConv2DStandardNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AbstractConv2DStandardNumpy(AbstractConv2DNumpy):
@@ -42,6 +42,7 @@ class AbstractConv2DStandardNumpy(AbstractConv2DNumpy):
 
         Returns:
             A NumPy array containing the weights in NCHW format.
+
         """
         value = getattr(self, key)
 
@@ -64,6 +65,7 @@ class AbstractConv2DStandardNumpy(AbstractConv2DNumpy):
         Args:
             key: The attribute name of the weights to update.
             value: The weight array to import.
+
         """
         ary = getattr(self, key)
 

@@ -18,7 +18,8 @@ __all__ = ("vgg19",)
 
 
 def vgg19(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerable]:
-    """Constructs a VGG19 model architecture.
+    """
+    Constructs a VGG19 model architecture.
 
     Args:
         input_shape: The shape of the input data.
@@ -26,6 +27,7 @@ def vgg19(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
 
     Returns:
         A sequence of layers representing the VGG19 model.
+
     """
     model = list[Layerable]()
     _ = model.append

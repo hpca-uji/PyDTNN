@@ -8,8 +8,12 @@ import pycuda.driver as pycuda_driver  # pyright: ignore[reportAttributeAccessIs
 
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.pycuda.abstract.base import BasePycuda
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_OPS_EVENT,
-                                            PYDTNN_OPS_EVENTS, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    OpsEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
@@ -44,14 +48,14 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
         # NOTE: 1st layer of the model it's self.model.backend, there are stored global parameters.
         #  so "self.id == self.model.backend.id" = "it's the 1st layer".
         if self.id != self.model.backend.id:
-            return None
+            return
 
         self.x = TensorArray.zeros(
             (self.model.batch_size, *self.prev_shape),
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         # Set tracer stream
@@ -214,7 +218,7 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
         super()._post_init()
 
         if self.id != self.model.backend.id:
-            return None
+            return
 
         # NOTE: The actual "self.model.output_shape" is only available after initializating all layers.
         tensor_ary = TensorArray.zeros(
@@ -222,7 +226,7 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.y_model = tensor_ary  # pyright: ignore[reportAttributeAccessIssue]
 

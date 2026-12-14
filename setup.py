@@ -1,15 +1,14 @@
 """PyDTNN's setup"""
 
 from itertools import chain
-from pathlib import Path
 from os import environ, process_cpu_count
+from pathlib import Path
 from typing import Any
 
 import numpy
 from Cython.Build import cythonize
-from setuptools import setup, Extension
+from setuptools import Extension, setup
 from setuptools.command.build_ext import build_ext
-
 
 # configuration
 PACKAGE = Path("pydtnn")
@@ -27,8 +26,8 @@ CYTHON_ARGS: dict[str, Any] = {
         "overflowcheck": False,
         "wraparound": False,
         "boundscheck": False,
-        "initializedcheck": False
-    }
+        "initializedcheck": False,
+    },
 }
 
 CYTHON_UTILITY = PACKAGE.joinpath("utils/_cyutility.c")
@@ -61,7 +60,7 @@ class BuildExt(build_ext):
             self.distribution.ext_modules,
             **CYTHON_ARGS,
             nthreads=self.parallel,
-            shared_utility_qualified_name=self.path_module(CYTHON_UTILITY)
+            shared_utility_qualified_name=self.path_module(CYTHON_UTILITY),
         )
 
         if self.parallel <= 1:
@@ -74,11 +73,7 @@ class BuildExt(build_ext):
 setup(
     cmdclass={"build_ext": BuildExt},
     ext_modules=[
-        Extension(
-            BuildExt.path_module(path),
-            [str(path)],
-            **EXTENSION_ARGS
-        )
+        Extension(BuildExt.path_module(path), [str(path)], **EXTENSION_ARGS)
         for path in chain([CYTHON_UTILITY], PACKAGE.rglob("*.pyx"))
-    ]
+    ],
 )

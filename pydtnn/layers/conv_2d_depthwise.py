@@ -10,5 +10,5 @@ __all__ = ("Conv2DDepthwise",)
 logger = logging.getLogger(__name__)
 
 
-class Conv2DDepthwise[T: Array](AbstractConv2D[T]):  # noqa: D101 (generics not detected)
+class Conv2DDepthwise[T: Array](AbstractConv2D[T]):
     """A 2D depthwise convolution layer that applies a single filter per input channel."""

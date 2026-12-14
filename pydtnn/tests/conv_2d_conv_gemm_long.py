@@ -3,6 +3,7 @@
 import itertools
 import logging
 import time
+from typing import ClassVar
 from unittest import skipUnless
 
 import numpy as np
@@ -28,7 +29,7 @@ class Conv2DConvGemmLongTestCase(Conv2DConvGemmTestCase):
     rand.seed(0)
     dtype = np.float32
 
-    R = list(
+    R: ClassVar = list(
         itertools.product(
             range(1, 4),  # kn
             range(1, 4),  # b
@@ -67,7 +68,7 @@ class Conv2DConvGemmLongTestCase(Conv2DConvGemmTestCase):
         start = time.time()
 
         comm = MPI.COMM_WORLD
-        batch = self.R[comm.rank:: comm.size]
+        batch = self.R[comm.rank :: comm.size]
 
         for i, params in enumerate(batch):
             self._test_forward_backward_multiple_params(*params)
@@ -113,6 +114,7 @@ class Conv2DConvGemmLongTestCase(Conv2DConvGemmTestCase):
             hpadding: Horizontal padding.
             vstride: Vertical stride.
             hstride: Horizontal stride.
+
         """
         d = D(
             kn=kn,

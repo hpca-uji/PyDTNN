@@ -28,6 +28,7 @@ def resnet18(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
 
     Returns:
         A sequence of layers representing the ResNet-18 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -71,8 +72,9 @@ def resnet18(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
                                 weights_initializer=he_uniform,
                             ),
                             BatchNormalization(),
-                        ] if stride != 1
-                        else []
+                        ]
+                        if stride != 1
+                        else [],
                     ]
                 )
             )

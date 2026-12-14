@@ -10,5 +10,5 @@ __all__ = ("CategoricalMAE",)
 logger = logging.getLogger(__name__)
 
 
-class CategoricalMAE[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class CategoricalMAE[T: Array](Metric[T]):
     """Computes the Mean Absolute Error for categorical data."""

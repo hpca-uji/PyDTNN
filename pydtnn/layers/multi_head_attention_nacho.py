@@ -11,7 +11,7 @@ __all__ = ("MultiHeadAttentionNacho",)
 logger = logging.getLogger(__name__)
 
 
-class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):
     """Multi-head attention mechanism layer."""
 
     def __init__(
@@ -22,7 +22,7 @@ class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (g
         dropout_rate: float = 0.5,
         weights_initializer: initializers.InitializerFunc = initializers.glorot_uniform,
         biases_initializer: initializers.InitializerFunc = initializers.zeros,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the MultiHeadAttention layer.
@@ -34,6 +34,7 @@ class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (g
             dropout_rate: Dropout probability.
             weights_initializer: Initializer for weight matrices.
             biases_initializer: Initializer for bias vectors.
+
         """
         super().__init__(shape)
         self.embedl = embedl

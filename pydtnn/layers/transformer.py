@@ -9,9 +9,9 @@ import logging
 
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.activations.softmax import Softmax
-from pydtnn.layers.encoder import Encoder
-from pydtnn.layers.decoder import Decoder
 from pydtnn.layers.abstract.block_layer import AbstractBlockLayer
+from pydtnn.layers.decoder import Decoder
+from pydtnn.layers.encoder import Encoder
 from pydtnn.layers.fc import FC
 from pydtnn.utils.constants import Array, ArrayShape
 
@@ -20,15 +20,11 @@ __all__ = ("Encoder",)
 logger = logging.getLogger(__name__)
 
 
-class Transformer[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class Transformer[T: Array](AbstractBlockLayer[T]):
     """A transformer-based encoder block layer."""
 
     def __init__(
-        self,
-        dim_keys: int = 3,
-        dim_feedforward: int = 256,
-        heads: int = 10,
-        shape: ArrayShape = ()
+        self, dim_keys: int = 3, dim_feedforward: int = 256, heads: int = 10, shape: ArrayShape = ()
     ) -> None:
         """
         Initializes the Encoder layer with specified hyperparameters.
@@ -38,6 +34,7 @@ class Transformer[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not 
             d_k (int): Dimension of the key/query vectors.
             d_ff (int): Dimension of the feed-forward network.
             heads (int): Number of attention heads.
+
         """
         self.heads = heads
         self.dim_keys = dim_keys
@@ -53,14 +50,7 @@ class Transformer[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not 
 
         # TODO: Add parameters and finish.
 
-        path: list[list[Layerable[T]]] = [
-            [
-                self.encoder,
-                self.decoder,
-                FC(),
-                Softmax()
-            ]
-        ]
+        path: list[list[Layerable[T]]] = [[self.encoder, self.decoder, FC(), Softmax()]]
 
         super().__init__(paths=path, shape=shape)
 

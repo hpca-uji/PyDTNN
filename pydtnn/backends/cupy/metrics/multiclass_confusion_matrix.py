@@ -3,16 +3,16 @@
 import logging
 from typing import TYPE_CHECKING
 
-from pydtnn.libs import numpy as np
 from pydtnn.backends.cupy.metrics.abstract.metric import MetricCupy
 from pydtnn.backends.numpy.metrics.multiclass_confusion_matrix import MulticlassConfusionMatrixNumpy
+from pydtnn.libs import numpy as np
 
 __all__ = ("MulticlassConfusionMatrixCupy",)
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class MulticlassConfusionMatrixCupy(MulticlassConfusionMatrixNumpy, MetricCupy):
@@ -28,5 +28,6 @@ class MulticlassConfusionMatrixCupy(MulticlassConfusionMatrixNumpy, MetricCupy):
 
         Returns:
             The computed confusion matrix as a CuPy array.
+
         """
         return np.asarray(super().compute(y_pred, y_targ))

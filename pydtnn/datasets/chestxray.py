@@ -52,6 +52,7 @@ def get_dict_file_labels(path: Path) -> dict[str, list[str]]:
 
     Returns:
         A dictionary where keys are image filenames and values are lists of labels.
+
     """
     with open(file=path, mode="r") as file:
         reader = csv.DictReader(file, delimiter=CSV_DELIMETER)
@@ -102,6 +103,7 @@ class ChestXRay(Dataset):
             model: The model instance associated with the dataset.
             force_test_as_validation: Whether to use the test set as validation.
             debug: Whether to enable debug mode.
+
         """
         super().__init__(
             model,
@@ -122,6 +124,7 @@ class ChestXRay(Dataset):
 
         Returns:
             A binary numpy array representing the labels.
+
         """
         labels = self._dict_images_labels[image_file]
         mask = np.zeros(OUTPUT_SHAPE, dtype=np.uint8)
@@ -157,19 +160,18 @@ class ChestXRay(Dataset):
 
         # Getting the labels and equivalence class - label
         labels = sorted(
-            list({elem for list_elems in self._dict_images_labels.values() for elem in list_elems})
+            {elem for list_elems in self._dict_images_labels.values() for elem in list_elems}
         )
         self.labels2classes = {labels[_class]: _class for _class in range(len(labels))}
 
         # Get image map
         self._src_filename = dict[str, str]()
         for gz in self.files.glob("*.gz"):
-            with gzip_open(str(gz)) as g:
-                with tarfile.TarFile(fileobj=g) as t:
-                    for member in t.getmembers():
-                        if not member.isfile():
-                            continue
-                        self._src_filename[member.name] = str(gz)
+            with gzip_open(str(gz)) as g, tarfile.TarFile(fileobj=g) as t:
+                for member in t.getmembers():
+                    if not member.isfile():
+                        continue
+                    self._src_filename[member.name] = str(gz)
 
         # Format: 'datasets/chestxray/images_06.tar.gz', 'images/00011575_000.png'
         self._xy_filenames[Dataset.Part.TRAIN] = [
@@ -208,6 +210,7 @@ class ChestXRay(Dataset):
 
         Yields:
             A tuple containing the image tensor and the label tensor.
+
         """
         nsamples = self._nsamples[part]
         local_offset = self._local_offset[part]
@@ -219,7 +222,7 @@ class ChestXRay(Dataset):
             self.model.random.shuffle(xy_filenames_part)
             xy_filenames[:nsamples] = xy_filenames_part
 
-        xy_filenames = xy_filenames[local_offset: local_offset + local_nsamples]
+        xy_filenames = xy_filenames[local_offset : local_offset + local_nsamples]
 
         for path, y in xy_filenames:
             src_path = self._src_filename[path]

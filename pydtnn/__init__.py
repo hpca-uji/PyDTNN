@@ -7,13 +7,7 @@ import uuid
 from datetime import datetime
 from importlib import metadata as libdata
 
-__all__ = (
-    "host_uuid",
-    "metadata",
-    "package_name",
-    "state_path",
-    "timestamp"
-)
+__all__ = ("host_uuid", "metadata", "package_name", "state_path", "timestamp")
 
 logger = logging.getLogger(__name__)
 
@@ -52,10 +46,7 @@ metadata = {
     "cpu": str(cpu_affinity),
     "packages": {
         platform.python_implementation().lower(): platform.python_version(),
-        **{
-            dist.name: dist.version
-            for dist in libdata.distributions()
-        },
+        **{dist.name: dist.version for dist in libdata.distributions()},
     },
     "environ": dict(os.environ),
 }

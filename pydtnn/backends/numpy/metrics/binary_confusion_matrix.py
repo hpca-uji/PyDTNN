@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 TRUE_POSITIVE = (0, 0)
 TRUE_NEGATIVE = (1, 1)

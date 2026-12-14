@@ -23,6 +23,7 @@ class AveragePool2DPycuda(AveragePool2D[TensorArray], AbstractPool2DLayerPycuda)
         Args:
             prev_shape: The shape of the input tensor.
             x: The input tensor array.
+
         """
         super()._model_init(prev_shape, x)
         pool_mode = cudnn.cudnnPoolingMode["CUDNN_POOLING_AVERAGE_COUNT_EXCLUDE_PADDING"]

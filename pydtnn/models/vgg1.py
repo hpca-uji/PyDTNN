@@ -26,6 +26,7 @@ def vgg1(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerabl
 
     Returns:
         A sequence of layers defining the VGG1 model.
+
     """
     model = list[Layerable]()
     _ = model.append

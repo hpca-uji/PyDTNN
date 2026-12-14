@@ -28,6 +28,7 @@ def resnet34_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequ
 
     Returns:
         A sequence of layers representing the ResNet-34 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -73,7 +74,7 @@ def resnet34_imagenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequ
                             BatchNormalization(),
                         ]
                         if stride != 1
-                        else []
+                        else [],
                     ]
                 )
             )

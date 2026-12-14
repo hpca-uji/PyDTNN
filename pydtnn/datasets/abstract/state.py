@@ -36,6 +36,7 @@ class State(Init):
         Returns:
             A dictionary containing the dataset splits ('x_train', 'y_train',
             'x_test', 'y_test') as numpy arrays.
+
         """
 
         # Data generators
@@ -61,14 +62,14 @@ class State(Init):
         offset = 0
         for i, (x_batch, y_batch) in enumerate(gen_train):
             n = x_batch.shape[0]
-            x_train[offset: offset + n] = self.model.decode_tensor(x_batch)
-            y_train[offset: offset + n] = y_batch
+            x_train[offset : offset + n] = self.model.decode_tensor(x_batch)
+            y_train[offset : offset + n] = y_batch
             offset += n
         offset = 0
         for i, (x_batch, y_batch) in enumerate(gen_test):
             n = x_batch.shape[0]
-            x_test[offset: offset + n] = self.model.decode_tensor(x_batch)
-            y_test[offset: offset + n] = y_batch
+            x_test[offset : offset + n] = self.model.decode_tensor(x_batch)
+            y_test[offset : offset + n] = y_batch
             offset += n
 
         return {
@@ -80,7 +81,7 @@ class State(Init):
         }
 
     def _export_split(
-        self, data: dict[str, np.ndarray], split_weights: list[float] = [1.0]
+        self, data: dict[str, np.ndarray], split_weights: list[float] | None = None
     ) -> Generator[dict[str, np.ndarray]]:
         """
         Generate export data splits based on weights.
@@ -96,9 +97,12 @@ class State(Init):
 
         Yields:
             Dictionaries, each representing a split subset of the dataset.
+
         """
 
         # Get data
+        if split_weights is None:
+            split_weights = [1.0]
         x_train = data["x_train"]
         y_train = data["y_train"]
         x_test = data["x_test"]
@@ -139,6 +143,7 @@ class State(Init):
                   Defaults to `self.model.dataset_path`.
             split_weights: If provided, the dataset will be split into multiple
                            archives based on these weights.
+
         """
         data = self.export()
         path = path if path else Path(self.model.dataset_path)

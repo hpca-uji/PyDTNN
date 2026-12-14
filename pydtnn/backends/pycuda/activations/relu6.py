@@ -32,10 +32,11 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
         super()._model_init(prev_shape, x)
 
         self.y = TensorArray.zeros(
-            x.shape, self.model.dtype,
+            x.shape,
+            self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.mask = TensorArray.zeros(
@@ -43,7 +44,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.memory_used += self.y.nbytes + self.mask.nbytes
@@ -116,7 +117,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.mask = TensorArray.zeros(
@@ -124,7 +125,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         # Derivative dx
@@ -133,7 +134,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
 
         self.fwd_time = im2col_time(

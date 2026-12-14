@@ -11,9 +11,10 @@ __all__ = ("CategoricalAccuracy",)
 logger = logging.getLogger(__name__)
 
 
-class CategoricalAccuracy[T: Array](Metric[T]):  # noqa: D101 (generics not detected)
+class CategoricalAccuracy[T: Array](Metric[T]):
     """Metric to calculate the categorical accuracy of model predictions."""
 
     def format(self, value: Any) -> str:
+        """Metric formatter"""
         name = super().format(value).split(":", 1)[0]
         return f"{name}: {value * 100:.2f}%"

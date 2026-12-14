@@ -10,5 +10,5 @@ __all__ = ("LogSigmoid",)
 logger = logging.getLogger(__name__)
 
 
-class LogSigmoid[T: Array](Activation[T]):  # noqa: D101 (generics not detected)
+class LogSigmoid[T: Array](Activation[T]):
     """LogSigmoid activation function implementation."""

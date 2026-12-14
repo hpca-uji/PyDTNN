@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Test suite for PyDTNN layers and activation functions."""
 
 from time import time
@@ -19,7 +20,6 @@ from pydtnn.optimizers.abstract.optimizer import Optimizer
 from pydtnn.optimizers.sgd import SGD
 from pydtnn.utils import rand
 from pydtnn.utils.tensor import TensorFormat
-
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
 # setting random seed
@@ -115,9 +115,9 @@ def test_keras(_x: np.ndarray) -> None:
 def test_layers_activations(_x: np.ndarray, opt: Optimizer) -> None:
     """Benchmarks forward, backward, and weight update passes for registered layers and activations."""
     # Testing Layers and activations:
-    for test in dict_test.keys():
-        print(f"=====\nTesting {test}\n=====")
-        for name, test_elem in dict_test[test]:
+    for test_name, test in dict_test.items():
+        print(f"=====\nTesting {test_name}\n=====")
+        for name, test_elem in test:
             print(f"- Testing: {name}")
             model = Model(**KWARGS)
             model.add(Identity(SHAPE))
@@ -135,7 +135,7 @@ def test_layers_activations(_x: np.ndarray, opt: Optimizer) -> None:
                     x,
                     tensor_format=model.tensor_format,
                     mem_type=MemoryType.GLOBAL if model.use_gpudirect else MemoryType.DEVICE,
-                    fmt_type=FormatType.TENSOR
+                    fmt_type=FormatType.TENSOR,
                 )
 
             t_forward = 0.0
@@ -203,7 +203,7 @@ def test_add_concat(_x: np.ndarray, opt: Optimizer) -> None:
                 x,
                 tensor_format=model.tensor_format,
                 mem_type=MemoryType.GLOBAL if model.use_gpudirect else MemoryType.DEVICE,
-                fmt_type=FormatType.TENSOR
+                fmt_type=FormatType.TENSOR,
             )
 
         for _ in range(NUM_REPETITIONS):

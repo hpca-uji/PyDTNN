@@ -5,8 +5,15 @@ import logging
 from pydtnn.backends.pycuda.layers.abstract.block_layer import AbstractBlockLayerPycuda
 from pydtnn.layers.addition_block import AdditionBlock
 from pydtnn.libs import cudnn
-from pydtnn.tracers.abstract.events import (PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT, PYDTNN_MDL_EVENTS,
-                                            PYDTNN_OPS_EVENT, PYDTNN_OPS_EVENTS, MdlEventEnum, OpsEventEnum)
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    PYDTNN_OPS_EVENT,
+    PYDTNN_OPS_EVENTS,
+    MdlEventEnum,
+    OpsEventEnum,
+)
 from pydtnn.utils.tensor_array import TensorArray
 
 __all__ = ("AdditionBlockPycuda",)
@@ -26,6 +33,7 @@ class AdditionBlockPycuda(AdditionBlock[TensorArray], AbstractBlockLayerPycuda):
 
         Returns:
             The summed output TensorArray.
+
         """
         for i, p in enumerate(self.paths):
             y_i = x
@@ -64,6 +72,7 @@ class AdditionBlockPycuda(AdditionBlock[TensorArray], AbstractBlockLayerPycuda):
 
         Returns:
             The accumulated gradient TensorArray.
+
         """
         for i, p in enumerate(self.paths):
             dx_i = dy

@@ -11,5 +11,5 @@ __all__ = ("LogSoftmax",)
 logger = logging.getLogger(__name__)
 
 
-class LogSoftmax[T: Array](Softmax[T], Activation[T]):  # noqa: D101 (generics not detected)
+class LogSoftmax[T: Array](Softmax[T], Activation[T]):
     """LogSoftmax activation function implementation."""

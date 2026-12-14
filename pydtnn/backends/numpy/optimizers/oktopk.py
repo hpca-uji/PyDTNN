@@ -20,7 +20,7 @@ type BoundaryArray = np.ndarray[tuple[int], np.dtype[np.int32]]
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
     from pympi.MPI import Request
 
 
@@ -33,6 +33,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
 
         Args:
             layers: List of layers to be optimized.
+
         """
         super()._model_init(layers)
 
@@ -46,8 +47,8 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         for layer in self.layers:
             self.iterations[layer.id] = 0
 
-            self.all_local_th[layer.id] = {dw_: 0.0 for dw_ in layer.grad_vars.values()}
-            self.all_global_th[layer.id] = {dw_: 0.0 for dw_ in layer.grad_vars.values()}
+            self.all_local_th[layer.id] = dict.fromkeys(layer.grad_vars.values(), 0.0)
+            self.all_global_th[layer.id] = dict.fromkeys(layer.grad_vars.values(), 0.0)
 
             self.all_residuals[layer.id] = {
                 dw_: np.zeros_like(getattr(layer, dw_)) for dw_ in layer.grad_vars.values()
@@ -114,10 +115,12 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
             self._allgather = self._allgather_local
 
     def update(self, layer: Layerable, update: bool = True, sync: bool = True) -> None:
-        """Optimizer update step for a given layer.
+        """
+        Optimizer update step for a given layer.
 
         Args:
             layer: The layer to update.
+
         """
         if not layer.grad_vars:
             return
@@ -188,7 +191,8 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         periodically re-evaluates the thresholds and repartitions the
         gradient space to maintain efficiency and accuracy.
 
-        Parameters:
+        Parameters
+        ----------
             acc (np.array): 2D dense gradient matrix accumulation values.
             t (int): Current iteration number.
             k (int): Number of top-k gradient to select in current layer.
@@ -197,12 +201,14 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
             thresholds_re_evaluation_t (int):
                 Iterations between threshold evaluation.
 
-        Returns:
+        Returns
+        -------
             out (tuple with two elements:):
                 - sparse_u (SparseFlatArray):
                     The updated gradient values in 2D sparse format.
                 - indexes (np.array):
                     The indices of the top-k gradient values that were updated.
+
         """
 
         if t % thresholds_re_evaluation_t == 0:
@@ -279,18 +285,21 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         from the other workers and then
         conducts the reduction locally.
 
-        Parameters:
+        Parameters
+        ----------
             acc (np.arrray): 2D gradient matrix accumulation in dense format.
             local_th (float): Local threshold for selecting top-k values.
             boundaries (np.array): Boundaries for partitioning the gradient
                 [row_end_p0, row_end_p1, row_end_p2, ...]
 
-        Returns:
+        Returns
+        -------
             out (tuple with two elements:):
                 - sparse_reduced_region_topk (SparseFlatArray):
                     The reduced top-k gradient values in SPARSE format.
                 - local_topk_indexes (tuple(np.array, np.array)):
                     The indices of the top-k gradient values selected locally.
+
         """
 
         sparse_topk = SparseFlatArray.from_dense(acc).threshold(local_th)
@@ -316,6 +325,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
     ) -> SparseFlatArray:
         assert self.model.comm, "Communicator needed!"
         from pydtnn.libs.mpi import MPI  # NOTE: differed to allow conditional support
+
         sparse_topk = self.model.comm.allreduce(sparse_topk, op=MPI.SUM)
 
         start = 0 if self.model.comm_rank == 0 else boundaries[self.model.comm_rank - 1]
@@ -332,6 +342,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
     ) -> SparseFlatArray:
         assert self.model.comm, "Communicator needed!"
         from pydtnn.libs.mpi import MPI  # NOTE: differed to allow conditional support
+
         start = np.searchsorted(sparse_topk.indexes, 0)
 
         reduced_regions_sparse: list[SparseFlatArray] = [None] * self.model.comm_size  # pyright: ignore[reportAssignmentType]
@@ -390,6 +401,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
     ) -> SparseFlatArray:
         assert self.model.comm, "Communicator needed!"
         from pydtnn.libs.mpi import MPI  # NOTE: differed to allow conditional support
+
         # There are (nprocs - 1) messages to send (excluding self)
         total_sends = self.model.comm_size - 1
         requests: list[Request] = [None] * total_sends  # pyright: ignore[reportAssignmentType]
@@ -436,10 +448,14 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
 
         NOTE: Concat is fine as indexes come from a disjoint split with global order!
 
-        Parameters:
+        Parameters
+        ----------
             local_data (SparseFlatArray): The local data to be gathered.
-        Returns:
+
+        Returns
+        -------
             gathered_data (SparseFlatArray): The gathered global data in the specified format.
+
         """
         gathered = self.model.comm.allgather(local_data)
         indexes = np.concat([sparse.indexes for sparse in gathered])
@@ -457,13 +473,15 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         Performs the allgather of the sparse_reduced_region_topk
         values among workers.
 
-        Parameters:
+        Parameters
+        ----------
             sparse_reduced_region_topk (SparseFlatArray):
                 a 2D sparse gradient matrix.
             global_th (float):
                 the global threshold to perfrom top selection.
 
-        Returns:
+        Returns
+        -------
             out (tuple with two elements):
                 - sparse_allgather_topk (SparseFlatArray):
                     A 2D sparse gradient matrix with
@@ -472,6 +490,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
                   (tuple(np.array, np.array)):
                     The indices of the top-k gradient
                     values region reduced.
+
         """
 
         # 1. Global topk selection
@@ -499,16 +518,19 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         w -= (u / self.model.comm_size)
         setattr(layer, w_type, w)
 
-        Parameters:
+        Parameters
+        ----------
             layer (int): layer id
             w_type (string): weight param type (bias, weight, ...)
             w (np.array): N dimensional dense weights matrix/tensor
             sparse_u (SparseFlatArray): Sparse 2D gradient matrix in
                 SPARSE format to update w
 
-        Returns:
+        Returns
+        -------
             (void): instead it directly applies the result
                 to the weight layer attribute
+
         """
 
         velocity = self.velocity

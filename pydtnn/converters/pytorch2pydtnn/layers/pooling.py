@@ -37,6 +37,7 @@ def MaxPool2d(args: dict[str, Any]) -> MaxPool2D:
 
     Returns:
         An instance of pydtnn.layers.max_pool_2d.MaxPool2D.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.MaxPool2d.html#torch.nn.MaxPool2d
 
@@ -74,6 +75,7 @@ def AvgPool2d(args: dict[str, Any]) -> AveragePool2D:
 
     Returns:
         An instance of pydtnn.layers.average_pool_2d.AveragePool2D.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.AvgPool2d.html#torch.nn.AvgPool2d
 
@@ -111,14 +113,13 @@ def AdaptiveAvgPool2d(args: dict[str, Any]) -> AdaptiveAveragePool2D:
 
     Returns:
         An instance of pydtnn.layers.adaptive_average_pool_2d.AdaptiveAveragePool2D.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.AdaptiveAvgPool2d.html#torch.nn.AdaptiveAvgPool2d
     # from torch.nn import AdaptiveAvgPool2d
 
     arguments = args[cm.ARGUMENTS]
-    output_shape = (
-        arguments[cm.PYTORCH_OUTPUT_SIZE] if cm.PYTORCH_OUTPUT_SIZE in arguments else None
-    )
+    output_shape = arguments.get(cm.PYTORCH_OUTPUT_SIZE, None)
     shape = args[cm.SHAPE][cm.SHAPE] if cm.SHAPE in args else ()
 
     return AdaptiveAveragePool2D(output_shape=output_shape, shape=shape)

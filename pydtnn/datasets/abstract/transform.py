@@ -49,11 +49,12 @@ class Augment(Init):
     for machine learning models. It supports various data augmentation techniques,
     normalization, and distributed data loading.
 
-    NOTE
+    Note:
     - input_shape is expected to be in NCHW format
     - data_generator() is expected to be in model.dtype, normalized to [0, 1]
     - data_generator(x) is expected to be in model.tensor_format format
     - data_generator(y) is expected to be in NC format
+
     """
 
     def __init__(
@@ -77,6 +78,7 @@ class Augment(Init):
             output_shape: Expected shape of output data.
             force_test_as_validation: Whether to treat test set as validation.
             debug: Enable debug mode.
+
         """
         super().__init__(
             model,
@@ -164,6 +166,7 @@ class Augment(Init):
         Returns:
             A new function that accepts (x, y) and applies `func` to `x`,
             returning the transformed `x` and the original `y`.
+
         """
 
         @functools.wraps(func)
@@ -186,6 +189,7 @@ class Augment(Init):
 
         Yields:
             Tuples of transformed input (x) and output (y) data.
+
         """
         for x, y in self._data_generator(part):
             x, y = x.copy(), y.copy()
@@ -206,6 +210,7 @@ class Augment(Init):
 
         Returns:
             The normalized numpy array.
+
         """
         if self.model.input_normalize_scale:
             scale = self.model.input_normalize_scale
@@ -230,6 +235,7 @@ class Augment(Init):
 
         Returns:
             The array with some images potentially flipped.
+
         """
         n = data.shape[0]
 
@@ -253,6 +259,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         match self.model.tensor_format:
             case TensorFormat.NCHW:
@@ -261,9 +268,7 @@ class Augment(Init):
                 width_dim = 2
             case _:
                 raise NotImplementedError(
-                    f"Dataset _do_augment_horizontal_flip is not implemented for {
-                        self.model.tensor_format
-                    } format."
+                    f"Dataset _do_augment_horizontal_flip is not implemented for {self.model.tensor_format} format."
                 )
 
         return self._transform_flip(
@@ -285,6 +290,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         match self.model.tensor_format:
             case TensorFormat.NCHW:
@@ -293,9 +299,7 @@ class Augment(Init):
                 height_dim = 1
             case _:
                 raise NotImplementedError(
-                    f"Dataset _do_augment_vertical_flip is not implemented for {
-                        self.model.tensor_format
-                    } format."
+                    f"Dataset _do_augment_vertical_flip is not implemented for {self.model.tensor_format} format."
                 )
 
         return self._transform_flip(
@@ -315,6 +319,7 @@ class Augment(Init):
 
         Returns:
             A tuple containing the shuffled input data and label batches.
+
         """
         idx = np.arange(x.shape[0])
         self.model.random.shuffle(idx)
@@ -338,6 +343,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         n, c, h, w = self.model.decode_shape(data.shape)
         mask_size = min(self.model.augment_mask_size, h, w)
@@ -357,9 +363,7 @@ class Augment(Init):
                     data[ri, b:, r:, :] = 0.0
                 case _:
                     raise NotImplementedError(
-                        f"Dataset _do_augment_mask is not implemented for {
-                            self.model.tensor_format
-                        } format."
+                        f"Dataset _do_augment_mask is not implemented for {self.model.tensor_format} format."
                     )
             data[ri, ...] = np.roll(
                 data[ri, ...], self.model.random.integers(-t[i], (h - b)), axis=1
@@ -384,6 +388,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         assert Image, "pillow required"
         data = self.model.decode_tensor(data)
@@ -420,6 +425,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         assert gaussian_filter, "scipy required"
         data = self.model.decode_tensor(data)
@@ -448,6 +454,7 @@ class Augment(Init):
 
         Returns:
             The array with images resized.
+
         """
         assert Image, "pillow required"
         data = self.model.decode_tensor(data)
@@ -491,6 +498,7 @@ class Augment(Init):
             - crop: A tuple (x1, y1, x2, y2) representing the crop box.
             - size: A tuple (new_width, new_height) representing the dimensions
                     after cropping.
+
         """
         width, height = size
         frame_fraction = (1 - self.model.input_crop_perc) / 2
@@ -511,6 +519,7 @@ class Augment(Init):
 
         Returns:
             The array with images center-cropped.
+
         """
         assert Image, "pillow required"
         data = self.model.decode_tensor(data)
@@ -552,6 +561,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         assert Image and ImageEnhance, "pillow required"
         data = self.model.decode_tensor(data)
@@ -594,6 +604,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         assert Image and ImageEnhance, "pillow required"
         data = self.model.decode_tensor(data)
@@ -635,6 +646,7 @@ class Augment(Init):
 
         Raises:
             NotImplementedError: If the `self.model.tensor_format` is not supported.
+
         """
         assert Image and ImageEnhance, "pillow required"
         data = self.model.decode_tensor(data)
@@ -670,6 +682,7 @@ class Augment(Init):
 
         Returns:
             The array of images with some perspective change.
+
         """
         data = self.model.decode_tensor(data)
         _n, _c, _h, _w = data.shape
@@ -709,6 +722,7 @@ class Augment(Init):
 
         Returns:
             A numpy array containing the transformation coefficients.
+
         """
         # Source:
         # A) https://stackoverflow.com/questions/14177744/how-does-perspective-transformation-work-in-pil
@@ -734,6 +748,7 @@ class Augment(Init):
 
         Returns:
             The transformed PIL image.
+
         """
         # NOTE:
         # top_left     = [0, 0]

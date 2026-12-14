@@ -10,5 +10,5 @@ __all__ = ("Sigmoid",)
 logger = logging.getLogger(__name__)
 
 
-class Sigmoid[T: Array](Activation[T]):  # noqa: D101 (generics not detected)
+class Sigmoid[T: Array](Activation[T]):
     """Sigmoid activation layer that squashes input values into the range (0, 1)."""

@@ -12,7 +12,7 @@ __all__ = ("MulticlassConfusionMatrixNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class MulticlassConfusionMatrixNumpy(MulticlassConfusionMatrix[np.ndarray], MetricNumpy):
@@ -42,6 +42,7 @@ class MulticlassConfusionMatrixNumpy(MulticlassConfusionMatrix[np.ndarray], Metr
         Target|0| T0 | F1 | F2 |
               |1| F0 | T1 | F2 |
               |2| F0 | F1 | T2 |
+
         """
 
         b = self.model.real_batch_size

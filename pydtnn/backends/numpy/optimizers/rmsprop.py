@@ -14,7 +14,7 @@ __all__ = ("RMSPropNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class RMSPropNumpy(RMSProp[np.ndarray], OptimizerNumpy):
@@ -43,8 +43,8 @@ class RMSPropNumpy(RMSProp[np.ndarray], OptimizerNumpy):
                 tmp_memory_used_layer += int(math.prod(w.shape)) * self.model.dtype.itemsize
                 # NOTE: int(math.prod(w.shape)): temp_.nbytes = w.nbytes
 
-                self.context[layer.id]["cache_%s" % w_] = cache
-                self.context[layer.id]["temp_%s" % w_] = temp  # pyright: ignore[reportArgumentType]
+                self.context[layer.id][f"cache_{w_}"] = cache
+                self.context[layer.id][f"temp_{w_}"] = temp  # pyright: ignore[reportArgumentType]
 
             temp_memory_size.append(tmp_memory_used_layer)
 
@@ -54,12 +54,12 @@ class RMSPropNumpy(RMSProp[np.ndarray], OptimizerNumpy):
     def _post_init(self) -> None:
         """Finalize memory allocation for temporary buffers."""
         super()._post_init()
-        for layer_id in self.context.keys():
+        for layer_id in self.context:
             with self.model.memory:
-                for key in self.context[layer_id].keys():
+                for key in self.context[layer_id]:
                     if "temp_" in key:
                         w_ = key.split("temp_")[-1]
-                        w_shape = self.context[layer_id]["cache_%s" % w_].shape  # pyright: ignore[reportAttributeAccessIssue]
+                        w_shape = self.context[layer_id][f"cache_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
                         w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
                             w_shape, dtype=self.model.dtype
                         )
@@ -71,8 +71,8 @@ class RMSPropNumpy(RMSProp[np.ndarray], OptimizerNumpy):
 
         for w_, dw_ in layer.grad_vars.items():
             w, dw = getattr(layer, w_), getattr(layer, dw_)
-            cache: np.ndarray = self.context[layer.id]["cache_%s" % w_]  # pyright: ignore[reportAssignmentType]
-            temp: np.ndarray = self.context[layer.id]["temp_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            cache: np.ndarray = self.context[layer.id][f"cache_{w_}"]  # pyright: ignore[reportAssignmentType]
+            temp: np.ndarray = self.context[layer.id][f"temp_{w_}"]  # pyright: ignore[reportAssignmentType]
             w: np.ndarray
             dw: np.ndarray
 

@@ -19,7 +19,8 @@ __all__ = ("vgg3dobn",)
 
 
 def vgg3dobn(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerable]:
-    """Constructs a VGG-style CNN architecture with Batch Normalization layers.
+    """
+    Constructs a VGG-style CNN architecture with Batch Normalization layers.
 
     Args:
         input_shape: The shape of the input data.
@@ -27,6 +28,7 @@ def vgg3dobn(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
 
     Returns:
         A sequence of layers forming the VGG-style model.
+
     """
     model = list[Layerable]()
     _ = model.append

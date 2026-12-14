@@ -25,7 +25,7 @@ class CategoricalAccuracyPycuda(CategoricalAccuracy[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
 
     def compute(self, y_pred: TensorArray, y_targ: TensorArray) -> float:
@@ -38,6 +38,7 @@ class CategoricalAccuracyPycuda(CategoricalAccuracy[TensorArray], MetricPycuda):
 
         Returns:
             The calculated accuracy as a percentage.
+
         """
         self.kernel(
             y_targ.ary,

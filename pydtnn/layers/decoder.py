@@ -16,7 +16,7 @@ __all__ = ("Decoder",)
 logger = logging.getLogger(__name__)
 
 
-class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class Decoder[T: Array](AbstractBlockLayer[T]):
     """Decoder layer implementation for transformer-based architectures. More info: https://arxiv.org/pdf/1706.03762"""
 
     def __init__(
@@ -38,6 +38,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
             dim_keys (int): Dimension of the key/query vectors.
             dim_feed_forward (int): Dimension of the feed-forward network.
             heads (int): Number of attention heads.
+
         """
         self.encoder_y: T = encoder_y
         self.embedl: int = embedl
@@ -68,17 +69,16 @@ class Decoder[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not dete
             ],
             [
                 # Internal encoder Block
-                AdditionBlock([
-                    [MultiHeadAttention(scale_factor=scale_factor, heads=self.heads)],
-                    [self.masked_mha_output]
-                ]),
+                AdditionBlock(
+                    [
+                        [MultiHeadAttention(scale_factor=scale_factor, heads=self.heads)],
+                        [self.masked_mha_output],
+                    ]
+                ),
                 LayerNormalization(),
-                AdditionBlock([
-                    [FeedForward(dim_hidden_layers=self.dim_feed_forward)],
-                    []
-                ]),
-                LayerNormalization()
-            ]
+                AdditionBlock([[FeedForward(dim_hidden_layers=self.dim_feed_forward)], []]),
+                LayerNormalization(),
+            ],
         ]
 
         super().__init__(paths=path, shape=shape)

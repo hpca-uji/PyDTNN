@@ -3,8 +3,10 @@
 import logging
 
 from pydtnn.backends.cython.activations.abstract.activation import ActivationCython
-from pydtnn.backends.cython.utils.log_sigmoid_activation_cython import (log_sigmoid_bwd_cython,
-                                                                        log_sigmoid_fwd_cython)
+from pydtnn.backends.cython.utils.log_sigmoid_activation_cython import (
+    log_sigmoid_bwd_cython,
+    log_sigmoid_fwd_cython,
+)
 from pydtnn.backends.numpy.activations.log_sigmoid import LogSigmoidNumpy
 from pydtnn.libs import numpy as np
 
@@ -25,6 +27,7 @@ class LogSigmoidCython(LogSigmoidNumpy, ActivationCython):
 
         Returns:
             The natural logarithm of the input.
+
         """
         self.y: np.ndarray = self._y[: x.shape[0], :]
         log_sigmoid_fwd_cython(x.reshape(-1, copy=False), self.y.reshape(-1, copy=False))
@@ -39,11 +42,14 @@ class LogSigmoidCython(LogSigmoidNumpy, ActivationCython):
 
         Returns:
             Gradient of the loss with respect to the input.
+
         """
         dx: np.ndarray = self.dx[: dy.shape[0], :]
         # log_sigmoid_bwd_cython(self.y.reshape(-1, copy=False), dx.reshape(-1, copy=False))
-        log_sigmoid_bwd_cython(self.y.reshape(-1, copy=False),
-                               dx.reshape(-1, copy=False),
-                               self.y.reshape(-1, copy=False),)
+        log_sigmoid_bwd_cython(
+            self.y.reshape(-1, copy=False),
+            dx.reshape(-1, copy=False),
+            self.y.reshape(-1, copy=False),
+        )
 
         return np.asarray(dx, dtype=self.model.dtype, order="C")

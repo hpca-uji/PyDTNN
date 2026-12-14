@@ -20,6 +20,7 @@ def Linear(args: dict[str, Any]) -> FC:
 
     Returns:
         An initialized PyDTNN FC layer instance.
+
     """
     # https://pytorch.org/docs/stable/generated/torch.nn.Linear.html#torch.nn.Linear
 

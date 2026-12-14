@@ -13,7 +13,7 @@ __all__ = ("CategoricalHingeNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class CategoricalHingeNumpy(CategoricalHinge[np.ndarray], MetricNumpy):
@@ -48,7 +48,8 @@ class CategoricalHingeNumpy(CategoricalHinge[np.ndarray], MetricNumpy):
             self.neg = self.model.memory.ndarray(self.neg_shape, dtype=self.model.dtype)
 
     def compute(self, y_pred: np.ndarray, y_targ: np.ndarray) -> float:
-        """Compute the categorical hinge loss between predictions and targets.
+        """
+        Compute the categorical hinge loss between predictions and targets.
 
         Args:
             y_pred: Predicted values.
@@ -56,6 +57,7 @@ class CategoricalHingeNumpy(CategoricalHinge[np.ndarray], MetricNumpy):
 
         Returns:
             The computed categorical hinge loss as a float.
+
         """
         b = self.model.real_batch_size
         y_targ = np.asarray(y_targ[:b], dtype=self.model.dtype, order="C")

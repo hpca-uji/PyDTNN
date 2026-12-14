@@ -24,9 +24,8 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
         func_pow = {np.dtype(np.float32): "powf", np.dtype(np.float64): "pow"}
 
         # --- GPU ---
-        parameters_gpu = (
-            "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float"
-            " beta2, float epsilon".format(T=DTYPE2CTYPE[self.model.dtype])
+        parameters_gpu = "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float beta2, float epsilon".format(
+            T=DTYPE2CTYPE[self.model.dtype]
         )
         operations_gpu = """
             m[i] = beta1 * m[i] + (1 - beta1) * dw[i];
@@ -54,24 +53,24 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
             self.context[layer.id] = dict[str, int | TensorArray]()
             self.context[layer.id]["it"] = 0
 
-            for w_ in layer.grad_vars.keys():
+            for w_ in layer.grad_vars:
                 w = getattr(layer, w_)
-                self.context[layer.id]["m_%s" % w_] = TensorArray.zeros(
+                self.context[layer.id][f"m_{w_}"] = TensorArray.zeros(
                     w.shape,
                     layer.model.dtype,
                     mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-                    fmt_type=FormatType.NONE
+                    fmt_type=FormatType.NONE,
                 )
-                self.context[layer.id]["v_%s" % w_] = TensorArray.zeros(
+                self.context[layer.id][f"v_{w_}"] = TensorArray.zeros(
                     w.shape,
                     layer.model.dtype,
                     mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-                    fmt_type=FormatType.NONE
+                    fmt_type=FormatType.NONE,
                 )
 
                 self.memory_used += (
-                    self.context[layer.id]["m_%s" % w_].nbytes  # pyright: ignore[reportAttributeAccessIssue]
-                    + self.context[layer.id]["v_%s" % w_].nbytes  # pyright: ignore[reportAttributeAccessIssue]
+                    self.context[layer.id][f"m_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue]
+                    + self.context[layer.id][f"v_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue]
                 )
 
     def update(self, layer: LayerPycuda, update: bool = True, sync: bool = True) -> None:
@@ -84,8 +83,8 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
 
         for w_, dw_ in layer.grad_vars.items():
             w, dw = getattr(layer, w_), getattr(layer, dw_)
-            m: TensorArray = self.context[layer.id]["m_%s" % w_]  # pyright: ignore[reportAssignmentType]
-            v: TensorArray = self.context[layer.id]["v_%s" % w_]  # pyright: ignore[reportAssignmentType]
+            m: TensorArray = self.context[layer.id][f"m_{w_}"]  # pyright: ignore[reportAssignmentType]
+            v: TensorArray = self.context[layer.id][f"v_{w_}"]  # pyright: ignore[reportAssignmentType]
             w: TensorArray
             dw: TensorArray
 

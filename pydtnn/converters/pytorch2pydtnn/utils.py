@@ -8,13 +8,30 @@ import numpy as np
 import torch
 
 from pydtnn.abstract.layerable import Layerable
-from pydtnn.converters.pytorch2pydtnn.layers.activation import (LeakyRelu, LogSigmoid, LogSoftmax,
-                                                                ReLU, ReLU6, Sigmoid, Softmax, Tanh)
+from pydtnn.converters.pytorch2pydtnn.layers.activation import (
+    LeakyRelu,
+    LogSigmoid,
+    LogSoftmax,
+    ReLU,
+    ReLU6,
+    Sigmoid,
+    Softmax,
+    Tanh,
+)
 from pydtnn.converters.pytorch2pydtnn.layers.convolutional import Conv2d
 from pydtnn.converters.pytorch2pydtnn.layers.dropout import Dropout
-from pydtnn.converters.pytorch2pydtnn.layers.functions import (adaptive_avg_pool_2d, add, concat,
-                                                               flatten, log_sigmoid, log_softmax,
-                                                               relu, sigmoid, softmax, tanh)
+from pydtnn.converters.pytorch2pydtnn.layers.functions import (
+    adaptive_avg_pool_2d,
+    add,
+    concat,
+    flatten,
+    log_sigmoid,
+    log_softmax,
+    relu,
+    sigmoid,
+    softmax,
+    tanh,
+)
 from pydtnn.converters.pytorch2pydtnn.layers.linear import Linear
 from pydtnn.converters.pytorch2pydtnn.layers.normalization import BatchNorm2d
 from pydtnn.converters.pytorch2pydtnn.layers.pooling import AdaptiveAvgPool2d, AvgPool2d, MaxPool2d
@@ -83,6 +100,7 @@ def not_implemented(name: str) -> Callable:
 
     Returns:
         A callable that raises an exception.
+
     """
 
     # Normal usage of this: switch_pytorch_pydtnn([not_implemented_layer_name])(args)
@@ -105,6 +123,7 @@ def prepare_pydtnn_arguments(
 
     Returns:
         A dictionary with mapped keys.
+
     """
     return {
         pydtnn_key: arguments[torch_key]
@@ -122,6 +141,7 @@ def switch_pytorch_pydtnn(name: str) -> Callable[[dict[str, Any]], Layerable]:
 
     Returns:
         The corresponding PyDTNN layer class or function.
+
     """
     # NOTE: name is the result of torch.nn.[layer]._get_name();
     #   if PyTorch change their layer's names, then it's necessary to change the names here.
@@ -184,6 +204,7 @@ def switch_operation_symbols(op: str) -> str:
 
     Returns:
         The internal constant string for the operation.
+
     """
     match op:
         case "+":
@@ -204,6 +225,7 @@ def function_operation_to_pydtnn(name: str) -> Callable[[dict[str, Any]], tuple[
 
     Returns:
         The corresponding PyDTNN function.
+
     """
 
     # NOTE: I found impossible to do a switch (match-case) nor a dictionary
@@ -251,6 +273,7 @@ def get_lists_operations_and_outputs(
 
     Returns:
         A tuple containing the list of operations per branch, list of all output names, and the common previous layer.
+
     """
     # NOTE: It is assumed that the model will by a feed-forward network
     dict_branch = dict[str, dict[str, Layerable]]()
@@ -258,7 +281,7 @@ def get_lists_operations_and_outputs(
     # -- Making the "path" of layers for every input --
 
     for inpt in layer_inputs:
-        dict_branch[inpt] = dict()
+        dict_branch[inpt] = {}
         input_search = inpt
         while input_search is not None:
             # operations: {[output_name]: [operation]}
@@ -291,8 +314,8 @@ def get_lists_operations_and_outputs(
 
     # -- Trimming the dict and storing the data to be returned --
 
-    lists_operations: list[list[Layerable]] = list()  # list of lists (one list per branch)
-    lists_outputs: list[str] = list()  # list of strings (all branches in one list)
+    lists_operations: list[list[Layerable]] = []  # list of lists (one list per branch)
+    lists_outputs: list[str] = []  # list of strings (all branches in one list)
     for inpt in layer_inputs:
         # - Trimming the dict -
         for coincidence in coincidences:
@@ -319,6 +342,7 @@ def separate_function_params(params: str) -> list[str]:
 
     Returns:
         A list of parameter strings.
+
     """
     # Example: '[layer1_0_bn3,layer1_0_downsample_1]'
     params = params.replace("[", "").replace("]", "")  # Removing non-useful characters
@@ -342,8 +366,9 @@ def get_equivalent_layer(params: list[str], dict_equivalent_layers: dict[str, st
 
     Returns:
         A list of resolved equivalent layer names.
+
     """
-    equivalent_layers = dict()
+    equivalent_layers = {}
     for param in params:
         layer = param
         while layer in dict_equivalent_layers:
@@ -354,14 +379,10 @@ def get_equivalent_layer(params: list[str], dict_equivalent_layers: dict[str, st
 
 def set_initializer_with_pytorch_values(
     state_dict: dict[str, Any],
-    vars_initiaizers_transpose: dict[str, tuple[str, None | tuple[str, str]]] = {
-        "weight": ("weights_initializer", None),
-        "bias": ("biases_initializer", None),
-        "running_mean": ("running_mean_initializer", None),
-        "running_var": ("running_var_initializer", None),
-    },
+    vars_initiaizers_transpose: dict[str, tuple[str, None | tuple[str, str]]] | None = None,
 ) -> dict[str, Any]:
-    """Function to set the value returned by the initializers of the layer's weight, bias, etc.
+    """
+    Function to set the value returned by the initializers of the layer's weight, bias, etc.
 
     Args:
         state_dict (dict[str, Any]): A dictionary with the values.
@@ -372,8 +393,16 @@ def set_initializer_with_pytorch_values(
 
     Returns:
         A dict[str, Any] where the Key is the initializer's fuction name, and the value is the initializer's function.
+
     """
-    dict_initalizers: dict[str, Any] = dict()
+    if vars_initiaizers_transpose is None:
+        vars_initiaizers_transpose = {
+            "weight": ("weights_initializer", None),
+            "bias": ("biases_initializer", None),
+            "running_mean": ("running_mean_initializer", None),
+            "running_var": ("running_var_initializer", None),
+        }
+    dict_initalizers: dict[str, Any] = {}
 
     for variable in vars_initiaizers_transpose:
         # There are layers without weight nor biases

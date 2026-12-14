@@ -1,8 +1,8 @@
 """Test MPI CUDA-aware support"""
 
 import numpy as np
-from mpi4py import MPI
 import pycuda.autoinit  # pyright: ignore[reportUnusedImport, reportMissingImports] # noqa: F401, T009
+from mpi4py import MPI
 from pycuda import gpuarray
 
 comm = MPI.COMM_WORLD

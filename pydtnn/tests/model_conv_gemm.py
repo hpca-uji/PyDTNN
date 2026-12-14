@@ -40,6 +40,7 @@ class ModelConvGemmTestCase(ModelTestCase):
 
         Raises:
             unittest.SkipTest: If the model is incompatible with the dataset.
+
         """
         # CPU model with convGemm
         params = Params()

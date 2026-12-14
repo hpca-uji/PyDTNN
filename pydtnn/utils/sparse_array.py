@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from pydtnn.libs import numpy as np
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811
+    import numpy as np  # noqa: TC004 (override typing)
 
 __all__ = ("SparseFlatArray",)
 
@@ -21,7 +21,7 @@ __all__ = ("SparseFlatArray",)
 type FlatArray[T: np.dtype] = np.ndarray[tuple[int], T]  # pyright: ignore[reportGeneralTypeIssues]
 
 
-class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[reportGeneralTypeIssues]  # noqa: D101
+class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[reportGeneralTypeIssues]
     """Sparse flatten array"""
 
     def __init__(self, shape: S, indexes: FlatArray[I], values: FlatArray[V]) -> None:
@@ -75,11 +75,11 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
         ary[self.indexes] = self.values
         return ary.reshape(self.shape)  # pyright: ignore[reportReturnType]
 
-    def __copy__(self) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def __copy__(self) -> SparseFlatArray[S, I, V]:
         """Shallow copy (maintain backing arrays)"""
         return self.__class__(self.shape, self.indexes, self.values)
 
-    def __deepcopy__(self, memo: dict) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def __deepcopy__(self, memo: dict) -> SparseFlatArray[S, I, V]:
         """Deep copy (copy backing arrays)"""
         ary = memo[id(self)] = self.__copy__()
         ary.shape = copy.deepcopy(self.shape, memo)
@@ -95,7 +95,7 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
             raise ValueError("Must copy array")
         return np.asarray(self.to_dense(), dtype=dtype)  # pyright: ignore[reportReturnType]
 
-    def copy(self) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def copy(self) -> SparseFlatArray[S, I, V]:
         """Copy (including backing arrays)"""
         return copy.deepcopy(self)
 
@@ -103,7 +103,7 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
         """Check indexes are sorted and unique"""
         return bool(np.all(self.indexes[1:] > self.indexes[:-1]))
 
-    def canonical(self) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def canonical(self) -> SparseFlatArray[S, I, V]:
         """Get canonical representation"""
 
         # order
@@ -117,7 +117,7 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
 
         return self.__class__(self.shape, indexes, values)
 
-    def __add__(self, other: Any) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def __add__(self, other: Any) -> SparseFlatArray[S, I, V]:
         """Add two arrays"""
         if not isinstance(other, SparseFlatArray):
             raise TypeError("Operand must be a SparseFlatArray instance")
@@ -138,12 +138,12 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
 
         return self.__class__(self.shape, indexes, values)
 
-    def __getitem__(self, key: Any) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def __getitem__(self, key: Any) -> SparseFlatArray[S, I, V]:
         """Filtering getter"""
         indexes, values = self.indexes[key], self.values[key]
         return self.__class__(self.shape, indexes, values)
 
-    def threshold(self, threshold: float = 0.0) -> SparseFlatArray[S, I, V]:  # noqa: E741
+    def threshold(self, threshold: float = 0.0) -> SparseFlatArray[S, I, V]:
         """Threshold filter"""
         indexes = np.flatnonzero(np.abs(self.values) >= threshold)
         return self[indexes]

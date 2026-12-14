@@ -7,8 +7,8 @@ import logging
 from typing import Any
 
 import numpy as np
-
 from pycuda import driver as drv
+
 from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
 from pydtnn.layers.multi_head_attention_nacho import MultiHeadAttentionNacho
 from pydtnn.libs import cudnn
@@ -95,7 +95,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.states.nbytes
 
@@ -151,7 +151,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.weights.nbytes
         self.dw = TensorArray.zeros(
@@ -159,7 +159,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.dw.nbytes
         self.reserve_backward = TensorArray.zeros(
@@ -167,7 +167,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.reserve_backward.nbytes
 
@@ -193,9 +193,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.v_biases_cpu,
             self.o_biases_cpu,
         ]
-        drv.memcpy_htod(
-            self.weights.ptr.value, np.concatenate([w.flatten() for w in _weights])
-        )
+        drv.memcpy_htod(self.weights.ptr.value, np.concatenate([w.flatten() for w in _weights]))
 
         # Memory Allocation for Outputs
         self.y = TensorArray.zeros(
@@ -203,7 +201,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.SEQ
+            fmt_type=FormatType.SEQ,
         )
         self.memory_used += self.y.nbytes
         self.dquery = TensorArray.zeros(
@@ -211,7 +209,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.SEQ
+            fmt_type=FormatType.SEQ,
         )
         self.memory_used += self.dquery.nbytes
         self.dkey = TensorArray.zeros(
@@ -219,7 +217,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.SEQ
+            fmt_type=FormatType.SEQ,
         )
         self.memory_used += self.dkey.nbytes
         self.dvalue = TensorArray.zeros(
@@ -227,7 +225,7 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.SEQ
+            fmt_type=FormatType.SEQ,
         )
         self.memory_used += self.dvalue.nbytes
 
@@ -242,14 +240,14 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
         self.dev_seq_lengths_qo = TensorArray.asarray(
             self.y.seq_length_array,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.dev_seq_lengths_qo.nbytes
         # self.dev_seq_lengths_KV = np.full(shape=(self.batch*self.beam), fill_value=self.seq, dtype=np.int32)
         self.dev_seq_lengths_kv = TensorArray.asarray(
             self.dkey.seq_length_array,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )
         self.memory_used += self.dev_seq_lengths_kv.nbytes
         # for i in range(len(_weights)):

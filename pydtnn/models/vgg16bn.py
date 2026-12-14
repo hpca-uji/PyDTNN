@@ -28,6 +28,7 @@ def vgg16bn(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layer
 
     Returns:
         A sequence of layers representing the VGG16-BN model.
+
     """
     model = list[Layerable]()
     _ = model.append

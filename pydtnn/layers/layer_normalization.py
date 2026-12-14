@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 # https://melfm.github.io/posts/2018-08-Understanding-Normalization/
 
 
-class LayerNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class LayerNormalization[T: Array](Layer[T]):
     """Applies Layer Normalization over a mini-batch of inputs."""
 
     def __init__(
@@ -25,7 +25,7 @@ class LayerNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
         gamma: float = 1.0,
         epsilon: float = 1e-5,
         sync_stats: bool = False,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the LayerNormalization layer.
@@ -36,6 +36,7 @@ class LayerNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
             gamma: Initial value for the learnable scale parameter.
             epsilon: Small value added to variance for numerical stability.
             sync_stats: Whether to synchronize statistics across devices.
+
         """
         super().__init__(shape)
         if type(axis) is not tuple:
@@ -62,6 +63,7 @@ class LayerNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
         Args:
             prev_shape: Shape of the input tensor.
             x: Input tensor.
+
         """
         super()._model_init(prev_shape, x)
         self.shape = shape_ = prev_shape

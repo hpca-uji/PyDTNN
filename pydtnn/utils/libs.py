@@ -1,28 +1,28 @@
 """Dynamic library loader utilities"""
 
-import errno
 import ctypes
+import errno
 import functools
 import itertools
 import logging
 import os
 import shutil
 import sys
-from pathlib import Path
 from collections.abc import Iterable
 from importlib import metadata, resources
 from importlib.resources.abc import Traversable
+from pathlib import Path
 
 from pydtnn import package_name
 
 __all__ = (
-    "path_insert",
-    "top_levels",
     "lib_names",
     "list_distribution",
     "list_resources",
     "load_library",
-    "which"
+    "path_insert",
+    "top_levels",
+    "which",
 )
 
 logger = logging.getLogger(__name__)
@@ -70,12 +70,12 @@ def lib_names(name: str, ver: str = "") -> Iterable[str]:
 
     # Compute posibilites
     libs = set()
-    for ver, pre, sep in itertools.product(vers, pres, seps):
-        kwds = {"name": name, "ver": ver}
+    for pver, pre, sep in itertools.product(vers, pres, seps):
+        kwds = {"name": name, "ver": ""}
         if pre:
             kwds["name"] = f"{pre}{name}"
-        if ver:
-            kwds["ver"] = f"{sep}{ver}"
+        if pver:
+            kwds["ver"] = f"{sep}{pver}"
         lib = tmp.format(**kwds)
         if lib in libs:
             continue
@@ -101,15 +101,15 @@ def list_resources(name: str) -> Iterable:
         yield path
         if not path.is_dir():
             return
-        for path in path.iterdir():
-            yield from walk(path)
+        for child in path.iterdir():
+            yield from walk(child)
 
     try:
         path = resources.files(name)
     except ModuleNotFoundError:
         paths = []
     else:
-        paths = [path for path in walk(path)]
+        paths = list(walk(path))
     return paths
 
 
@@ -137,25 +137,22 @@ def load_library(name: str, ver: str = "", src: str = package_name) -> ctypes.CD
     libs = frozenset(order)
     srcs = src.split(",")
 
-    def entry_name(entry):  # pyright: ignore[reportMissingParameterType]
+    def entry_name(entry):  # pyright: ignore[reportMissingParameterType]  # noqa: ANN001
         return entry.name
 
     env = []
-    for src in srcs:
-        env.extend(list_distribution(src))
-        for top in top_levels(src):
+    for pkg in srcs:
+        env.extend(list_distribution(pkg))
+        for top in top_levels(pkg):
             env.extend(list_resources(top))
 
     env = [
-        entry
-        for entry in env
-        if isinstance(entry, Path) and entry.name in libs and entry.exists()
+        entry for entry in env if isinstance(entry, Path) and entry.name in libs and entry.exists()
     ]
 
     env.sort(key=entry_name)
     env = {
-        entry: list(map(str, entries))
-        for entry, entries in itertools.groupby(env, key=entry_name)
+        entry: list(map(str, entries)) for entry, entries in itertools.groupby(env, key=entry_name)
     }
 
     # Find library
@@ -168,8 +165,8 @@ def load_library(name: str, ver: str = "", src: str = package_name) -> ctypes.CD
 
         try:
             module = loader(lib)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.debug(f"DLL error {lib!r}", exc_info=exc)
         else:
             logger.debug(f"DLL loaded {lib!r} (from system)")
             return module
@@ -192,9 +189,9 @@ def which(name: str, mode: int = os.F_OK | os.X_OK, src: str = package_name) -> 
     srcs = src.split(",")
 
     env = []
-    for src in srcs:
-        env.extend(list_distribution(src))
-        for top in top_levels(src):
+    for pkg in srcs:
+        env.extend(list_distribution(pkg))
+        for top in top_levels(pkg):
             env.extend(list_resources(top))
 
     env = [

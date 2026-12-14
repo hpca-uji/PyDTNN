@@ -37,6 +37,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
         Args:
             prev_shape: The shape of the input tensor.
             x: The input tensor array.
+
         """
         super()._model_init(prev_shape, x)
 
@@ -109,11 +110,9 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
 
         Args:
             x: Input tensor.
+
         """
-        msg = (
-            "This is a fake forward function. It must be masked on initialization by a _forward"
-            " implementation."
-        )
+        msg = "This is a fake forward function. It must be masked on initialization by a _forward implementation."
         raise NotImplementedError(f"Conv2DPycuda forward: {msg}")
 
     def backward(self, dy: TensorArray) -> TensorArray:
@@ -122,11 +121,9 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
 
         Args:
             dy: Gradient of the output.
+
         """
-        msg = (
-            "This is a fake backward function. It must be masked on initialization by a _backward"
-            " implementation."
-        )
+        msg = "This is a fake backward function. It must be masked on initialization by a _backward implementation."
         raise NotImplementedError(f"Conv2DPycuda backward: {msg}")
 
     def _export_weights_dw(self, key: str) -> np.ndarray:
@@ -135,6 +132,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
 
         Args:
             key: The parameter key to export.
+
         """
         # NOTE: Every variant must implement their version of this method.
         # super()._export_prop(key)
@@ -147,6 +145,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
 
         Args:
             key: The parameter key to export.
+
         """
         value = getattr(self, key)
         gpu_ary = value.ary
@@ -166,6 +165,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
 
         Args:
             key: The parameter key to export.
+
         """
         match key:
             case Parameters.WEIGHTS | Parameters.DW:
@@ -182,6 +182,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
         Args:
             key: The parameter key to import.
             value: The data to import.
+
         """
         attribute = getattr(self, key)
 
@@ -204,6 +205,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
         Args:
             key: The parameter key to import.
             value: The data to import.
+
         """
         # NOTE: Every variant must implement their version of this method.
         # super()._export_prop(key)
@@ -217,6 +219,7 @@ class AbstractConv2DPycuda(Conv2D[TensorArray], LayerPycuda):
         Args:
             key: The parameter key to import.
             value: The data to import.
+
         """
         match key:
             case Parameters.WEIGHTS | Parameters.DW:

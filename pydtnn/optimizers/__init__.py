@@ -18,6 +18,7 @@ def select(name: str) -> type[Optimizer]:
 
     Returns:
         type[Optimizer]: The requested optimizer class.
+
     """
     assert __package__, "Package not found!"
     return find_component(__package__, name)

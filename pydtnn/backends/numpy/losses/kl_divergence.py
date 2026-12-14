@@ -12,7 +12,7 @@ __all__ = ("KLDivergenceNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class KLDivergenceNumpy(KLDivergence[np.ndarray], LossNumpy):
@@ -34,6 +34,7 @@ class KLDivergenceNumpy(KLDivergence[np.ndarray], LossNumpy):
 
         Returns:
             A tuple containing the scalar loss value and the gradient array.
+
         """
         # loss = np.abs(y_targ * (np.log(np.abs(y_targ / (y_pred + self.eps)) + 1)))
         # loss = np.sum(loss) / y_pred.shape[0]

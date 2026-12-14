@@ -19,6 +19,7 @@ pydtnn-benchmark \
   --steps-per-epoch=0 \
   --validation-split=0.2 \
   --evaluate \
+  --history \
   --optimizer=sgd \
   --learning-rate=0.01 \
   --loss-func=negative_likelihood \

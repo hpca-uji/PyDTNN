@@ -22,8 +22,13 @@ class BasePycuda(UsesCudaCode[Module, Function], Base[TensorArray]):
     def _model_init(self) -> None:
         """Initializes the model and associated CUDA kernels."""
         super()._model_init()
-        if self.model.pycuda_device is None or self.model.cublas_handle is None or self.model.cudnn_handle is None:
+        if (
+            self.model.pycuda_device is None
+            or self.model.cublas_handle is None
+            or self.model.cudnn_handle is None
+        ):
             from pydtnn.autoinit import errors  # NOTE: differed execution
+
             raise ExceptionGroup("PyCUDA layers requires CUDA support!", errors)
         self._kernel_init()
 

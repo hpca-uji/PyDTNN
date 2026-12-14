@@ -4,13 +4,21 @@ from collections.abc import Callable
 from typing import Any
 
 from pydtnn.abstract.layerable import Layerable
-from pydtnn.converters.onnx2pydtnn.operations.implemented_operations import (Add, AveragePool,
-                                                                             BatchNormalization,
-                                                                             Concat, Conv, Dropout,
-                                                                             Flatten, Gemm,
-                                                                             GlobalAveragePool,
-                                                                             MaxPool, Mul, Relu,
-                                                                             Unsqueeze)
+from pydtnn.converters.onnx2pydtnn.operations.implemented_operations import (
+    Add,
+    AveragePool,
+    BatchNormalization,
+    Concat,
+    Conv,
+    Dropout,
+    Flatten,
+    Gemm,
+    GlobalAveragePool,
+    MaxPool,
+    Mul,
+    Relu,
+    Unsqueeze,
+)
 
 __all__ = (
     "pads_from_onnx_to_pydtnn",
@@ -45,6 +53,7 @@ def pads_from_onnx_to_pydtnn(pads: list[int]) -> tuple[int, int]:
 
     Returns:
         A tuple representing the padding for PyDTNN.
+
     """
     # "pads format should be as follow [x1_begin, x2_begin…x1_end, x2_end,…]"
     # from, for example, https://onnx.ai/onnx/operators/onnx__AveragePool.html
@@ -70,6 +79,7 @@ def not_implemented(name: str) -> Callable:
 
     Returns:
         A callable that raises a NotImplementedError when invoked.
+
     """
 
     # Normal usage of this: switch_pytorch_pydtnn([not_implemented_layer_name])(args)
@@ -79,6 +89,7 @@ def not_implemented(name: str) -> Callable:
 
         Args:
             args: The arguments passed to the layer.
+
         """
         raise NotImplementedError(f"Layer {name} not implemented - Args received:\n{args} ")
 
@@ -94,6 +105,7 @@ def switch_onnx_operation_to_pydtnn(name: str) -> Callable[[dict[str, Any]], Lay
 
     Returns:
         The corresponding PyDTNN layer class or a not_implemented placeholder.
+
     """
     match name:
         case "Add":

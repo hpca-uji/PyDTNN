@@ -24,6 +24,7 @@ def iwslt(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layerab
 
     Returns:
         A sequence of layers representing the model.
+
     """
     model = list[Layerable]()
     _ = model.append

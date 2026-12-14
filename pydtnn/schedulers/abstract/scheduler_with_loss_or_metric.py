@@ -21,6 +21,7 @@ class SchedulerWithLossOrMetric(Scheduler):
             loss_or_metric (str): The name of the loss or metric to track.
             minimize (bool): Whether the metric should be minimized.
             verbose (bool): Whether to enable verbose logging.
+
         """
         # NOTE: loss_or_metric default value is "val_categorical_accuracy" in Parser.
         super().__init__(verbose)
@@ -48,6 +49,7 @@ class SchedulerWithLossOrMetric(Scheduler):
 
         Raises:
             ValueError: If the metric is not found in the model.
+
         """
         try:
             return self.model.loss_and_metric_names.index(self.loss_or_metric)

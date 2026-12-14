@@ -15,7 +15,7 @@ __all__ = ("MultiHeadAttention",)
 logger = logging.getLogger(__name__)
 
 
-class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generics not detected)
+class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):
     """Implementation of a Multi-Head Attention. https://arxiv.org/pdf/1706.03762, Figure 2 (right)."""
 
     def __init__(
@@ -25,7 +25,7 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generi
         mask: T | None = None,
         heads: int = 8,
         shape: ArrayShape = (),
-        **kwargs: Any
+        **kwargs: Any,
     ) -> None:
         self.heads = heads
         multi_head_attention_paths = list[Layerable[T]]()
@@ -45,10 +45,14 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):  # noqa: D101 (generi
         super().__init__(paths=[multi_head_attention_paths], shape=shape, **kwargs)
 
     def _split(self, x: T) -> T:
-        raise NotImplementedError(f"_split method not implemented in \'{self.backend_name}\' backend.")
+        raise NotImplementedError(
+            f"_split method not implemented in '{self.backend_name}' backend."
+        )
 
     def _concat(self, dx: T) -> T:
-        raise NotImplementedError(f"_concat method not implemented in \'{self.backend_name}\' backend.")
+        raise NotImplementedError(
+            f"_concat method not implemented in '{self.backend_name}' backend."
+        )
 
     def forward(self, x: T) -> T:
         """Forward method."""

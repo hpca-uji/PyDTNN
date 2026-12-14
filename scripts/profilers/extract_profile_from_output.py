@@ -67,7 +67,7 @@ def print_profile_from_file(file: typing.TextIO) -> None:
     first_line_re = re.compile("ncalls *tottime")
     in_profile_section = False
 
-    for line in file.readlines():
+    for line in file:
         if first_line_re.search(line):
             in_profile_section = True
         if in_profile_section:

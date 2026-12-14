@@ -4,10 +4,11 @@
 from typing import Any
 
 import numpy as np
+
 # Operations/transformations related
 import onnx
-
 import pydtnn.converters.pydtnn2onnx.constants as cons
+
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.layers.identity import Identity
 from pydtnn.model import Model as PyDTNN_Model
@@ -44,6 +45,7 @@ def extract_shape(data: onnx.ValueInfoProto) -> tuple[int, ...]:
 
     Returns:
         A tuple of integers representing the tensor dimensions.
+
     """
     # The shape of the inputs/ouputs is more or less a list quite hidden.
     #   Note: ONNX allows to have shapes of undefined value, for example: (N, 3, 224, 224),
@@ -71,6 +73,7 @@ def get_relevant_data(
 
     Returns:
         A tuple containing the inputs dictionary, outputs dictionary, and weights dictionary.
+
     """
 
     # onnx.numpy_helper.to_array() is a function that transforms onnx data
@@ -102,6 +105,7 @@ def extract_attributes(node: onnx.NodeProto) -> dict[str, Any]:
 
     Returns:
         A dictionary mapping attribute names to their values.
+
     """
 
     return {
@@ -122,6 +126,7 @@ def get_lists_operations_and_outputs(
 
     Returns:
         A tuple containing a list of operation lists and a list of output names.
+
     """
 
     # NOTE: It is assumed that the model will by a feed-forward netowork
@@ -129,7 +134,7 @@ def get_lists_operations_and_outputs(
 
     # Making the "path" of layers for every input
     for inpt in info[cons.CONST_INPUTS]:
-        dict_branch[inpt] = dict()
+        dict_branch[inpt] = {}
 
         input_search = inpt
         while input_search is not None:
@@ -161,11 +166,11 @@ def get_lists_operations_and_outputs(
     # "Unenumerating" and sorting the intersection, and getting the first coincidence layer.
     #   ==> NOTE: Due the list was sorting in reverse before, now it is necessary to sort it be reverse again
     #       (that's why the "-x[0]").
-    coincidence = [elem[1] for elem in sorted(coincidences, key=lambda x: -x[0])][0]
+    coincidence = next(elem[1] for elem in sorted(coincidences, key=lambda x: -x[0]))
 
     # Trimming the lists from that element (first coincidence)
-    lists_operations = list()
-    lists_outputs = list()
+    lists_operations = []
+    lists_outputs = []
     for inpt in info[cons.CONST_INPUTS]:
         _values = list(dict_branch[inpt].values())
         layers = [elem[0] for elem in _values]
@@ -188,6 +193,7 @@ def get_actual_inputs(list_inputs: list[str], weights_names: list[str]) -> list[
 
     Returns:
         A filtered list of input names.
+
     """
     # This function' objective is to remove non layer-to-layer onnx inputs
     #   (e.g.: the weigth [_weight], the bias [_bias], etc. ).
@@ -211,6 +217,7 @@ def _get_and_put_operation(
         operations: The dictionary of existing operations.
         weights: The dictionary of model weights.
         output: Optional list of output names.
+
     """
 
     info = {  # cons.CONST_NODE: node, # Refererence to the model itself (TODO: see if it's necessary. If not ==> delete)
@@ -270,6 +277,7 @@ def get_operations(
 
     Returns:
         A list of PyDTNN Layerable objects.
+
     """
 
     # TODO: meter otros parámetros que se puedan necesitar
@@ -308,7 +316,7 @@ def get_operations(
     )
 
     # The list of layers is returned.
-    return list(map(lambda x: x[0], operations.values()))
+    return [x[0] for x in operations.values()]
 
 
 def get_layers(pydtnn_model: PyDTNN_Model) -> list[onnx.NodeProto]:
@@ -320,9 +328,10 @@ def get_layers(pydtnn_model: PyDTNN_Model) -> list[onnx.NodeProto]:
 
     Returns:
         A list of ONNX NodeProto objects.
+
     """
 
-    node_list = list()
+    node_list = []
     for layer in pydtnn_model.layers:
         name, number_layer = cons.get_layer_name_and_id(str(layer))
         info = {
@@ -360,6 +369,7 @@ def convert_model(
 
     Returns:
         An ONNX ModelProto object.
+
     """
 
     # TODO

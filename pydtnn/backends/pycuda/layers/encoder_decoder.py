@@ -4,10 +4,10 @@ import logging
 from typing import Any
 
 from pydtnn.backends.pycuda.layers.abstract.block_layer import AbstractBlockLayerPycuda
-from pydtnn.libs import cudnn
 from pydtnn.layers.decoder_nacho import DecoderNacho
-from pydtnn.layers.encoder_nacho import EncoderNacho
 from pydtnn.layers.encoder_decoder import EncoderDecoder
+from pydtnn.layers.encoder_nacho import EncoderNacho
+from pydtnn.libs import cudnn
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor_array import TensorArray
 

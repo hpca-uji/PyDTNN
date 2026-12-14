@@ -70,7 +70,7 @@ def _print_with_header(header: str, to_be_printed: str | None = None) -> None:
     """Prints a formatted header and optional content."""
     print()
     print("-" * (len(header) + 2))
-    print(" {}".format(header))
+    print(f" {header}")
     print("-" * (len(header) + 2))
     if to_be_printed is not None:
         print(to_be_printed)
@@ -201,7 +201,7 @@ class PerfTestConv2DConvGemm:
         toc = time.perf_counter()
         print("---")
         print(f"i2c backward: {toc - tic:0.4f} s")
-        print("")
+        print()
         # cg backward
         tic = time.perf_counter()
         dx_cg = conv2d_cg.backward(dy)

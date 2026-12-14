@@ -6,7 +6,12 @@ from typing import TYPE_CHECKING
 from pydtnn.backends.numpy.layers.abstract.block_layer import AbstractBlockLayerNumpy
 from pydtnn.layers.multiplication_block import MultiplicationBlock
 from pydtnn.libs import numpy as np
-from pydtnn.tracers.abstract.events import PYDTNN_EVENT_FINISHED, PYDTNN_MDL_EVENT, PYDTNN_MDL_EVENTS, MdlEventEnum
+from pydtnn.tracers.abstract.events import (
+    PYDTNN_EVENT_FINISHED,
+    PYDTNN_MDL_EVENT,
+    PYDTNN_MDL_EVENTS,
+    MdlEventEnum,
+)
 from pydtnn.utils.constants import ArrayShape
 
 __all__ = ("MultiplicationBlockNumpy",)
@@ -14,7 +19,7 @@ __all__ = ("MultiplicationBlockNumpy",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLayerNumpy):
@@ -38,7 +43,9 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             #  E.G.: Normal layer has 4 dimensions: NCHW => this layer has 5: [Paths]NCHW
             x_forward = x[i] if self.num_inputs > 1 else x
             for layer in path:
-                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD)
+                self.model.tracer.emit_event(
+                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD
+                )
                 x_forward = layer.forward(x_forward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.x[i, :] = x_forward
@@ -52,8 +59,10 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
     def backward(self, dy: np.ndarray) -> np.ndarray:
         """Compute gradients with respect to the inputs."""
         # TODO: Discover how to make this backwars for "n" paths.
-        assert len(self.paths) == 2, f"Right now, the bacwards only allows 2 paths (2 != {len(self.paths)}). " \
-                                     "Please, do a sequence of this layer in order to get the same result."
+        assert len(self.paths) == 2, (
+            f"Right now, the bacwards only allows 2 paths (2 != {len(self.paths)}). "
+            "Please, do a sequence of this layer in order to get the same result."
+        )
 
         x2 = self.x[1]  # self.x[-1]
         x1 = self.x[0]  # self.x[-2]
@@ -67,7 +76,9 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             path = self.paths[i]
             dx_backward = self.dx[i]
             for layer in reversed(path):
-                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
+                self.model.tracer.emit_event(
+                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
+                )
                 dx_backward = layer.backward(dx_backward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.dx[i] = dx_backward
@@ -86,7 +97,9 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             path = self.paths[i]
             dx_backward = self.dx[i]
             for layer in reversed(path):
-                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
+                self.model.tracer.emit_event(
+                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
+                )
                 dx_backward = layer.backward(dx_backward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.dx[i] = dx_backward

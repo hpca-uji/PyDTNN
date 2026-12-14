@@ -14,7 +14,6 @@ from warnings import warn
 
 from openai import InternalServerError, OpenAI
 
-
 limit = 64_000
 config = {
     "model": "gemini-3.1-flash-lite",
@@ -36,6 +35,7 @@ def should_process_file(code: str) -> bool:
 
     Returns:
         True if the module, classes, or functions lack docstrings, False otherwise.
+
     """
     try:
         tree = ast.parse(code)
@@ -48,9 +48,11 @@ def should_process_file(code: str) -> bool:
 
     # Classes and functions
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            if ast.get_docstring(node) is None:
-                return True
+        if (
+            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and ast.get_docstring(node) is None
+        ):
+            return True
 
     return False
 
@@ -64,6 +66,7 @@ def is_valid_python(code: str) -> bool:
 
     Returns:
         True if the code is syntactically correct, False otherwise.
+
     """
     try:
         ast.parse(code)
@@ -82,6 +85,7 @@ def generate_file_docstrings(path: Path, code: str) -> str:
 
     Returns:
         The source code updated with generated docstrings.
+
     """
     prompt = f"""
 You are a senior Python engineer.
@@ -131,8 +135,7 @@ Code:
 
     if content.startswith("```"):
         content = content.split("```")[1]
-        if content.startswith("python"):
-            content = content[len("python"):]
+        content = content.removeprefix("python")
 
     return content
 
@@ -146,6 +149,7 @@ def process_file(path: Path) -> bool:
 
     Returns:
         True if the file was processed or skipped successfully, False otherwise.
+
     """
     original = path.read_text()
 
@@ -177,6 +181,7 @@ def process_project(root: Path, name: str = "*.py", delay: float = 5.0) -> None:
         root: The root directory to search.
         name: The file pattern to match.
         delay: The base delay in seconds between API calls.
+
     """
     base_delay = delay
     for file in root.rglob(name):

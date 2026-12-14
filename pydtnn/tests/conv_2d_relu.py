@@ -47,6 +47,7 @@ class Conv2DReluTestCase(Conv2DTestCase):
 
         Returns:
             A tuple containing the standard ConcatenationBlock and the fused Conv2DRelu layer.
+
         """
         params_chain = Params()
         params_chain.tensor_format = TensorFormat.NCHW
@@ -105,6 +106,7 @@ class Conv2DReluTestCase(Conv2DTestCase):
         Args:
             layer: The target layer to update.
             weights: The weight tensor to copy.
+
         """
         if isinstance(layer, ConcatenationBlock):
             layer.paths[0][0].weights = weights.copy()

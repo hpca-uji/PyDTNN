@@ -27,6 +27,7 @@ def vgg3do(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Layera
 
     Returns:
         A sequence of layers forming the VGG3DO model.
+
     """
     model = list[Layerable]()
     _ = model.append

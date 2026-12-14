@@ -24,16 +24,18 @@ __all__ = ("Loss",)
 logger = logging.getLogger(__name__)
 
 
-class Loss[T: Array](Base):  # noqa: D101 (generics not detected)
+class Loss[T: Array](Base):
     """
     Base class for all loss functions in PyDTNN.
 
     Attributes:
         eps (float): Small value to prevent numerical instability.
         format (str): Format string for loss representation.
+
     """
 
     def format(self, value: Any) -> str:
+        """Metric formatter"""
         name = re.sub("[^A-Z]", "", self.canonical_name).lower()
         if isinstance(value, (float, np.floating)):
             return f"{name}: {value:.5f}"
@@ -55,6 +57,7 @@ class Loss[T: Array](Base):  # noqa: D101 (generics not detected)
 
         Args:
             eps (float): Epsilon value for numerical stability. Defaults to 1e-8.
+
         """
         super().__init__()
         self.eps = eps
@@ -87,6 +90,7 @@ class Loss[T: Array](Base):  # noqa: D101 (generics not detected)
 
         Raises:
             NotImplementedError: If the subclass does not implement this method.
+
         """
         raise NotImplementedError()
 
@@ -100,5 +104,6 @@ class Loss[T: Array](Base):  # noqa: D101 (generics not detected)
 
         Returns:
             An initialized CategoricalCrossEntropy optimizer.
+
         """
         return cls(eps=model.loss_eps)

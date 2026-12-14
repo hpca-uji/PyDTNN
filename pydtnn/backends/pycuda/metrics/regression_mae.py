@@ -28,7 +28,7 @@ class RegressionMAEPycuda(RegressionMAE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.recall.nbytes
         self.local_recall = TensorArray.zeros(
@@ -36,12 +36,13 @@ class RegressionMAEPycuda(RegressionMAE[TensorArray], MetricPycuda):
             self.model.dtype,
             tensor_format=self.model.tensor_format,
             mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
-            fmt_type=FormatType.TENSOR
+            fmt_type=FormatType.TENSOR,
         )
         self.memory_used += self.local_recall.nbytes
 
     def compute(self, y_pred: TensorArray, y_targ: TensorArray) -> float:
-        """Computes the Mean Absolute Error between predictions and targets.
+        """
+        Computes the Mean Absolute Error between predictions and targets.
 
         Args:
             y_pred: Predicted values.
@@ -49,6 +50,7 @@ class RegressionMAEPycuda(RegressionMAE[TensorArray], MetricPycuda):
 
         Returns:
             The calculated MAE as a float.
+
         """
 
         n = self.model.real_batch_size

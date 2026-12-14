@@ -6,6 +6,7 @@ import unittest
 import numpy as np
 import torch
 import torchvision.models as torch_models
+
 from pydtnn.tests.abstract.pytorch import ParamsTestTorchAbstract, PytorchModelTestCaseAbstract
 from pydtnn.utils.tensor import TensorFormat
 
@@ -213,6 +214,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
 
         Returns:
             A tuple containing the initialized PyTorch_Model and the list where the forward's outputs will be stored.
+
         """
         # PyTorch Model.
         params = PytorchModelTestCase.params

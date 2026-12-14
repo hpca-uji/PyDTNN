@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
 import unittest
+from typing import TYPE_CHECKING
 
 import numpy as np
 
 if TYPE_CHECKING:
     from pycuda import gpuarray
 
-from pydtnn.autoinit import pycuda_device
 from pydtnn.abstract.layerable import Layerable
+from pydtnn.autoinit import pycuda_device
 from pydtnn.layers.abstract.layer import LayerError
 from pydtnn.layers.addition_block import AdditionBlock
 from pydtnn.layers.concatenation_block import ConcatenationBlock
@@ -61,6 +61,7 @@ class ModelGpuTestCase(ModelTestCase):
 
         Returns:
             A Model instance configured with the GPU backend.
+
         """
         # GPU model
         params = Params()
@@ -85,6 +86,7 @@ class ModelGpuTestCase(ModelTestCase):
         Args:
             model1: The source CPU model.
             model2: The destination GPU model.
+
         """
         for cpu_layer, gpu_layer in zip(model1.get_all_layers(), model2.get_all_layers()):
             cpu_layer: Layerable[np.ndarray]
@@ -104,7 +106,9 @@ class ModelGpuTestCase(ModelTestCase):
                 gpu_layer.weights = TensorArray.asarray(
                     gpu_layer.weights_cpu,
                     tensor_format=gpu_layer.model.tensor_format,
-                    mem_type=MemoryType.GLOBAL if gpu_layer.model.use_gpudirect else MemoryType.DEVICE,
+                    mem_type=MemoryType.GLOBAL
+                    if gpu_layer.model.use_gpudirect
+                    else MemoryType.DEVICE,
                     fmt_type=FormatType.FILTER,
                 )
             if gpu_layer.use_bias:
@@ -116,8 +120,10 @@ class ModelGpuTestCase(ModelTestCase):
                     gpu_layer.biases = TensorArray.asarray(
                         gpu_layer.biases_cpu,
                         tensor_format=gpu_layer.model.tensor_format,
-                        mem_type=MemoryType.GLOBAL if gpu_layer.model.use_gpudirect else MemoryType.DEVICE,
-                        fmt_type=FormatType.TENSOR
+                        mem_type=MemoryType.GLOBAL
+                        if gpu_layer.model.use_gpudirect
+                        else MemoryType.DEVICE,
+                        fmt_type=FormatType.TENSOR,
                     )
 
     def set_data_to_ary(
@@ -133,6 +139,7 @@ class ModelGpuTestCase(ModelTestCase):
             ary: The target GPU array.
             data: The source numpy array.
             layer: The layer associated with the data.
+
         """
         try:
             ary.set(data.copy())
@@ -151,6 +158,7 @@ class ModelGpuTestCase(ModelTestCase):
 
         Returns:
             A list of output numpy arrays from the forward pass.
+
         """
         x2 = [x1[0]]
         # Input layer
@@ -178,6 +186,7 @@ class ModelGpuTestCase(ModelTestCase):
 
         Returns:
             A list of gradient numpy arrays from the backward pass.
+
         """
         dx2 = [dx1[-1].copy()]
 

@@ -2,7 +2,7 @@
 
 from pydtnn.backends.cython.utils.base import _npDT, _npDT_3Dims, _npDT_4Dims
 
-def depthwise_conv_nhwc_cython[T: _npDT](  # noqa: D103,E302
+def depthwise_conv_nhwc_cython[T: _npDT](  # noqa: E302
     x: _npDT_4Dims[T],
     k: _npDT_3Dims[T],
     res: _npDT_4Dims[T],
@@ -33,9 +33,10 @@ def depthwise_conv_nhwc_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The value is stored in `res`.
+
     """
 
-def depthwise_conv_backward_nhwc_cython[T: _npDT](  # noqa: D103,E302
+def depthwise_conv_backward_nhwc_cython[T: _npDT](  # noqa: E302
     dy: _npDT_4Dims[T],
     x: _npDT_4Dims[T],
     k: _npDT_3Dims[T],
@@ -66,4 +67,5 @@ def depthwise_conv_backward_nhwc_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The outputs are stored in `dx` and `dw`.
+
     """

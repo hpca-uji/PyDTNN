@@ -39,6 +39,7 @@ class ActivationPycuda(Activation[TensorArray], LayerablePycuda):
         Args:
             prev_shape: The shape of the input tensor.
             x: The input tensor array.
+
         """
         super()._model_init(prev_shape, x)
         self.grid = self.model.backend.cuda_grid

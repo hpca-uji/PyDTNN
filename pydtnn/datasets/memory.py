@@ -60,6 +60,7 @@ class Memory(Dataset):
             output_shape: Expected shape of output data.
             force_test_as_validation: Whether to force test data as validation.
             debug: Enable debug mode.
+
         """
         if x_test is None or y_test is None:
             if x_test is None and y_test is None:

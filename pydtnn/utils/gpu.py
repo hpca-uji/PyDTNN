@@ -8,10 +8,10 @@ import subprocess
 import numpy as np
 
 __all__ = (
-    "nccl_dtype_from_numpy",
     "cudnn_dtype_from_numpy",
-    "get_cuda_memory_used",
     "get_cuda_device_count",
+    "get_cuda_memory_used",
+    "nccl_dtype_from_numpy",
 )
 
 logger = logging.getLogger(__name__)
@@ -20,6 +20,7 @@ logger = logging.getLogger(__name__)
 def nccl_dtype_from_numpy(dtype: np.dtype) -> enum.Enum:
     """Convert a Numpy DType to NCCL DType"""
     from pydtnn.libs import nccl  # NOTE: differed to allow conditional support
+
     return {
         np.dtype(np.float64): nccl.DataType.Float64,
         np.dtype(np.float32): nccl.DataType.Float32,
@@ -31,6 +32,7 @@ def nccl_dtype_from_numpy(dtype: np.dtype) -> enum.Enum:
 def cudnn_dtype_from_numpy(dtype: np.dtype) -> int:
     """Convert a Numpy DType to cuDNN DType"""
     from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
     return {
         np.dtype(np.float64): cudnn.cudnnDataType["CUDNN_DATA_DOUBLE"],
         np.dtype(np.float32): cudnn.cudnnDataType["CUDNN_DATA_FLOAT"],
@@ -40,10 +42,12 @@ def cudnn_dtype_from_numpy(dtype: np.dtype) -> int:
 
 
 def get_cuda_memory_used() -> str:
-    """Retrieves the current CUDA memory usage from nvidia-smi.
+    """
+    Retrieves the current CUDA memory usage from nvidia-smi.
 
     Returns:
         A string representing the used memory, or 'None' if retrieval fails.
+
     """
     pattern = r"Used *: .*"
     try:
@@ -59,10 +63,12 @@ def get_cuda_memory_used() -> str:
 
 
 def get_cuda_device_count() -> int:
-    """Counts the number of available CUDA devices on the current node.
+    """
+    Counts the number of available CUDA devices on the current node.
 
     Returns:
         The number of detected CUDA devices, or 0 if retrieval fails.
+
     """
     try:
         gpus_per_node = subprocess.check_output(["nvidia-smi", "-L"]).count(b"UUID")

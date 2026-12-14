@@ -10,7 +10,7 @@ type _npDT_1Dims[T: _np.number] = _np.ndarray[tuple[int], _np.dtype[T]]
 
 # TODO: Missing `bn_inference_nchw_cython`
 
-def bn_inference_cython[T: _npDT](  # noqa: D103,E302
+def bn_inference_cython[T: _npDT](  # noqa: E302
     x: _npDT_2Dims[T],
     y: _npDT_2Dims[T],
     running_mean: _npDT_1Dims[T],
@@ -31,9 +31,10 @@ def bn_inference_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The output is stored in "y".
+
     """
 
-def bn_relu_inference_cython[T: _npDT](  # noqa: D103,E302
+def bn_relu_inference_cython[T: _npDT](  # noqa: E302
     x: _npDT_2Dims[T],
     y: _npDT_2Dims[T],
     running_mean: _npDT_1Dims[T],
@@ -54,4 +55,5 @@ def bn_relu_inference_cython[T: _npDT](  # noqa: D103,E302
 
     Returns:
         Nothing. The output will be stored in `y`.
+
     """

@@ -11,5 +11,5 @@ from pydtnn.tests.model_tensor import ModelTensorTestCase  # isort:skip  # noqa:
 
 try:
     from pydtnn.tests.model_gpu import ModelGpuTestCase
-except Exception:
-    logger.warning("GPU not available, skiping tests!")
+except Exception as exc:
+    logger.warning("GPU not available, skiping tests!", exc_info=exc)

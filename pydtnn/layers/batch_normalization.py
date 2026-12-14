@@ -15,7 +15,7 @@ __all__ = ("BatchNormalization",)
 logger = logging.getLogger(__name__)
 
 
-class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detected)
+class BatchNormalization[T: Array](Layer[T]):
     """Batch Normalization layer that normalizes the inputs to have zero mean and unit variance."""
 
     def __init__(
@@ -28,7 +28,7 @@ class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
         biases_initializer: Callable = zeros,
         sync_stats: bool = False,
         use_bias: bool = True,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """
         Initializes the BatchNormalization layer.
@@ -42,6 +42,7 @@ class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
             biases_initializer (Callable): Initializer function for the biases.
             sync_stats (bool): Whether to synchronize statistics across devices.
             use_bias(bool): Whether to include a bias term.
+
         """
         super().__init__(shape)
         self.momentum = momentum
@@ -80,6 +81,7 @@ class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
 
         Returns:
             A dictionary containing the exported layer state.
+
         """
         data = super().export()
 
@@ -96,6 +98,7 @@ class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
 
         Args:
             data: A dictionary containing the layer state to import.
+
         """
 
         self._import_prop(Parameters.RUNNING_MEAN, data[Parameters.RUNNING_MEAN])
@@ -112,6 +115,7 @@ class BatchNormalization[T: Array](Layer[T]):  # noqa: D101 (generics not detect
         Args:
             prev_shape: The shape of the input tensor.
             x: The input tensor, if available.
+
         """
         super()._model_init(prev_shape, x)
         self.shape = prev_shape

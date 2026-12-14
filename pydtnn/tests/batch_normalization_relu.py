@@ -40,6 +40,7 @@ class BatchNormalizationReluTestCase(Conv2DTestCase):
 
         Returns:
             A tuple containing the standard ConcatenationBlock and the fused BatchNormalizationRelu layer.
+
         """
         params_chain = Params()
         params_chain.tensor_format = TensorFormat.NCHW
@@ -80,6 +81,7 @@ class BatchNormalizationReluTestCase(Conv2DTestCase):
         Args:
             layer: The BatchNormalization layer instance.
             weights: The weights to be applied.
+
         """
 
     @unittest.skip("Backward not implemented")

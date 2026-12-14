@@ -28,6 +28,7 @@ def resnet56(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
 
     Returns:
         A sequence of layers defining the ResNet-56 model.
+
     """
     model = list[Layerable]()
     _ = model.append
@@ -73,9 +74,8 @@ def resnet56(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Laye
                             BatchNormalization(),
                         ]
                         if r == 0 or stride != 1
-                        else []
+                        else [],
                     ]
-
                 )
             )
             _(Relu())

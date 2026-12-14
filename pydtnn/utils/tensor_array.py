@@ -12,8 +12,8 @@ from typing import Any, Literal
 
 import numpy as np
 
-from pydtnn.utils.gpu import cudnn_dtype_from_numpy
 from pydtnn.utils.constants import ArrayShape
+from pydtnn.utils.gpu import cudnn_dtype_from_numpy
 from pydtnn.utils.tensor import TensorFormat, decode_shape, encode_shape
 
 __all__ = ("TensorArray",)
@@ -44,7 +44,7 @@ class MemoryType(StrEnum):
     DEVICE = auto()
 
 
-class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
+class TensorArray[S: tuple, D: np.dtype]:
     """Wrapper class for GPU arrays that integrates with cuDNN descriptors."""
 
     @classmethod
@@ -60,7 +60,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
             host_shape=True,
             tensor_format=tensor_format,
             mem_type=MemoryType.HOST,
-            fmt_type=FormatType.NONE
+            fmt_type=FormatType.NONE,
         )  # pyright: ignore[reportReturnType]
 
     @classmethod
@@ -72,15 +72,15 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         host_shape: bool = False,
         tensor_format: TensorFormat = TensorFormat.NCHW,
         fmt_type: FormatType = FormatType.NONE,
-        mem_type: MemoryType = MemoryType.DEVICE
+        mem_type: MemoryType = MemoryType.DEVICE,
     ) -> TensorArray[S, D]:
         """Creates a zero-initialized TensorArray."""
         return cls.asarray(
             np.zeros(shape, dtype),
-            host_shape=True if host_shape else False,
+            host_shape=bool(host_shape),
             tensor_format=tensor_format,
             fmt_type=fmt_type,
-            mem_type=mem_type
+            mem_type=mem_type,
         )
 
     @classmethod
@@ -92,17 +92,21 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         host_shape: bool = False,
         tensor_format: TensorFormat = TensorFormat.NCHW,
         fmt_type: FormatType = FormatType.NONE,
-        mem_type: MemoryType = MemoryType.DEVICE
+        mem_type: MemoryType = MemoryType.DEVICE,
     ) -> TensorArray[S, D]:
         """Creates a zero-initialized TensorArray."""
         match mem_type:
             case MemoryType.GLOBAL:
                 from pycuda import driver as pycuda_driver
+
                 gpu_arr = pycuda_driver.aligned_zeros(ary.shape, ary.dtype)
-                gpu_arr = pycuda_driver.register_host_memory(gpu_arr, flags=pycuda_driver.mem_host_register_flags.DEVICEMAP)
+                gpu_arr = pycuda_driver.register_host_memory(
+                    gpu_arr, flags=pycuda_driver.mem_host_register_flags.DEVICEMAP
+                )
                 np.copyto(gpu_arr, ary)
             case MemoryType.DEVICE:
                 from pycuda import gpuarray
+
                 gpu_arr = gpuarray.to_gpu(ary)
             case MemoryType.HOST:
                 gpu_arr = ary
@@ -111,7 +115,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
             host_shape=True if host_shape else ary.shape,
             tensor_format=tensor_format,
             fmt_type=fmt_type,
-            mem_type=mem_type
+            mem_type=mem_type,
         )
 
     def __init__(
@@ -152,6 +156,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
     def cudnn_tensor_format(self) -> int:
         """Get cuDNN integer constant for the current tensor format"""
         from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
         return cudnn.cudnnTensorFormat[f"CUDNN_TENSOR_{self.tensor_format.upper()}"]
 
     def _encode_shape(self, shape: ArrayShape) -> ArrayShape:
@@ -193,8 +198,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
                 shape = ary.shape
             case _:
                 raise ValueError(
-                    "The expected len shape are 1, 2, 3 or 4. Shape received:"
-                    f" {len(ary.shape)}."
+                    f"The expected len shape are 1, 2, 3 or 4. Shape received: {len(ary.shape)}."
                 )
 
         return ary.reshape(shape)
@@ -213,7 +217,9 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
     def __repr__(self) -> str:
         """Returns string representation of the TensorArray."""
         data = re.sub(r"[\s\n]+", " ", repr(self.ary))
-        return f"<{self.__class__.__name__} format={self.fmt_type} memory={self.mem_type} data={data}>"
+        return (
+            f"<{self.__class__.__name__} format={self.fmt_type} memory={self.mem_type} data={data}>"
+        )
 
     @property
     def ptr(self) -> ctypes.c_void_p:
@@ -234,6 +240,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         match self.fmt_type:
             case FormatType.TENSOR:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 n, c, h, w = self._decode_shape(self.shape)
                 desc = cudnn.cudnnCreateTensorDescriptor()
                 assert desc
@@ -243,6 +250,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
                 )
             case FormatType.FILTER:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 n, c, h, w = self._decode_shape(self.shape)
                 desc = cudnn.cudnnCreateFilterDescriptor()
                 assert desc
@@ -252,6 +260,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
                 )
             case FormatType.SEQ:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 desc = cudnn.cudnnCreateSeqDataDescriptor()
                 assert desc
                 self.desc = desc
@@ -287,12 +296,15 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         match self.fmt_type:
             case FormatType.TENSOR:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 cudnn.cudnnDestroyTensorDescriptor(self.desc)
             case FormatType.FILTER:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 cudnn.cudnnDestroyFilterDescriptor(self.desc)
             case FormatType.SEQ:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
+
                 cudnn.cudnnDestroySeqDataDescriptor(self.desc)
             case FormatType.NONE:
                 pass
@@ -376,7 +388,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
                         case tensor_format:
                             raise NotImplementedError(f"Unsupported tensor format {tensor_format}!")
                 case 4:
-                    value = value
+                    pass
                 case dims:
                     raise ValueError(
                         f"The expected len shape are 1, 2, 3 or 4. Shape received: {dims}."
@@ -462,16 +474,14 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         """Finalizer to ensure resources are released."""
         try:
             self.close()
-        except:  # noqa: E722
+        except:  # noqa: E722,S110
             pass
 
     def __len__(self) -> int:
         """Returns the length of the underlying array."""
         return len(self.ary)
 
-    def _operable(
-        self, other: Ary
-    ) -> Ary:
+    def _operable(self, other: Ary) -> Ary:
         """Prepares operand for arithmetic operations."""
         if isinstance(other, TensorArray):
             other = other.ary
@@ -529,9 +539,7 @@ class TensorArray[S: tuple, D: np.dtype]:  # noqa: D101
         other = self._operable(other)
         return self._view(self.ary.__truediv__(other))
 
-    def __rtruediv__(
-        self, other: Ary
-    ) -> TensorArray[S, D]:
+    def __rtruediv__(self, other: Ary) -> TensorArray[S, D]:
         """Right-side division operator."""
         other = self._operable(other)
         return self._view(self.ary.__rtruediv__(other))

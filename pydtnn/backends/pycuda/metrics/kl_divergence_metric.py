@@ -27,6 +27,7 @@ class KLDivergenceMetricPycuda(KLDivergenceMetric[TensorArray], MetricPycuda):
 
         Returns:
             The computed KL divergence value as a float.
+
         """
         self.kernel(
             y_targ,
