@@ -42,9 +42,7 @@ class ConcatenationBlockPycuda(ConcatenationBlock[TensorArray], AbstractBlockLay
         super()._model_init(prev_shape, x)
         # @warning: super().initialize() calls self.initialize_block_layer() (don't call it again)
         self.concat = ElementwiseKernel(
-            "{T} *dst, {T} *src, int N, int H, int W, int C, int first_c, int last_c".format(
-                T=DTYPE2CTYPE[self.model.dtype]
-            ),
+            "{T} *dst, {T} *src, int N, int H, int W, int C, int first_c, int last_c".format(T=DTYPE2CTYPE[self.model.dtype]),
             {
                 TensorFormat.NHWC: (
                     """int c_ = i % C;
@@ -80,9 +78,7 @@ class ConcatenationBlockPycuda(ConcatenationBlock[TensorArray], AbstractBlockLay
         )
 
         self.split = ElementwiseKernel(
-            "{T} *src, {T} *dst, int N, int H, int W, int C, int first_c, int last_c".format(
-                T=DTYPE2CTYPE[self.model.dtype]
-            ),
+            "{T} *src, {T} *dst, int N, int H, int W, int C, int first_c, int last_c".format(T=DTYPE2CTYPE[self.model.dtype]),
             {
                 TensorFormat.NHWC: (
                     """int c_ = i % C;
@@ -143,14 +139,10 @@ class ConcatenationBlockPycuda(ConcatenationBlock[TensorArray], AbstractBlockLay
         for i, p in enumerate(self.paths):
             y_i = x
             for layer in p:
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD)
                 y_i = layer.forward(y_i)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
-            self.model.tracer.emit_event(
-                PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONCAT
-            )
+            self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONCAT)
             self.concat(
                 self.y.ary,
                 y_i.ary,
@@ -167,9 +159,7 @@ class ConcatenationBlockPycuda(ConcatenationBlock[TensorArray], AbstractBlockLay
     def backward(self, dy: TensorArray) -> TensorArray:
         """Execute the backward pass through the concatenation block."""
         for i, p in enumerate(self.paths):
-            self.model.tracer.emit_event(
-                PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_SPLIT
-            )
+            self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_SPLIT)
             self.split(
                 dy.ary,
                 self.dy[i].ary,
@@ -183,9 +173,7 @@ class ConcatenationBlockPycuda(ConcatenationBlock[TensorArray], AbstractBlockLay
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
             dx_i = self.dy[i]
             for layer in reversed(p):
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
                 dx_i = layer.backward(dx_i)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             if i == 0:

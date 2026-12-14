@@ -35,6 +35,7 @@ class Conv2DPointwise[T: Array](Conv2D[T]):
             use_bias: Whether to include a bias term.
             weights_initializer: Function to initialize weights.
             biases_initializer: Function to initialize biases.
+            shape: Input shape.
 
         """
         # NOTE: These are the values to make a Conv2D as a Pointwise.

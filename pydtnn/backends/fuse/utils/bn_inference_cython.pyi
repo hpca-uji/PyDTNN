@@ -1,22 +1,21 @@
 """Cython-accelerated batch normalization inference utilities for PyDTNN."""
 
-import numpy as _np
-
-type _npDT = _np.int8 | _np.float32 | _np.float64
-type _npDT_4Dims[T: _np.number] = _np.ndarray[tuple[int, int, int, int], _np.dtype[T]]
-type _npDT_3Dims[T: _np.number] = _np.ndarray[tuple[int, int, int], _np.dtype[T]]
-type _npDT_2Dims[T: _np.number] = _np.ndarray[tuple[int, int], _np.dtype[T]]
-type _npDT_1Dims[T: _np.number] = _np.ndarray[tuple[int], _np.dtype[T]]
+from pydtnn.backends.cython.utils.base import NDArray1, NDArray2, NDType
 
 # TODO: Missing `bn_inference_nchw_cython`
 
-def bn_inference_cython[T: _npDT](  # noqa: E302
-    x: _npDT_2Dims[T],
-    y: _npDT_2Dims[T],
-    running_mean: _npDT_1Dims[T],
-    std: _npDT_1Dims[T],
-    gamma: _npDT_1Dims[T],
-    beta: _npDT_1Dims[T],
+__all__ = (
+    "bn_inference_cython",
+    "bn_relu_inference_cython",
+)
+
+def bn_inference_cython[T: NDType](
+    x: NDArray2[T],
+    y: NDArray2[T],
+    running_mean: NDArray1[T],
+    std: NDArray1[T],
+    gamma: NDArray1[T],
+    beta: NDArray1[T],
 ) -> None:
     """
     Performs batch normalization inference on 2D input data using Cython.
@@ -34,13 +33,13 @@ def bn_inference_cython[T: _npDT](  # noqa: E302
 
     """
 
-def bn_relu_inference_cython[T: _npDT](  # noqa: E302
-    x: _npDT_2Dims[T],
-    y: _npDT_2Dims[T],
-    running_mean: _npDT_1Dims[T],
-    inv_std: _npDT_1Dims[T],
-    gamma: _npDT_1Dims[T],
-    beta: _npDT_1Dims[T],
+def bn_relu_inference_cython[T: NDType](
+    x: NDArray2[T],
+    y: NDArray2[T],
+    running_mean: NDArray1[T],
+    inv_std: NDArray1[T],
+    gamma: NDArray1[T],
+    beta: NDArray1[T],
 ) -> None:
     """
     Performs fused batch normalization and ReLU activation inference on 2D input data using Cython.

@@ -30,9 +30,7 @@ class Conv2DTestCase[T: Conv2D](TestCase):
 
     x_2x4 = np.array([[[[1, 2, 4, 8], [16, 32, 64, 128]]]]).astype(np.float32, order="C")
 
-    x_4x4 = np.array([[[[1, 2, 4, 8], [16, 32, 64, 128], [1, 2, 4, 8], [16, 32, 64, 128]]]]).astype(
-        np.float32, order="C"
-    )
+    x_4x4 = np.array([[[[1, 2, 4, 8], [16, 32, 64, 128], [1, 2, 4, 8], [16, 32, 64, 128]]]]).astype(np.float32, order="C")
 
     x_4x8 = np.array(
         [
@@ -72,9 +70,7 @@ class Conv2DTestCase[T: Conv2D](TestCase):
 
     w_3x3 = np.array([[[[1, 1, 1], [1, 1, 1], [1, 1, 1]]]]).astype(np.float32, order="C")
 
-    def _test_forward_backward(
-        self, d: D, x: np.ndarray, weights: np.ndarray, print_times: bool = False
-    ) -> None:
+    def _test_forward_backward(self, d: D, x: np.ndarray, weights: np.ndarray, print_times: bool = False) -> None:
         """Executes forward and backward passes on both layers and asserts equality."""
         from timeit import timeit
 
@@ -130,9 +126,7 @@ class Conv2DTestCase[T: Conv2D](TestCase):
                 print("         +-------+--------+")
                 print(f"backward | {backward_ref_t:.3f} | {backward_test_t:.3f} |")
                 print("         +-------+--------+")
-                print(
-                    f"           {forward_ref_t + backward_ref_t:.3f}   {forward_test_t + backward_test_t:.3f}  "
-                )
+                print(f"           {forward_ref_t + backward_ref_t:.3f}   {forward_test_t + backward_test_t:.3f}  ")
 
         self.assertTrue(y_allclose, "y matrices differ")
         self.assertTrue(dw_allclose, "dw matrices differ")

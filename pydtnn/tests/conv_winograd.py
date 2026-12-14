@@ -115,14 +115,7 @@ class ConvWinogradTestCase(ConvTestCase):
             logger.info("---")
             logger.info(
                 f"Maximum difference: {
-                    max(
-                        [
-                            abs(x - y)
-                            for x, y in zip(
-                                conv_winograd_result.flatten(), im2row_mm_result.flatten()
-                            )
-                        ]
-                    )
+                    max([abs(x - y) for x, y in zip(conv_winograd_result.flatten(), im2row_mm_result.flatten())])
                 }"
             )
             logger.info("---")
@@ -152,9 +145,7 @@ class ConvWinogradTestCase(ConvTestCase):
             hdilation,
             debug=verbose_test(),
             tensor_format=TensorFormat.NHWC,
-        ).conv_winograd_nhwc(
-            weights, x, biases, vpadding, hpadding, vstride, hstride, vdilation, hdilation
-        )
+        ).conv_winograd_nhwc(weights, x, biases, vpadding, hpadding, vstride, hstride, vdilation, hdilation)
 
     @staticmethod
     def _get_config() -> D:

@@ -31,7 +31,7 @@ def _start() -> int:
     tracer = traceback_context if config.traceback else nullcontext
 
     if not config.trace_ranks and rank != 0:
-        sys.stdout = sys.stderr = open(os.devnull, "w")
+        sys.stdout = sys.stderr = open(os.devnull, "w")  # noqa: SIM115
         tracer = nullcontext
 
     if config.trace_ranks or rank == 0:
@@ -50,7 +50,7 @@ def _start() -> int:
         return main(config) or 0
 
 
-def main(config: Namespace) -> None:  # noqa: C901
+def main(config: Namespace) -> None:
     """Application entry point"""
     from pydtnn import package_name, timestamp
     from pydtnn.autoinit import metadata
@@ -112,9 +112,7 @@ def main(config: Namespace) -> None:  # noqa: C901
     # Print performance results and evaluation history
     logger.info(f"Training and validation time: {delta:5.4f} s")
     if model.perf_counter.num_epochs > 0:
-        logger.info(
-            f"Training and validation time per epoch: {delta / model.perf_counter.num_epochs:5.4f} s"
-        )
+        logger.info(f"Training and validation time per epoch: {delta / model.perf_counter.num_epochs:5.4f} s")
         logger.info(
             "Training and validation throughput:"
             f" {(model.dataset.train_nsamples * model.perf_counter.num_epochs) / delta:5.4f} samples/s"

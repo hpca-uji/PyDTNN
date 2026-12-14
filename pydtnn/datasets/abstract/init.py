@@ -86,21 +86,17 @@ class Init(Utils):
             raise ValueError("Dataset has no output shape!")
 
         if len(input_shape) != 3:
-            logger.warning(
-                f"Input shape does not have 3 dimensions ({input_shape}), it may cause issues!"
-            )
+            logger.warning(f"Input shape does not have 3 dimensions ({input_shape}), it may cause issues!")
         # if len(input_shape) == 3 and not (input_shape[0] < input_shape[2]):
         elif not (input_shape[0] < input_shape[2]):
-            logger.warning(
-                f"Dataset input_shape {input_shape} may not be in NCHW format, regardless of model format!"
-            )
+            logger.warning(f"Dataset input_shape {input_shape} may not be in NCHW format, regardless of model format!")
 
         if len(output_shape) != 1:
             logger.warning(
                 f"Output shape should have 1 dimension, but it has {len(output_shape)}"
                 f" (Output shape: {output_shape}). This may cause issues!"
             )
-        elif not self.class_weights:
+        elif not hasattr(self, "class_weights"):
             self.class_weights = [1.0] * output_shape[0]
 
         self.model: Model = model
@@ -131,8 +127,8 @@ class Init(Utils):
         self._local_nsamples = [0] * len(Base.Part)
 
         for part in Base.Part.TRAIN, Base.Part.VAL, Base.Part.TEST:
-            self._local_offset[part], self._local_nsamples[part], self._nsamples[part] = (
-                self._compute_local_workload(self._nsamples[part])
+            self._local_offset[part], self._local_nsamples[part], self._nsamples[part] = self._compute_local_workload(
+                self._nsamples[part]
             )
 
         if not self.test_as_validation:
@@ -211,17 +207,13 @@ class Init(Utils):
             local_offset = self.model.rank * nsamples_per_big_worker
         else:
             local_nsamples = nsamples_per_worker
-            local_offset = nsamples_per_big_worker * big_workers + nsamples_per_worker * (
-                self.model.rank - big_workers
-            )
+            local_offset = nsamples_per_big_worker * big_workers + nsamples_per_worker * (self.model.rank - big_workers)
 
         return int(local_offset), int(local_nsamples), int(_nsamples)
 
     def _model_init(self) -> None:
         """Generates initial self._x[] and self._y[]. To be implemented in derived classes."""
-        self.x_empty_batch = np.zeros(
-            shape=self.model.encode_shape((0, *self.input_shape)), dtype=self.model.dtype
-        )
+        self.x_empty_batch = np.zeros(shape=self.model.encode_shape((0, *self.input_shape)), dtype=self.model.dtype)
         self.y_empty_batch = np.zeros(shape=(0, *self.output_shape), dtype=self.model.dtype)
 
         # Declare _x and _y for train, val and test dataset parts
@@ -257,9 +249,7 @@ class Init(Utils):
 
         return wrapper
 
-    def _transform_data_generator(
-        self, part: Base.Part
-    ) -> Generator[tuple[np.ndarray, np.ndarray]]:
+    def _transform_data_generator(self, part: Base.Part) -> Generator[tuple[np.ndarray, np.ndarray]]:
         """
         Yield transformed data from the dataset partition.
 
@@ -344,9 +334,7 @@ class Init(Utils):
                 batch_online.append((x_extra, y_extra))
                 batch_size += extra_size
 
-            while (x_data.shape[0] > 0) and (
-                (x_data.shape[0] >= local_batch_size) or (real_batch_size >= nsamples)
-            ):
+            while (x_data.shape[0] > 0) and ((x_data.shape[0] >= local_batch_size) or (real_batch_size >= nsamples)):
                 real_batch_size = min(nsamples, real_batch_size)
                 x_batch, x_data = x_data[:real_batch_size], x_data[real_batch_size:]
                 y_batch, y_data = y_data[:real_batch_size], y_data[real_batch_size:]

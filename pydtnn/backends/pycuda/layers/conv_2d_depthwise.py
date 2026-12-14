@@ -45,22 +45,16 @@ class Conv2DDepthwisePycuda(Conv2DDepthwise[TensorArray], AbstractConv2DPycuda):
         match self.model.tensor_format:
             case TensorFormat.NCHW:
                 # self.bias_sum_bwd = self.cuda_sum_bias_axis_023()
-                self.bias_sum_bwd = self._get_kernel(
-                    code_file_name="conv_2d", func_name="cuda_sum_bias_axis_023"
-                )
+                self.bias_sum_bwd = self._get_kernel(code_file_name="conv_2d", func_name="cuda_sum_bias_axis_023")
                 self.forward = self._forward_depthwise_nchw
                 self.backward = self._backward_depthwise_nchw
             case TensorFormat.NHWC:
                 # self.bias_sum_bwd = self.cuda_sum_bias_axis_012()
-                self.bias_sum_bwd = self._get_kernel(
-                    code_file_name="conv_2d", func_name="cuda_sum_bias_axis_012"
-                )
+                self.bias_sum_bwd = self._get_kernel(code_file_name="conv_2d", func_name="cuda_sum_bias_axis_012")
                 self.forward = self._forward_depthwise_nhwc
                 self.backward = self._backward_depthwise_nhwc
             case _:
-                raise NotImplementedError(
-                    f"{self.name} is not implemented for {self.model.tensor_format} format."
-                )
+                raise NotImplementedError(f"{self.name} is not implemented for {self.model.tensor_format} format.")
 
         self.total_num_threads = np.int32(np.prod(self.grid) * np.prod(self.block))
 
@@ -98,9 +92,7 @@ class Conv2DDepthwisePycuda(Conv2DDepthwise[TensorArray], AbstractConv2DPycuda):
 
         n, c, h, w = x.shape
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         self.fwd_func(
             x.ary,
             self.weights.ary,
@@ -156,9 +148,7 @@ class Conv2DDepthwisePycuda(Conv2DDepthwise[TensorArray], AbstractConv2DPycuda):
         n, h, w, c = x.shape
         self.y.fill(0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         self.fwd_func(
             x.ary,
             self.weights.ary,
@@ -214,9 +204,7 @@ class Conv2DDepthwisePycuda(Conv2DDepthwise[TensorArray], AbstractConv2DPycuda):
         n, c, h, w = dy.shape
         self.dx.fill(0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         self.fwd_func(
             dy.ary,
             self.x.ary,
@@ -271,9 +259,7 @@ class Conv2DDepthwisePycuda(Conv2DDepthwise[TensorArray], AbstractConv2DPycuda):
         n, h, w, c = dy.shape
         self.dx.fill(0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         self.fwd_func(
             dy.ary,
             self.x.ary,

@@ -36,6 +36,7 @@ class LayerNormalization[T: Array](Layer[T]):
             gamma: Initial value for the learnable scale parameter.
             epsilon: Small value added to variance for numerical stability.
             sync_stats: Whether to synchronize statistics across devices.
+            shape: Input shape.
 
         """
         super().__init__(shape)

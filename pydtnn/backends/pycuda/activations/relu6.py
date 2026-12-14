@@ -59,9 +59,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
 
     def forward(self, x: TensorArray) -> TensorArray:
         """Perform the forward pass of the ReLU6 activation."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
 
         n = np.int32(math.prod(x.shape))
 
@@ -85,9 +83,7 @@ class Relu6Pycuda(Relu6[TensorArray], ActivationPycuda):
 
     def backward(self, dy: TensorArray) -> TensorArray:
         """Perform the backward pass of the ReLU6 activation."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
 
         n = np.int32(math.prod(dy.shape))
 

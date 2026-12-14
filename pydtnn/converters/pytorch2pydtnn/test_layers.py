@@ -212,17 +212,13 @@ def are_all_below_threshold(diff: np.ndarray, threshold: float = THRESHOLD) -> b
     return bool(np.all(diff < threshold))
 
 
-def forward_pydtnn_model(
-    model: PyDTNN_Model, dataset: np.ndarray | TensorArray
-) -> np.ndarray | TensorArray:
+def forward_pydtnn_model(model: PyDTNN_Model, dataset: np.ndarray | TensorArray) -> np.ndarray | TensorArray:
     """Performs a forward pass through a PyDTNN model, skipping the input layer."""
     y: np.ndarray | TensorArray = dataset
 
     layer: Layerable = None  # pyright: ignore[reportAssignmentType]
 
-    for i in range(
-        1, len(model.layers)
-    ):  # NOTE - Remember: Layer 0 is the Input layer and it's ignored
+    for i in range(1, len(model.layers)):  # NOTE - Remember: Layer 0 is the Input layer and it's ignored
         layer = model.layers[i]
         y = layer.forward(y)
 
@@ -252,9 +248,7 @@ def test_layers_gpu(model: PyDTNN_Model, dataset: np.ndarray) -> TensorArray:
     )
 
     _dataset.set(dataset)
-    print(
-        f"_dataset: {_dataset} | type(_dataset): {type(_dataset)} | _dataset.shape: {_dataset.shape}"
-    )
+    print(f"_dataset: {_dataset} | type(_dataset): {type(_dataset)} | _dataset.shape: {_dataset.shape}")
 
     model.layers[0].y_batch = _dataset
 
@@ -297,9 +291,7 @@ def test_layers(
 
     # Must be only two layers: "Input" layer and the testing one.
     pydtnn_layer: Layerable = new_model.layers[-1]
-    print(
-        "=============================\n== Checking Dataset Values ==\n============================="
-    )
+    print("=============================\n== Checking Dataset Values ==\n=============================")
 
     torch_dataset = torch.from_numpy(dataset).to(device)
 
@@ -319,9 +311,7 @@ def test_layers(
 
     if there_are_pytorch_weigths and there_are_pydtnn_weights:
         pydtnn_weights = pydtnn_weights.T if name in TRANSPOSE_WEIGHTS_LAYERS else pydtnn_weights
-        print(
-            f"weigths are all zeros: {are_all_zeros(pytorch_weights.cpu().detach().numpy() - pydtnn_weights)}"
-        )
+        print(f"weigths are all zeros: {are_all_zeros(pytorch_weights.cpu().detach().numpy() - pydtnn_weights)}")
 
     pytorch_biases: None | torch.Tensor = pytorch_state_dict.get(PYTORCH_LAYER_BIASES, None)
     pydtnn_biases = pydtnn_layer.biases
@@ -333,9 +323,7 @@ def test_layers(
     there_are_pydtnn_biases = pydtnn_biases is not None
 
     if there_are_pytorch_biases and there_are_pydtnn_biases:
-        print(
-            f"biases are all zeros: {are_all_zeros(pytorch_biases.cpu().detach().numpy() - pydtnn_biases)}"
-        )
+        print(f"biases are all zeros: {are_all_zeros(pytorch_biases.cpu().detach().numpy() - pydtnn_biases)}")
 
     print("=====================\n== Testing Forward ==\n=====================")
     print(f"pytorch_model: {pytorch_model}")
@@ -441,8 +429,8 @@ def main() -> None:
     dataset = np.concat([dataset_p, dataset_p_int, dataset_n, dataset_n_int]).reshape((N, *SHAPE))
 
     function_to_test_layers = test_layers_gpu if device.type == "cuda" else forward_pydtnn_model
-    for name in DICT_SUPPORTED_LAYERS:
-        layer, threshold = DICT_SUPPORTED_LAYERS[name]
+    for name, layer_threshold in DICT_SUPPORTED_LAYERS.items():
+        layer, threshold = layer_threshold
         model = PyTorchModelTest(layer)
         print(f"Testing: {name}")
         print(f"{dataset.shape=}")

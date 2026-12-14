@@ -2,8 +2,8 @@
 
 from typing import TYPE_CHECKING
 
-from pydtnn.libs import numpy as np
 from pydtnn.abstract.base import Base
+from pydtnn.libs import numpy as np
 
 __all__ = ("BaseNumpy",)
 

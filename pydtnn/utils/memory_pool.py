@@ -81,9 +81,7 @@ class PreallocMemory(PrivateMemory):
         new_offset = self._used - size
 
         if new_offset < 0:
-            raise RuntimeError(
-                f"Removing too much memory. {self._used=}, memory to erase={size}, {new_offset=}"
-            )
+            raise RuntimeError(f"Removing too much memory. {self._used=}, memory to erase={size}, {new_offset=}")
 
         self._used = new_offset
 

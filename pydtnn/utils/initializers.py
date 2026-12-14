@@ -54,9 +54,7 @@ def _compute_fans(shape: ArrayShape) -> tuple[int, int]:
         fan_in = shape[1] * receptive_field
         fan_out = shape[0] * receptive_field
     else:
-        raise ValueError(
-            f"The length of 'shape' must be greater or equal to 2, it is {len(shape)}."
-        )
+        raise ValueError(f"The length of 'shape' must be greater or equal to 2, it is {len(shape)}.")
     return fan_in, fan_out
 
 
@@ -108,9 +106,7 @@ def glorot_uniform(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the Glorot uniform distribution."""
-    return _generate_distribution(
-        shape, 1.0, DistributionModeEnum.FAN_AVG, ProbabilisticDistribution.UNIFORM, dtype, random
-    )
+    return _generate_distribution(shape, 1.0, DistributionModeEnum.FAN_AVG, ProbabilisticDistribution.UNIFORM, dtype, random)
 
 
 def glorot_normal(
@@ -119,9 +115,7 @@ def glorot_normal(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the Glorot normal distribution."""
-    return _generate_distribution(
-        shape, 1.0, DistributionModeEnum.FAN_AVG, ProbabilisticDistribution.NORMAL, dtype, random
-    )
+    return _generate_distribution(shape, 1.0, DistributionModeEnum.FAN_AVG, ProbabilisticDistribution.NORMAL, dtype, random)
 
 
 def he_uniform(
@@ -130,9 +124,7 @@ def he_uniform(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the He uniform distribution."""
-    return _generate_distribution(
-        shape, 2.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.UNIFORM, dtype, random
-    )
+    return _generate_distribution(shape, 2.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.UNIFORM, dtype, random)
 
 
 def he_normal(
@@ -141,9 +133,7 @@ def he_normal(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the He normal distribution."""
-    return _generate_distribution(
-        shape, 2.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.NORMAL, dtype, random
-    )
+    return _generate_distribution(shape, 2.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.NORMAL, dtype, random)
 
 
 def lecun_uniform(
@@ -152,9 +142,7 @@ def lecun_uniform(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the LeCun uniform distribution."""
-    return _generate_distribution(
-        shape, 1.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.UNIFORM, dtype, random
-    )
+    return _generate_distribution(shape, 1.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.UNIFORM, dtype, random)
 
 
 def lecun_normal(
@@ -163,9 +151,7 @@ def lecun_normal(
     random: np.random.Generator = rand,  # pyright: ignore[reportArgumentType]
 ) -> np.ndarray:
     """Initializes weights using the LeCun normal distribution."""
-    return _generate_distribution(
-        shape, 1.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.NORMAL, dtype, random
-    )
+    return _generate_distribution(shape, 1.0, DistributionModeEnum.FAN_IN, ProbabilisticDistribution.NORMAL, dtype, random)
 
 
 def ones(

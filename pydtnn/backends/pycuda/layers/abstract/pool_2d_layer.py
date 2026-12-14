@@ -4,7 +4,7 @@ import logging
 from typing import Any
 
 from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
-from pydtnn.layers.abstract.layer import ParameterException
+from pydtnn.layers.abstract.layer import ParameterError
 from pydtnn.layers.abstract.pool_2d_layer import AbstractPool2DLayer
 from pydtnn.libs import cudnn
 from pydtnn.tracers.abstract.events import (
@@ -40,9 +40,7 @@ class AbstractPool2DLayerPycuda(AbstractPool2DLayer[TensorArray], LayerPycuda):
         self.ho: int = None  # pyright: ignore[reportAttributeAccessIssue]
         self.wo: int = None  # pyright: ignore[reportAttributeAccessIssue]
 
-    def initialize_pool_2d_gpu(
-        self, prev_shape: ArrayShape, x: TensorArray, pool_mode: int
-    ) -> None:
+    def initialize_pool_2d_gpu(self, prev_shape: ArrayShape, x: TensorArray, pool_mode: int) -> None:
         """
         Initializes cuDNN pooling descriptors and allocates GPU memory for forward and backward passes.
 
@@ -55,7 +53,7 @@ class AbstractPool2DLayerPycuda(AbstractPool2DLayer[TensorArray], LayerPycuda):
         # pool_mode comes from cudnn.CudnnPoolingMode
 
         if not (self.hdilation == 1 and self.wdilation == 1):
-            raise ParameterException(
+            raise ParameterError(
                 f"cuDNN does not support dilated pooling. vdilation: {self.hdilation}, hdilation: {self.wdilation}"
             )
 
@@ -124,9 +122,7 @@ class AbstractPool2DLayerPycuda(AbstractPool2DLayer[TensorArray], LayerPycuda):
 
         """
         alpha, beta = 1.0, 0.0
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         cudnn.cudnnPoolingForward(
             self.model.cudnn_handle,
             self.pool_desc,
@@ -152,9 +148,7 @@ class AbstractPool2DLayerPycuda(AbstractPool2DLayer[TensorArray], LayerPycuda):
 
         """
         alpha, beta = 1.0, 0.0
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         # Compute dx
         cudnn.cudnnPoolingBackward(
             self.model.cudnn_handle,

@@ -57,9 +57,7 @@ def extract_shape(data: onnx.ValueInfoProto) -> tuple[int, ...]:
     #          que van a haber, saltarlas.
     #   ==> TODO: cuando todo esté más o menos claro, preguntárselo a Manel
     #   (En cualquier caso, tenerlo en cuenta para la conversión en el sentido opuesto)
-    return tuple(
-        [elem.dim_value for elem in data.type.tensor_type.shape.dim if elem.dim_value != 0]
-    )
+    return tuple([elem.dim_value for elem in data.type.tensor_type.shape.dim if elem.dim_value != 0])
 
 
 def get_relevant_data(
@@ -84,11 +82,7 @@ def get_relevant_data(
     weights_dict = {node.name: onnx.numpy_helper.to_array(node) for node in model_graph.initializer}
 
     # Inputs dicionary. Key: input name. Value: the shape of the input.
-    inputs_dict = {
-        _input.name: extract_shape(_input)
-        for _input in model_graph.input
-        if _input.name not in weights_dict
-    }
+    inputs_dict = {_input.name: extract_shape(_input) for _input in model_graph.input if _input.name not in weights_dict}
 
     # Outputs dicionary. Key: output name. Value: the shape of the output.
     outputs_dict = {ouput.name: extract_shape(ouput) for ouput in model_graph.output}
@@ -108,10 +102,7 @@ def extract_attributes(node: onnx.NodeProto) -> dict[str, Any]:
 
     """
 
-    return {
-        attribute.name: onnx.helper.get_node_attr_value(node, attribute.name)
-        for attribute in node.attribute
-    }
+    return {attribute.name: onnx.helper.get_node_attr_value(node, attribute.name) for attribute in node.attribute}
 
 
 def get_lists_operations_and_outputs(
@@ -153,15 +144,11 @@ def get_lists_operations_and_outputs(
     # Searching the first coincidence
 
     # Sets are not ordered by insertion ==> keep order with enumerate ==>
-    enumerated_reversed_inputs = enumerate(
-        list(dict_branch[info[cons.CONST_INPUTS][0]].keys())[::-1]
-    )
+    enumerated_reversed_inputs = enumerate(list(dict_branch[info[cons.CONST_INPUTS][0]].keys())[::-1])
 
     coincidences = set(enumerated_reversed_inputs)
     for i in range(1, len(info[cons.CONST_INPUTS])):
-        coincidences.intersection(
-            set(enumerate(list(dict_branch[info[cons.CONST_INPUTS][i]].keys())[::-1]))
-        )
+        coincidences.intersection(set(enumerate(list(dict_branch[info[cons.CONST_INPUTS][i]].keys())[::-1])))
 
     # "Unenumerating" and sorting the intersection, and getting the first coincidence layer.
     #   ==> NOTE: Due the list was sorting in reverse before, now it is necessary to sort it be reverse again
@@ -222,9 +209,7 @@ def _get_and_put_operation(
 
     info = {  # cons.CONST_NODE: node, # Refererence to the model itself (TODO: see if it's necessary. If not ==> delete)
         cons.CONST_OPSET: opset_version,  # Version of the onnx operation
-        cons.CONST_INPUTS: get_actual_inputs(
-            list_inputs=node.input, weights_names=list(weights.keys())
-        ),  # node's inputs names
+        cons.CONST_INPUTS: get_actual_inputs(list_inputs=node.input, weights_names=list(weights.keys())),  # node's inputs names
         cons.CONST_ALL_INPUTS: node.input,  # ALL node's inputs names (including weights and biases)
         cons.CONST_OUPTUS: (
             node.output
@@ -242,9 +227,7 @@ def _get_and_put_operation(
         cons.CONST_PREV_LAYERS: operations,
     }
     if len(info[cons.CONST_INPUTS]) > 1:
-        info[cons.CONST_listS_NODES], operations_to_remove = get_lists_operations_and_outputs(
-            info, operations
-        )
+        info[cons.CONST_listS_NODES], operations_to_remove = get_lists_operations_and_outputs(info, operations)
         # Due the way the add/concatention layer works, those must to be removed
         # from the operations (they will be inside the other operation)
         for operation in operations_to_remove:
@@ -293,9 +276,7 @@ def get_operations(
     assert num_operations > 0
 
     # operations: {[output_name]: ([operation], [inputs])}
-    output_first_layer = get_actual_inputs(
-        list_inputs=onnx_model.graph.node[0].input, weights_names=list(weights.keys())
-    )[0]
+    output_first_layer = get_actual_inputs(list_inputs=onnx_model.graph.node[0].input, weights_names=list(weights.keys()))[0]
     operations: dict[str, tuple[Layerable, list[str]]] = {
         output_first_layer: (Identity(shape=inputs), [])  # pyright: ignore[reportArgumentType]
     }

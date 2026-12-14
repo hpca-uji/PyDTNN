@@ -113,9 +113,8 @@ class IWSLT(Dataset):
         self.dictionary1 = self.get_dictionary(lang1)
         self.dictionary2 = self.get_dictionary(lang2)
         # file = open(self.train_path, "r")
-        file = open(file_name, "r")
-        lines = file.readlines()
-        file.close()
+        with open(file_name, "r") as file:
+            lines = file.readlines()
         lines = [line.replace("\n", "") for line in lines]
         self.train_val_nsamples = len(lines)
         self.train_nsamples = None  # pyright: ignore[reportAttributeAccessIssue]
@@ -186,14 +185,8 @@ class IWSLT(Dataset):
 
         for i in range(self.train_val_nsamples // batch_size):
             window = (i * batch_size, (i + 1) * batch_size)
-            self.max_sentence = 300
-            self.embedl = 300
-            src_embeddings = np.zeros(
-                (batch_size, self.max_sentence, self.embedl), dtype=np.float32
-            )
-            tgt_embeddings = np.zeros(
-                (batch_size, self.max_sentence, self.embedl), dtype=np.float32
-            )
+            src_embeddings = np.zeros((batch_size, self.max_sentence, self.embedl), dtype=np.float32)
+            tgt_embeddings = np.zeros((batch_size, self.max_sentence, self.embedl), dtype=np.float32)
             src_mask = np.zeros((batch_size, 1, self.max_sentence), dtype=bool)
             tgt_mask = np.zeros((batch_size, self.max_sentence, self.max_sentence), dtype=bool)
             # NOTE: pipe has "batch_size" parameter.
@@ -221,12 +214,12 @@ class IWSLT(Dataset):
         if getattr(self, "src_embeddings", None):
             pass
         else:
-            self.src_embeddings: np.ndarray = self.model.random.random(
-                (1000, 1, self.max_sentence, self.embedl)
-            ).astype(dtype=self.dtype)
-            self.tgt_embeddings: np.ndarray = self.model.random.random(
-                (1000, 1, self.max_sentence, self.embedl)
-            ).astype(dtype=self.dtype)
+            self.src_embeddings: np.ndarray = self.model.random.random((1000, 1, self.max_sentence, self.embedl)).astype(
+                dtype=self.dtype
+            )
+            self.tgt_embeddings: np.ndarray = self.model.random.random((1000, 1, self.max_sentence, self.embedl)).astype(
+                dtype=self.dtype
+            )
 
         for i in range(self.train_nsamples // batch_size):
             # window = (i * batch_size + rank * batch_size, i * batch_size + (rank + 1) * batch_size)
@@ -256,40 +249,30 @@ class IWSLT(Dataset):
     ) -> Literal[-1] | None:
         """Preprocess raw translation files into a unified format."""
         self.load_data(destination_file, lang1, lang2)
-        file = open(original_file_lang1, "r")
-        lines1 = file.readlines()
-        file.close()
-        file = open(original_file_lang2, "r")
-        lines2 = file.readlines()
-        file.close()
+        with open(original_file_lang1, "r") as file:
+            lines1 = file.readlines()
+        with open(original_file_lang2, "r") as file:
+            lines2 = file.readlines()
         if len(lines1) != len(lines2):
-            logger.error(
-                f"Los archivos tienen un numero de muestras distintas, {len(lines1)} y {len(lines2)}"
-            )
+            logger.error(f"Los archivos tienen un numero de muestras distintas, {len(lines1)} y {len(lines2)}")
             return -1
 
-        file = open(destination_file, "w")
-        for i in range(len(lines1)):
-            line1 = lines1[i].replace("\n", "")
-            line2 = lines2[i].replace("\n", "")
-            if (
-                len(self.dictionary1(line1)) <= self.max_sentence
-                and len(self.dictionary2(line2)) <= self.max_sentence
-            ):
-                file.write(line1 + self.split_token + line2 + "\n")
-        file.close()
+        with open(destination_file, "w") as file:
+            for i in range(len(lines1)):
+                line1 = lines1[i].replace("\n", "")
+                line2 = lines2[i].replace("\n", "")
+                if len(self.dictionary1(line1)) <= self.max_sentence and len(self.dictionary2(line2)) <= self.max_sentence:
+                    file.write(line1 + self.split_token + line2 + "\n")
 
     def xml_to_txt(self, file_in: str, file_out: str) -> None:
         """Convert XML-formatted translation files to plain text."""
-        file = open(file_in, "r")
-        # lines = file.read().splitlines()
-        lines = file.readlines()
-        file.close()
+        with open(file_in, "r") as file:
+            # lines = file.read().splitlines()
+            lines = file.readlines()
         nlines_in = len(lines)
         lines = [line.replace("\n", "") for line in lines if "<" not in line]
-        file = open(file_out, "w")
-        file.writelines("\n".join(lines))
-        file.close()
+        with open(file_out, "w") as file:
+            file.writelines("\n".join(lines))
         nlines_out = len(lines)
         logger.info(f"{nlines_in} lines in, {nlines_out} lines out")
 

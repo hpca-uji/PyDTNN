@@ -26,6 +26,7 @@ try:
     _libconvDirect = load_library("convDirect")
     is_conv_direct_available = True
 except Exception as e:
+    logger.debug("convDirect not available", exc_info=e)
     _libconvDirect = e
     is_conv_direct_available = False
 
@@ -133,8 +134,7 @@ class ConvDirect:
 
         try:
             [self._conv_direct_pre, self._conv_direct_kernel, self._conv_direct_post] = [
-                getattr(self.lib_cd, method_name + suffix)
-                for suffix in ("_pre", "_kernel", "_post")
+                getattr(self.lib_cd, method_name + suffix) for suffix in ("_pre", "_kernel", "_post")
             ]
         except AttributeError as exc:
             raise NotImplementedError(
@@ -553,9 +553,7 @@ def main() -> None:
     logger.info("Using im2col and mm NHWC ...")
 
     x_c = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
-    im2row_nhwc_cython(
-        x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation
-    )
+    im2row_nhwc_cython(x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation)
     w_c = weights.reshape(-1, kn)
     im2col_mm_result_nhwc = (x_c @ w_c + out.reshape(b * ho * wo, kn)).reshape(-1, ho, wo, kn)
     mm_t = (
@@ -586,9 +584,7 @@ def main() -> None:
     logger.info(f"im2row + mm time: {mm_t:.4f}")
     logger.info(f"Sum WINOGRAD NHWC: {conv_direct_result.sum()} {conv_direct_result.shape}")
     logger.info(f"Sum   IM2COL NHWC: {im2col_mm_result_nhwc.sum()} {im2col_mm_result_nhwc.shape}")
-    logger.info(
-        f"np.allclose NHWC: {np.allclose(conv_direct_result, im2col_mm_result_nhwc, atol=1e-3)}"
-    )
+    logger.info(f"np.allclose NHWC: {np.allclose(conv_direct_result, im2col_mm_result_nhwc, atol=1e-3)}")
 
 
 if __name__ == "__main__":

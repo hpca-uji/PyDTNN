@@ -97,11 +97,11 @@ class EncoderDecoderNumpy(EncoderDecoder[np.ndarray], AbstractBlockLayerNumpy):
 
 
                 x, x_mask, y, y_mask = x
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 # print(e)
                 # TODO: CHECK THIS!!
                 # breakpoint()
-                e = e  # TODO REMOVE AFTER DEBUG!
+                e  # pyright: ignore[reportUnusedExpression] # noqa: B018 # TODO REMOVE AFTER DEBUG!
         # print(x.shape, x_mask.shape, y.shape, y_mask.shape)
         for i in range(self.enc_layers):  # Encoding layers
             x = self.encoder[i].forward(x, x_mask)  # pyright: ignore[reportCallIssue] (encoder has multiple parameters)

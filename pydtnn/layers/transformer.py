@@ -23,17 +23,15 @@ logger = logging.getLogger(__name__)
 class Transformer[T: Array](AbstractBlockLayer[T]):
     """A transformer-based encoder block layer."""
 
-    def __init__(
-        self, dim_keys: int = 3, dim_feedforward: int = 256, heads: int = 10, shape: ArrayShape = ()
-    ) -> None:
+    def __init__(self, dim_keys: int = 3, dim_feedforward: int = 256, heads: int = 10, shape: ArrayShape = ()) -> None:
         """
         Initializes the Encoder layer with specified hyperparameters.
 
         Args:
-            embedl (int): Dimension of the input embeddings.
-            d_k (int): Dimension of the key/query vectors.
-            d_ff (int): Dimension of the feed-forward network.
+            dim_keys (int): Dimension of the key/query vectors.
+            dim_feedforward (int): Dimension of the feed-forward network.
             heads (int): Number of attention heads.
+            shape (int): Input shape.
 
         """
         self.heads = heads

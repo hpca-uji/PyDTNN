@@ -41,19 +41,16 @@ class BatchNormalization[T: Array](Layer[T]):
             weights_initializer (Callable): Initializer function for the weights.
             biases_initializer (Callable): Initializer function for the biases.
             sync_stats (bool): Whether to synchronize statistics across devices.
-            use_bias(bool): Whether to include a bias term.
+            use_bias (bool): Whether to include a bias term.
+            shape (ArrayShape): Input shape.
 
         """
         super().__init__(shape)
         self.momentum = momentum
         self.epsilon = epsilon
         self.use_bias = use_bias
-        self.running_mean_initializer: Callable[[ArrayShape, np.dtype], np.ndarray] = (
-            running_mean_initializer
-        )
-        self.running_var_initializer: Callable[[ArrayShape, np.dtype], np.ndarray] = (
-            running_var_initializer
-        )
+        self.running_mean_initializer: Callable[[ArrayShape, np.dtype], np.ndarray] = running_mean_initializer
+        self.running_var_initializer: Callable[[ArrayShape, np.dtype], np.ndarray] = running_var_initializer
         if not self.use_bias:
             biases_initializer = zeros
 

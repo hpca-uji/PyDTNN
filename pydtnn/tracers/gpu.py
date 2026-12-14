@@ -53,9 +53,7 @@ class GpuTracer(SimpleTracer):
         """Return a pair of GPU events to the pool for reuse."""
         self.event_vars.append((start, end))
 
-    def _emit_event(
-        self, evt_type_val: int, evt_val: int, stream: StreamType | None = None
-    ) -> None:
+    def _emit_event(self, evt_type_val: int, evt_val: int, stream: StreamType | None = None) -> None:
         """
         Record a single GPU event duration.
 
@@ -75,9 +73,7 @@ class GpuTracer(SimpleTracer):
             if len(self.pending_events) == 0:
                 raise RuntimeError("Received an 'End' event but there are no pending events!")
             if self.pending_events[-1][0] != evt_type_val:
-                raise RuntimeError(
-                    "Received an 'End' event for a different event type than expected!"
-                )
+                raise RuntimeError("Received an 'End' event for a different event type than expected!")
             _evt_type_val, _evt_val, start, end = self.pending_events.pop()
             end.record(stream=stream)
             end.synchronize()
@@ -89,9 +85,7 @@ class GpuTracer(SimpleTracer):
                 previous_time + evt_time,
             ]
 
-    def _emit_nevent(
-        self, evt_type_val_list: list, evt_val_list: list, stream: StreamType | None = None
-    ) -> None:
+    def _emit_nevent(self, evt_type_val_list: list, evt_val_list: list, stream: StreamType | None = None) -> None:
         """
         Record multiple GPU events.
 

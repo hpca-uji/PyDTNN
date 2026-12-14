@@ -101,10 +101,7 @@ class Init[T: Array](Repr[T]):
         self.metrics, self.metric_funcs = map(tuple, zip(*metrics))
 
         # Schedulers [NOTE: after Metric]
-        self.schedulers = [
-            select_scheduler(scheduler_name).from_model(self)
-            for scheduler_name in self.schedulers_names
-        ]
+        self.schedulers = [select_scheduler(scheduler_name).from_model(self) for scheduler_name in self.schedulers_names]
 
         # Optimizer [NOTE: after Schedulers]
         self.optimizer = select_optimizer(self.optimizer_name).from_model(self)
@@ -158,9 +155,7 @@ class Init[T: Array](Repr[T]):
 
         """
         if self.batch_size and self.global_batch_size:
-            raise ValueError(
-                "Can not define 'local_batch_size' and 'global_batch_size' simultaneously"
-            )
+            raise ValueError("Can not define 'local_batch_size' and 'global_batch_size' simultaneously")
         elif self.global_batch_size:
             # NOTE: Using comm_size instead of nprocs might not be appropriate,
             #       as it differs to how global_batch_size is defined elsewhere,
@@ -172,9 +167,7 @@ class Init[T: Array](Repr[T]):
             batch_size = default
 
         if batch_size < 1:
-            raise ValueError(
-                f"'batch_size' ({batch_size}) too small or too many processes (num processes: {self.comm_size})"
-            )
+            raise ValueError(f"'batch_size' ({batch_size}) too small or too many processes (num processes: {self.comm_size})")
 
         self.batch_size = batch_size
         self.global_batch_size = batch_size * self.comm_size
@@ -296,13 +289,9 @@ class Init[T: Array](Repr[T]):
         # NOTE: Dataset is always in NCHW
         # Change input_shape to model.tensor_format
         if len(input_shape) != 3:
-            logger.warning(
-                f"Input layer does not have 3 dimensions ({input_shape}), it may cause issues!"
-            )
+            logger.warning(f"Input layer does not have 3 dimensions ({input_shape}), it may cause issues!")
         else:
-            input_shape = format_reshape(
-                input_shape, SampleFormat.CHW, self.tensor_format.as_sample()
-            )
+            input_shape = format_reshape(input_shape, SampleFormat.CHW, self.tensor_format.as_sample())
 
         self.add_layers(create_model(input_shape, output_shape))
 
@@ -349,9 +338,7 @@ class Init[T: Array](Repr[T]):
         self.metrics, self.metric_funcs = map(tuple, zip(*metrics))
 
         self.loss_and_metric_names = (self.loss_name, *self.metrics)
-        self.loss_and_metric_formats = [self.loss.format] + [
-            metric.format for metric in self.metric_funcs
-        ]
+        self.loss_and_metric_formats = [self.loss.format] + [metric.format for metric in self.metric_funcs]
 
         for scheduler in self.schedulers:
             # NOTE: scheduler currently use no backend

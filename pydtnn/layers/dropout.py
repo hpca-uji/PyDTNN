@@ -19,6 +19,7 @@ class Dropout[T: Array](Layer[T]):
 
         Args:
             rate: The dropout rate, between 0 and 1.
+            shape: Input shape.
 
         """
         super().__init__(shape)

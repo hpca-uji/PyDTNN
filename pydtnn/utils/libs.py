@@ -146,14 +146,10 @@ def load_library(name: str, ver: str = "", src: str = package_name) -> ctypes.CD
         for top in top_levels(pkg):
             env.extend(list_resources(top))
 
-    env = [
-        entry for entry in env if isinstance(entry, Path) and entry.name in libs and entry.exists()
-    ]
+    env = [entry for entry in env if isinstance(entry, Path) and entry.name in libs and entry.exists()]
 
     env.sort(key=entry_name)
-    env = {
-        entry: list(map(str, entries)) for entry, entries in itertools.groupby(env, key=entry_name)
-    }
+    env = {entry: list(map(str, entries)) for entry, entries in itertools.groupby(env, key=entry_name)}
 
     # Find library
     logger.debug(f"DLL finding {name!r} ({ver or 'any'} in {src!r} preferred)")
@@ -194,11 +190,7 @@ def which(name: str, mode: int = os.F_OK | os.X_OK, src: str = package_name) -> 
         for top in top_levels(pkg):
             env.extend(list_resources(top))
 
-    env = [
-        str(entry)
-        for entry in env
-        if isinstance(entry, Path) and entry.name == name and os.access(entry, mode)
-    ]
+    env = [str(entry) for entry in env if isinstance(entry, Path) and entry.name == name and os.access(entry, mode)]
 
     # Find executable
     logger.debug(f"EXE finding {name!r} ({src!r} preferred)")

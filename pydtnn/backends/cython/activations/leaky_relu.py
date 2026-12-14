@@ -1,6 +1,7 @@
 """Cython implementation of the Leaky ReLU activation function."""
 
 import logging
+from typing import TYPE_CHECKING
 
 from pydtnn.backends.cython.activations.abstract.activation import ActivationCython
 from pydtnn.backends.cython.utils.relu_cython import leaky_relu_cython
@@ -10,6 +11,10 @@ from pydtnn.libs import numpy as np
 __all__ = ("LeakyReluCython",)
 
 logger = logging.getLogger(__name__)
+
+
+if TYPE_CHECKING:
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class LeakyReluCython(LeakyReluNumpy, ActivationCython):

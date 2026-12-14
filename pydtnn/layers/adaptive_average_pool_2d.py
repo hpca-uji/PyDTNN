@@ -26,14 +26,13 @@ class AdaptiveAveragePool2D[T: Array](Layer[T]):
     #  -> int: if all the output shape's dimensions share values
     #  -> Tuple[int, int]: if it is necessary or it is preferred to define each output dimension individually
 
-    def __init__(
-        self, output_shape: int | ArrayShape | None = None, shape: ArrayShape = ()
-    ) -> None:
+    def __init__(self, output_shape: int | ArrayShape | None = None, shape: ArrayShape = ()) -> None:
         """
         Initializes the AdaptiveAveragePool2D layer.
 
         Args:
             output_shape: The target output shape (H, W). If None, output shape equals input shape.
+            shape: Input shape.
 
         """
         super().__init__(shape)
@@ -60,15 +59,11 @@ class AdaptiveAveragePool2D[T: Array](Layer[T]):
             self.ho, self.wo = self.hi, self.wi
         else:
             self.ho, self.wo = (
-                (self.output_shape, self.output_shape)
-                if isinstance(self.output_shape, int)
-                else self.output_shape
+                (self.output_shape, self.output_shape) if isinstance(self.output_shape, int) else self.output_shape
             )
 
         if not (self.ho > 0 and self.wo > 0):
-            raise LayerError(
-                f"The output height and width should be grater than 0. height: {self.ho} width: {self.wo}"
-            )
+            raise LayerError(f"The output height and width should be grater than 0. height: {self.ho} width: {self.wo}")
         self.co = self.ci
 
         # If the output and the input shapes are the same, there is no need of pooling.

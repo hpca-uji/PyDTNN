@@ -17,11 +17,6 @@ from pydtnn.tracers.abstract.events import (
 from pydtnn.utils.constants import ArrayShape
 from pydtnn.utils.tensor_array import FormatType, MemoryType, TensorArray
 
-try:
-    from pydtnn.libs import nccl
-except Exception:
-    nccl = None
-
 __all__ = ("LayerablePycuda",)
 
 
@@ -75,7 +70,7 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
 
     def _state_reduce_async_nccl(self, state_: str) -> None:
         state = getattr(self, state_)
-        assert nccl is not None
+        from pydtnn.libs import nccl
 
         state.ary *= self.model.rank_weight
         # TODO: self.model._encode_reduce
@@ -126,7 +121,7 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
     def _state_reduce_sync_nccl(self, state_: str) -> None:
         # stream = self.model.stream.handle)
         state = getattr(self, state_)
-        assert nccl is not None
+        from pydtnn.libs import nccl
 
         state.ary *= self.model.rank_weight
         # TODO: self.model._encode_reduce
@@ -234,9 +229,7 @@ class LayerablePycuda(Layerable[TensorArray], BasePycuda):
         self.memory_used += self.y_model.nbytes
         self.model.memory_used += self.y_model.nbytes
 
-    def _sync_x_y(
-        self, x_model: np.ndarray, y_model: np.ndarray
-    ) -> tuple[TensorArray, TensorArray]:
+    def _sync_x_y(self, x_model: np.ndarray, y_model: np.ndarray) -> tuple[TensorArray, TensorArray]:
         """Synchronize input and target batches to GPU memory."""
         # NOTE: in CUDA it's necessary to always have batches of the same size.
         assert isinstance(self.y, TensorArray) and isinstance(self.y_model, TensorArray)

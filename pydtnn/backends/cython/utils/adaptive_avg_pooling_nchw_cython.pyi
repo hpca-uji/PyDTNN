@@ -1,10 +1,13 @@
 """Cython-accelerated adaptive average pooling utilities for NCHW tensor layouts."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray4, NDType
 
-def adaptive_avg_pooling_fwd_nchw_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T], pooled_x: _npDT_4Dims[T]
-) -> None:
+__all__ = (
+    "adaptive_avg_pooling_bwd_nchw_cython",
+    "adaptive_avg_pooling_fwd_nchw_cython",
+)
+
+def adaptive_avg_pooling_fwd_nchw_cython[T: NDType](x: NDArray4[T], pooled_x: NDArray4[T]) -> None:
     """
     Performs forward adaptive average pooling on NCHW input data using Cython.
 
@@ -17,7 +20,7 @@ def adaptive_avg_pooling_fwd_nchw_cython[T: _npDT](  # noqa: E302
 
     """
 
-def adaptive_avg_pooling_bwd_nchw_cython[T: _npDT](dx: _npDT_4Dims[T], dy: _npDT_4Dims[T]) -> None:  # noqa: E302
+def adaptive_avg_pooling_bwd_nchw_cython[T: NDType](dx: NDArray4[T], dy: NDArray4[T]) -> None:
     """
     Performs backward adaptive average pooling on NCHW input data using Cython.
 

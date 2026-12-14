@@ -50,7 +50,7 @@ class Base:
     y_empty_batch: np.ndarray[tuple[int, ...]]
     input_shape: ArrayShape
     output_shape: ArrayShape
-    class_weights: list[float] = []
+    class_weights: list[float]
     normal_offset: float = -0.45
     normal_scale: float = 3.75
     _nsamples: list[int]

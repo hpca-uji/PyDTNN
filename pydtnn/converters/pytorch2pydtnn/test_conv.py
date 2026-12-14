@@ -90,25 +90,15 @@ def main() -> None:
     model_relu._model_init()
 
     model_depth.add(Identity(SHAPE))
-    model_depth.add(
-        Conv2DDepthwise(
-            nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias
-        )
-    )
+    model_depth.add(Conv2DDepthwise(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias))
     model_depth._model_init()
 
     model_point.add(Identity(SHAPE))
-    model_point.add(
-        Conv2DPointwise(
-            nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias
-        )
-    )
+    model_point.add(Conv2DPointwise(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias))
     model_point._model_init()
 
     model_i2c.add(Identity(SHAPE))
-    model_i2c.add(
-        Conv2D(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias)
-    )
+    model_i2c.add(Conv2D(nfilters=CONV_OUT_CHANNELS, filter_shape=CONV_KERNEL_SIZE, use_bias=use_bias))
     model_i2c._model_init()
 
     for name, model in models:

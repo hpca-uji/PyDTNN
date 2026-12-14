@@ -136,9 +136,9 @@ class Conv2DConvGemmLongTestCase(Conv2DConvGemmTestCase):
         if d.b != 1 or d.c != 1:
             x = self.X[: d.b, : d.c, : d.h, : d.w].copy(order="C")
         else:
-            x = np.concatenate(
-                [np.arange(b := (i + 1) * 100, b + d.w, dtype=np.float32) for i in range(d.h)]
-            ).reshape((d.b, d.c, d.h, d.w))
+            x = np.concatenate([np.arange(b := (i + 1) * 100, b + d.w, dtype=np.float32) for i in range(d.h)]).reshape(
+                (d.b, d.c, d.h, d.w)
+            )
 
         weights = self.W[: d.kn, : d.c, : d.kh, : d.kw].copy(order="C")
 

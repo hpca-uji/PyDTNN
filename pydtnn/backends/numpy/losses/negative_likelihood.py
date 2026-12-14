@@ -29,8 +29,7 @@ class NegativeLikelihoodNumpy(NegativeLikelihood[np.ndarray], LossNumpy):
 
         self.tmp_memory_used += int(math.prod(self._argmax_shape) * np.int32().itemsize)
         self.tmp_memory_used += (
-            int(math.prod(self._y_pred_op_shape) + math.prod(self._y_pred_shape))
-            * self.model.dtype.itemsize
+            int(math.prod(self._y_pred_op_shape) + math.prod(self._y_pred_shape)) * self.model.dtype.itemsize
         )
 
         self.memory_used += self.tmp_memory_used
@@ -40,9 +39,7 @@ class NegativeLikelihoodNumpy(NegativeLikelihood[np.ndarray], LossNumpy):
         super()._post_init()
         with self.model.memory:
             self._argmax = self.model.memory.ndarray(self._argmax_shape, dtype=np.dtype(np.int32))
-            self._y_pred_op = self.model.memory.ndarray(
-                self._y_pred_op_shape, dtype=self.model.dtype
-            )
+            self._y_pred_op = self.model.memory.ndarray(self._y_pred_op_shape, dtype=self.model.dtype)
             self._y_pred = self.model.memory.ndarray(self._y_pred_shape, dtype=self.model.dtype)
 
     def compute(self, y_pred: np.ndarray, y_targ: np.ndarray) -> tuple[float, np.ndarray]:

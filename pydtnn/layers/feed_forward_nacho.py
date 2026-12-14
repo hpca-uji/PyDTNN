@@ -21,9 +21,7 @@ class FeedForwardNacho[T: Array](AbstractBlockLayer[T]):
 
     """
 
-    def __init__(
-        self, shape: ArrayShape = (1,), d_ff: int = 256, dropout_rate: float = 0.5
-    ) -> None:
+    def __init__(self, shape: ArrayShape = (1,), d_ff: int = 256, dropout_rate: float = 0.5) -> None:
         """
         Initializes the FeedForward layer.
 

@@ -49,9 +49,7 @@ class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayer
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         """Performs the forward pass by concatenating outputs from multiple paths."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_REPLICATE
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_REPLICATE)
         _x: list[np.ndarray] = [np.zeros((0,), dtype=self.model.dtype, order="C")] * len(self.paths)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         y = self.y[: x.shape[0], :]
@@ -59,15 +57,11 @@ class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayer
         for i, p in enumerate(self.paths):
             x_forward = x[i] if self.num_inputs > 1 else x
             for layer in p:
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD)
                 x_forward = layer.forward(x_forward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             _x[i] = x_forward
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONCAT
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONCAT)
         np.concatenate(_x, axis=self.concat_dim, out=y)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -75,9 +69,7 @@ class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayer
 
     def backward(self, dy: np.ndarray) -> np.ndarray:
         """Performs the backward pass by splitting gradients and propagating through paths."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_SPLIT
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_SPLIT)
         real_batch_size = dy.shape[0]
         self.dx.fill(0)
 
@@ -89,12 +81,8 @@ class ConcatenationBlockNumpy(ConcatenationBlock[np.ndarray], AbstractBlockLayer
             p = self.paths[i]
             dx_backward = dx[i]
             for layer in reversed(p):
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
-                )
-                dx_backward = layer.backward(
-                    np.asarray(dx_backward, dtype=self.model.dtype, order="C")
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
+                dx_backward = layer.backward(np.asarray(dx_backward, dtype=self.model.dtype, order="C"))
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
             self.model.tracer.emit_event(

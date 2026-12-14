@@ -43,9 +43,7 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             #  E.G.: Normal layer has 4 dimensions: NCHW => this layer has 5: [Paths]NCHW
             x_forward = x[i] if self.num_inputs > 1 else x
             for layer in path:
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD)
                 x_forward = layer.forward(x_forward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.x[i, :] = x_forward
@@ -76,9 +74,7 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             path = self.paths[i]
             dx_backward = self.dx[i]
             for layer in reversed(path):
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
                 dx_backward = layer.backward(dx_backward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.dx[i] = dx_backward
@@ -97,9 +93,7 @@ class MultiplicationBlockNumpy(MultiplicationBlock[np.ndarray], AbstractBlockLay
             path = self.paths[i]
             dx_backward = self.dx[i]
             for layer in reversed(path):
-                self.model.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
-                )
+                self.model.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
                 dx_backward = layer.backward(dx_backward)
                 self.model.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             self.dx[i] = dx_backward

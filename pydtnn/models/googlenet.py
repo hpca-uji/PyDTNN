@@ -64,9 +64,7 @@ def googlenet(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
                     [
                         [
                             # 1x1 conv branch
-                            Conv2D(
-                                nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform
-                            ),
+                            Conv2D(nfilters=n1x1, filter_shape=(1, 1), weights_initializer=he_uniform),
                             BatchNormalization(),
                             Relu(),
                         ],

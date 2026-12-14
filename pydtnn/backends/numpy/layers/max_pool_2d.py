@@ -22,7 +22,7 @@ if TYPE_CHECKING:
     import numpy as np  # noqa: TC004 (override typing)
 
 
-type tuple_4D = tuple[int, int, int, int]
+type Tuple4D = tuple[int, int, int, int]
 
 
 class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
@@ -32,7 +32,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         """Initialize the MaxPool2DNumpy layer."""
         super().__init__(*args, **kwargs)
         # The following attribute will be intialized later.
-        self.idx_max: np.ndarray[tuple_4D, np.dtype[np.int32]] = None  # pyright: ignore[reportAttributeAccessIssue]
+        self.idx_max: np.ndarray[Tuple4D, np.dtype[np.int32]] = None  # pyright: ignore[reportAttributeAccessIssue]
         self.y: np.ndarray  # NOTE: Defined and initalized in AbstractPool2DLayerNumpy's init and initialize, respectively
 
     def _model_init(self, prev_shape: ArrayShape, x: np.ndarray) -> None:
@@ -48,9 +48,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         # NOTE: This attribute only stores data, its value before the operation
         # doesn't matter; it's initalized due avoid warnings in
         # "LayerAndActivationBase.export".
-        self._idx_max: np.ndarray[tuple[int, int, int, int], np.dtype[np.int32]] = np.zeros(
-            idx_max_shape, dtype=np.int32
-        )  # pyright: ignore[reportAttributeAccessIssue]
+        self._idx_max: np.ndarray[tuple[int, int, int, int], np.dtype[np.int32]] = np.zeros(idx_max_shape, dtype=np.int32)  # pyright: ignore[reportAttributeAccessIssue]
         self.memory_used += self._idx_max.nbytes
 
     def _fwd_max_pool_nhwc(self, x: np.ndarray, y: np.ndarray) -> None:
@@ -129,9 +127,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         y = self.get_y(x.shape[0])
         self.idx_max = self._idx_max[: x.shape[0], :]
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         self._fwd_max_pool_nhwc(x, y)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         return np.asarray(y, dtype=self.model.dtype, order="C")
@@ -142,9 +138,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         y = self.get_y(x.shape[0])
         self.idx_max = self._idx_max[: x.shape[0], :]
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         self._fwd_max_pool_nchw(x, y)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         return np.asarray(y, dtype=self.model.dtype, order="C")
@@ -155,9 +149,7 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         dx = self.get_dx(dy.shape[0])
         dx.fill(0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         self._bwd_max_pool_nhwc(dx, dy)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         return np.asarray(dx, dtype=self.model.dtype, order="C")
@@ -168,18 +160,14 @@ class MaxPool2DNumpy(MaxPool2D[np.ndarray], AbstractPool2DLayerNumpy):
         dx = self.get_dx(dy.shape[0])
         dx.fill(0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         self._bwd_max_pool_nchw(dx, dy)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         return np.asarray(dx, dtype=self.model.dtype, order="C")
 
     # TEST
 
-    def max_pool(
-        self, x: np.ndarray, y: np.ndarray, idx_maxval: np.ndarray
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def max_pool(self, x: np.ndarray, y: np.ndarray, idx_maxval: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Vectorized max pooling operation for testing purposes."""
         x = np.pad(
             x,

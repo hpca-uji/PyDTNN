@@ -1,16 +1,21 @@
 """Cython-accelerated batch normalization training utilities for PyDTNN."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims, _npDT_2Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDArray2, NDType
 
-def bn_training_fwd_cython[T: _npDT](  # noqa: E302
-    x: _npDT_2Dims[T],
-    y: _npDT_2Dims[T],
-    xn: _npDT_2Dims[T],
-    std: _npDT_1Dims[T],
-    gamma: _npDT_1Dims[T],
-    beta: _npDT_1Dims[T],
-    mean: _npDT_1Dims[T],
-    var: _npDT_1Dims[T],
+__all__ = (
+    "bn_training_bwd_cython",
+    "bn_training_fwd_cython",
+)
+
+def bn_training_fwd_cython[T: NDType](
+    x: NDArray2[T],
+    y: NDArray2[T],
+    xn: NDArray2[T],
+    std: NDArray1[T],
+    gamma: NDArray1[T],
+    beta: NDArray1[T],
+    mean: NDArray1[T],
+    var: NDArray1[T],
     eps: float,
 ) -> None:
     """
@@ -35,14 +40,14 @@ def bn_training_fwd_cython[T: _npDT](  # noqa: E302
 
     """
 
-def bn_training_bwd_cython[T: _npDT](  # noqa: E302
-    dx: _npDT_2Dims[T],
-    dy: _npDT_2Dims[T],
-    xn: _npDT_2Dims[T],
-    std: _npDT_1Dims[T],
-    gamma: _npDT_1Dims[T],
-    dgamma: _npDT_1Dims[T],
-    dbeta: _npDT_1Dims[T],
+def bn_training_bwd_cython[T: NDType](
+    dx: NDArray2[T],
+    dy: NDArray2[T],
+    xn: NDArray2[T],
+    std: NDArray1[T],
+    gamma: NDArray1[T],
+    dgamma: NDArray1[T],
+    dbeta: NDArray1[T],
 ) -> None:
     """
     Performs the backward pass of batch normalization using Cython.

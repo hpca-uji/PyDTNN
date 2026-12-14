@@ -355,9 +355,7 @@ class PMLib:
         """
         self.info(f"Writing data to '{output_string}' file...")
         assert self._pmlib
-        return self._pmlib.pm_print_data_text(
-            output_string.encode("utf-8"), self.counter, self.lines, set_value
-        )
+        return self._pmlib.pm_print_data_text(output_string.encode("utf-8"), self.counter, self.lines, set_value)
 
     @check_pmlib_returned_status
     def finalize_counter(self) -> None:
@@ -388,18 +386,12 @@ class PMLib:
         """
         self._get_counter_data()
         self.counter_start_time, self.counter_end_time = np.ctypeslib.as_array(
-            (ctypes.c_double * 2).from_address(
-                ctypes.addressof(self.counter.measures.contents.timing.contents)
-            )
+            (ctypes.c_double * 2).from_address(ctypes.addressof(self.counter.measures.contents.timing.contents))
         )
-        self.len_lines = (
-            1 if self.counter.aggregate == 1 else self.counter.measures.contents.energy.lines_len
-        )
+        self.len_lines = 1 if self.counter.aggregate == 1 else self.counter.measures.contents.energy.lines_len
         self.len_samples = self.counter.measures.contents.energy.watts_size // self.len_lines
         self.period = (self.counter_end_time - self.counter_start_time) / (self.len_samples - 1)
-        self.times = np.array(
-            [self.counter_start_time + x * self.period for x in range(self.len_samples)]
-        )
+        self.times = np.array([self.counter_start_time + x * self.period for x in range(self.len_samples)])
         self.watts = np.ctypeslib.as_array(
             (ctypes.c_double * self.len_samples * self.len_lines).from_address(
                 ctypes.addressof(self.counter.measures.contents.energy.watts.contents)
@@ -522,22 +514,13 @@ class PMLib:
             # Integrate the energy between start_time and times[next_sample_from_start]
             elapsed_time: float = self.times[next_sample_from_start] - start_time
             if elapsed_time > 0:
-                joules += (
-                    (watts_on_start_time + self.watts[:, next_sample_from_start]) / 2
-                ) * elapsed_time
+                joules += ((watts_on_start_time + self.watts[:, next_sample_from_start]) / 2) * elapsed_time
             # Integrate the energy between times[previous_sample_from_end] and end_time
             elapsed_time = end_time - self.times[previous_sample_from_end]
             if elapsed_time > 0:
-                joules += (
-                    (self.watts[:, previous_sample_from_end] + watts_on_end_time) / 2
-                ) * elapsed_time
+                joules += ((self.watts[:, previous_sample_from_end] + watts_on_end_time) / 2) * elapsed_time
             # Integrate the energy between next_sample_from_start and previous_sample_from_end
             elapsed_time = self.times[previous_sample_from_end] - self.times[next_sample_from_start]
             if elapsed_time > 0:
-                joules += (
-                    np.mean(
-                        self.watts[:, next_sample_from_start : previous_sample_from_end + 1], axis=1
-                    )
-                    * elapsed_time
-                )
+                joules += np.mean(self.watts[:, next_sample_from_start : previous_sample_from_end + 1], axis=1) * elapsed_time
         return joules

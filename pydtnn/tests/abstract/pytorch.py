@@ -90,9 +90,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         torch.manual_seed(0)
 
     @staticmethod
-    def replace_layer_pytorch(
-        module: torch.nn.Module, layer_to_replace: type[torch.nn.Module]
-    ) -> torch.nn.Module | None:
+    def replace_layer_pytorch(module: torch.nn.Module, layer_to_replace: type[torch.nn.Module]) -> torch.nn.Module | None:
         """
         Recursively put desired batch norm in nn.module module.
 
@@ -106,9 +104,7 @@ class PytorchModelTestCaseAbstract(TestCase):
             setattr(
                 module,
                 name,
-                PytorchModelTestCaseAbstract.replace_layer_pytorch(
-                    immediate_child_module, layer_to_replace
-                ),
+                PytorchModelTestCaseAbstract.replace_layer_pytorch(immediate_child_module, layer_to_replace),
             )
 
         # go through all attributes of module nn.module (e.g. network or layer) and put batch norms if present
@@ -127,18 +123,12 @@ class PytorchModelTestCaseAbstract(TestCase):
             # iterate through immediate child modules
             list_children = list(module.named_children())
             for _name, immediate_child_module in list_children:
-                if len(list(immediate_child_module.named_children())) == 0 and hasattr(
-                    immediate_child_module, "inplace"
-                ):
+                if len(list(immediate_child_module.named_children())) == 0 and hasattr(immediate_child_module, "inplace"):
                     if verbose_test():
-                        print(
-                            f"INPLACE (before) -> {immediate_child_module} || {immediate_child_module.inplace=} =="
-                        )
+                        print(f"INPLACE (before) -> {immediate_child_module} || {immediate_child_module.inplace=} ==")
                     immediate_child_module.inplace = False  # pyright: ignore[reportArgumentType] (It's fine)
                     if verbose_test():
-                        print(
-                            f"INPLACE (after) -> {immediate_child_module} || {immediate_child_module.inplace=} =="
-                        )
+                        print(f"INPLACE (after) -> {immediate_child_module} || {immediate_child_module.inplace=} ==")
                 _get_all_layers_pytorch(immediate_child_module)
 
         _get_all_layers_pytorch(torch_model)
@@ -151,9 +141,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         # params = PytorchModelTestCaseAbstract.params
         torch_forward_outputs = list[tuple[torch.nn.Module, torch.Tensor]]()
 
-        def hook(
-            module: torch.nn.Module, args: tuple[Any, ...], output: torch.Tensor
-        ) -> torch.Tensor | None:
+        def hook(module: torch.nn.Module, args: tuple[Any, ...], output: torch.Tensor) -> torch.Tensor | None:
             _output = output.clone()
             # if params.dtype is np.dtype(np.float64):
             #    _output = _output.double()
@@ -189,9 +177,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         # Input.grad <- Layer <- Output.grad
 
         # torch_backward_outputs = list[tuple[torch.nn.Module, tuple[torch.Tensor, ...] | torch.Tensor]]()
-        torch_backward_inputs = list[
-            tuple[torch.nn.Module, tuple[torch.Tensor, ...] | torch.Tensor]
-        ]()
+        torch_backward_inputs = list[tuple[torch.nn.Module, tuple[torch.Tensor, ...] | torch.Tensor]]()
 
         # params = PytorchModelTestCaseAbstract.params
 
@@ -294,17 +280,9 @@ class PytorchModelTestCaseAbstract(TestCase):
             for layer in layers:
                 name = layer.name_with_id
                 match layer:
-                    case (
-                        BatchNormalization()
-                        | Conv2D()
-                        | FC()
-                        | Conv2DDepthwise()
-                        | Conv2DPointwise()
-                    ):
+                    case BatchNormalization() | Conv2D() | FC() | Conv2DDepthwise() | Conv2DPointwise():
                         if verbose_test():
-                            print(
-                                f"number: {i}, {name}, {layer.use_bias=}, grad_vars: {layer.grad_vars.keys()}"
-                            )
+                            print(f"number: {i}, {name}, {layer.use_bias=}, grad_vars: {layer.grad_vars.keys()}")
                         grad_vars = dict[str, np.ndarray | None]()
 
                         for grad_v_key in layer.grad_vars.values():
@@ -365,9 +343,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                     i += 1
                 case _:
                     if verbose_test():
-                        print(
-                            f"number: {i}, layer: {name}, with no parameters: {layer._parameters}"
-                        )
+                        print(f"number: {i}, layer: {name}, with no parameters: {layer._parameters}")
         return layers_parameters
 
     @staticmethod
@@ -383,17 +359,9 @@ class PytorchModelTestCaseAbstract(TestCase):
                 name = layer.name_with_id
 
                 match layer:
-                    case (
-                        BatchNormalization()
-                        | Conv2D()
-                        | FC()
-                        | Conv2DDepthwise()
-                        | Conv2DPointwise()
-                    ):
+                    case BatchNormalization() | Conv2D() | FC() | Conv2DDepthwise() | Conv2DPointwise():
                         if verbose_test():
-                            print(
-                                f"number: {i}, {layer=}, {layer.use_bias=}, grad_vars: {layer.grad_vars.keys()}"
-                            )
+                            print(f"number: {i}, {layer=}, {layer.use_bias=}, grad_vars: {layer.grad_vars.keys()}")
                         parameters = dict[str, np.ndarray | None]()
                         for param_key in layer.grad_vars:
                             param = getattr(layer, param_key)
@@ -536,9 +504,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                 )
             case _:
                 optimizer = None
-                raise NotImplementedError(
-                    f"Not implemented this test for {params.optimizer_name} optimizer."
-                )
+                raise NotImplementedError(f"Not implemented this test for {params.optimizer_name} optimizer.")
         return optimizer
 
     def get_model_pydtnn(self, model_pytorch: PyTorch_Model) -> PyDTNN_Model:
@@ -564,9 +530,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         try:
             model_pydtnn = PyDTNN_Model(**params_dict)
         except LayerError as exc:
-            raise unittest.SkipTest(
-                f"PyDTNN_Model incompatible with {params_dict['dataset_name']}"
-            ) from exc
+            raise unittest.SkipTest(f"PyDTNN_Model incompatible with {params_dict['dataset_name']}") from exc
 
         if verbose_test():
             print(model_pytorch)
@@ -584,9 +548,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         model_pydtnn.mode = ModelMode.TRAIN
         return model_pydtnn
 
-    def do_torch_model_forward_pass(
-        self, torch_model: PyTorch_Model, x0: torch.Tensor
-    ) -> torch.Tensor:
+    def do_torch_model_forward_pass(self, torch_model: PyTorch_Model, x0: torch.Tensor) -> torch.Tensor:
         """
         Performs a forward pass for the PyTorch model.
 
@@ -644,9 +606,7 @@ class PytorchModelTestCaseAbstract(TestCase):
             print("End 'do_pydtnn_model_forward_pass'")
         return x1, x_to_compare
 
-    def do_pytorch_model_loss(
-        self, loss_func: torch.nn.modules.loss._Loss, x: torch.Tensor, y: torch.Tensor
-    ) -> torch.Tensor:
+    def do_pytorch_model_loss(self, loss_func: torch.nn.modules.loss._Loss, x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
         """Method execute the pytorch's loss"""
         loss: torch.Tensor = loss_func(x, y)
         return loss
@@ -668,9 +628,7 @@ class PytorchModelTestCaseAbstract(TestCase):
             f"[ROUND {round}] Both values are not close: {_loss_torch=} =/=  {_loss_pydtnn=}"
         )
 
-    def do_pytorch_model_backward_pass(
-        self, _torch_model: PyTorch_Model, loss: torch.Tensor
-    ) -> None:
+    def do_pytorch_model_backward_pass(self, _torch_model: PyTorch_Model, loss: torch.Tensor) -> None:
         """
         Performs a backward pass for PyTorch
 
@@ -686,9 +644,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         with warnings.catch_warnings(action="ignore"):
             loss.backward()
 
-    def do_pydtnn_model_backward_pass(
-        self, pydtnn_model: PyDTNN_Model, dx: Array
-    ) -> list[tuple[Layerable, Array]]:
+    def do_pydtnn_model_backward_pass(self, pydtnn_model: PyDTNN_Model, dx: Array) -> list[tuple[Layerable, Array]]:
         """
         Performs a backward pass for PyDTNN's Model.
 
@@ -727,9 +683,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                             assert isinstance(dx_base, np.ndarray)
                             dx_to_split: np.ndarray = dx_base.copy()
 
-                        dx_splitted = np.split(
-                            dx_to_split, layer.idx_co[:-1], axis=layer.concat_dim
-                        )[i]
+                        dx_splitted = np.split(dx_to_split, layer.idx_co[:-1], axis=layer.concat_dim)[i]
 
                         if self.params.device == "cuda":
                             # NOTE: Moving the values back to GPU.
@@ -762,9 +716,7 @@ class PytorchModelTestCaseAbstract(TestCase):
 
         return dx_to_compare
 
-    def do_pytorch_model_optimizer_pass(
-        self, _torch_model: PyTorch_Model, optimizer: torch.optim.Optimizer
-    ) -> None:
+    def do_pytorch_model_optimizer_pass(self, _torch_model: PyTorch_Model, optimizer: torch.optim.Optimizer) -> None:
         """
         Execute the PyTorch's optimizer.
 
@@ -827,9 +779,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                 f" doesn't have the same number of elements ({pytorch_values.size=} != {pydtnn_values.size=})",
             )
             self.assertTrue(
-                np.allclose(
-                    pytorch_values.flatten(), pydtnn_values.flatten(), rtol=rtol, atol=atol
-                ),
+                np.allclose(pytorch_values.flatten(), pydtnn_values.flatten(), rtol=rtol, atol=atol),
                 f"[Round: {round}] {message} result from layers {pydtnn_layer.name_with_id} and "
                 f" {torch_layer} differ [layer: {i}] ({self.print_stats(pytorch_values, pydtnn_values, rtol, atol)})",
             )
@@ -916,10 +866,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                         f"({torch_grad.size=} =/= {pydtnn_grad.size=})"
                     )
 
-                    if (
-                        torch_grad.shape != pydtnn_grad.shape
-                        and torch_grad.T.shape == pydtnn_grad.shape
-                    ):
+                    if torch_grad.shape != pydtnn_grad.shape and torch_grad.T.shape == pydtnn_grad.shape:
                         if verbose_test():
                             print(
                                 f"[ROUND {round}] The layer's values are transposed on this layer "
@@ -928,17 +875,13 @@ class PytorchModelTestCaseAbstract(TestCase):
                         torch_grad = torch_grad.T
 
                     rtol, atol = self.get_tolerance(pydtnn_layer)
-                    assert np.isclose(
-                        torch_grad.flatten(), pydtnn_grad.flatten(), rtol=rtol, atol=atol
-                    ).all(), (
+                    assert np.isclose(torch_grad.flatten(), pydtnn_grad.flatten(), rtol=rtol, atol=atol).all(), (
                         f"[ROUND {round}] Both values of {pydtnn_layer.name_with_id}'s {grad_var_k} are not close enough: "
                         f"{torch_grad.flatten()=}\n{pydtnn_grad.flatten()=}"
                         f"({self.print_stats(torch_grad, pydtnn_grad, rtol, atol)})"
                     )
 
-    def compare_grad_vars(
-        self, torch_model: PyTorch_Model, pydtnn_model: PyDTNN_Model, round: int
-    ) -> None:
+    def compare_grad_vars(self, torch_model: PyTorch_Model, pydtnn_model: PyDTNN_Model, round: int) -> None:
         """Method to comparte PyTorch 'parameters.grad' and PyDTNN grad vars's values"""
 
         if verbose_test():
@@ -948,9 +891,7 @@ class PytorchModelTestCaseAbstract(TestCase):
         pydtnn_gradients = self.get_pydtnn_grad_vars_values(pydtnn_model)
         self._compare_grad_vars(torch_gradients, pydtnn_gradients, round)
 
-    def compare_optimizer_parameters(
-        self, torch_model: PyTorch_Model, pydtnn_model: PyDTNN_Model, round: int
-    ) -> None:
+    def compare_optimizer_parameters(self, torch_model: PyTorch_Model, pydtnn_model: PyDTNN_Model, round: int) -> None:
         """Method to comparte PyTorch 'parameters.grad' and PyDTNN grad vars's values"""
 
         if verbose_test():
@@ -995,10 +936,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                         f"same size: ({torch_param.size=} =/= {pydtnn_param.size=})"
                     )
 
-                    if (
-                        torch_param.shape != pydtnn_param.shape
-                        and torch_param.T.shape == pydtnn_param.shape
-                    ):
+                    if torch_param.shape != pydtnn_param.shape and torch_param.T.shape == pydtnn_param.shape:
                         if verbose_test():
                             print(
                                 f"[ROUND {round}] The layer's values are transposed on this layer "
@@ -1007,9 +945,7 @@ class PytorchModelTestCaseAbstract(TestCase):
                         torch_param = torch_param.T
 
                     rtol, atol = self.get_tolerance(pydtnn_layer)
-                    assert np.isclose(
-                        torch_param.flatten(), pydtnn_param.flatten(), rtol=rtol, atol=atol
-                    ).all(), (
+                    assert np.isclose(torch_param.flatten(), pydtnn_param.flatten(), rtol=rtol, atol=atol).all(), (
                         f'[ROUND {round}]  Both values of {pydtnn_layer.name_with_id}\'s "{var_key}" are not close enough: '
                         f"{torch_param=}\n{pydtnn_param=}"
                         f"({self.print_stats(torch_param, pydtnn_param, rtol, atol)})"
@@ -1065,9 +1001,7 @@ class PytorchModelTestCaseAbstract(TestCase):
             x_pydtnn_base: np.ndarray = np.asarray(
                 rand.random((params.batch_size, *input_shape)), dtype=params.dtype, order="C"
             )
-            y_pydtnn_base: np.ndarray = np.ones(
-                (params.batch_size, *model_pydtnn.output_shape), dtype=params.dtype
-            )
+            y_pydtnn_base: np.ndarray = np.ones((params.batch_size, *model_pydtnn.output_shape), dtype=params.dtype)
 
             x_torch = torch.from_numpy(x_pydtnn_base.copy())
             if params.dtype is np.dtype(np.float64):
@@ -1077,9 +1011,9 @@ class PytorchModelTestCaseAbstract(TestCase):
             x_torch.requires_grad_(True)
             x_torch = x_torch.to(torch.device(params.device))
 
-            y_torch = (
-                torch.from_numpy(self.target_pydtnn2torch_format(y_pydtnn_base).copy()).long()
-            ).to(torch.device(params.device))
+            y_torch = (torch.from_numpy(self.target_pydtnn2torch_format(y_pydtnn_base).copy()).long()).to(
+                torch.device(params.device)
+            )
 
             input_layer = model_pydtnn.layers[0]
             # assert isinstance(input_layer, Identity)
@@ -1101,9 +1035,7 @@ class PytorchModelTestCaseAbstract(TestCase):
 
             # --- LOSS ---
             loss_torch = self.do_pytorch_model_loss(loss_func_torch, x_torch, y_torch)
-            _loss_pydtnn, dx_pydtnn = self.do_pydtnn_model_loss(
-                model_pydtnn, x_pydtnn[-1], y_pydtnn
-            )
+            _loss_pydtnn, dx_pydtnn = self.do_pydtnn_model_loss(model_pydtnn, x_pydtnn[-1], y_pydtnn)
             self.compare_loss(loss_torch, _loss_pydtnn, round=i)
 
             # --- BACKWARD ---

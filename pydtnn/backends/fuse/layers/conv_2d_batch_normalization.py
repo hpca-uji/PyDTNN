@@ -24,12 +24,10 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
-class Conv2DBatchNormalizationFuse(
-    LayerFuse, Conv2D[np.ndarray], BatchNormalization[np.ndarray], AbstractConv2DStandardNumpy
-):
+class Conv2DBatchNormalizationFuse(LayerFuse, Conv2D[np.ndarray], BatchNormalization[np.ndarray], AbstractConv2DStandardNumpy):
     """Numpy-based implementation of fused 2D Convolution and Batch Normalization."""
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -50,9 +48,7 @@ class Conv2DBatchNormalizationFuse(
         """Initializes the layer parameters and selects the appropriate forward pass implementation."""
         super()._model_init(prev_shape, x)
 
-        self.inv_std = BatchNormalizationNumpy.get_inv_std(
-            self.running_var, self.epsilon, self.model.dtype
-        )
+        self.inv_std = BatchNormalizationNumpy.get_inv_std(self.running_var, self.epsilon, self.model.dtype)
         self.memory_used += self.inv_std.nbytes
 
         self.forward = {
@@ -64,9 +60,7 @@ class Conv2DBatchNormalizationFuse(
 
     def _forward_nchw_cw(self, x: np.ndarray) -> np.ndarray:
         """Performs the forward pass using Winograd convolution fused with Batch Normalization (NCHW)."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         y: np.ndarray = self.cw.conv_winograd_nchw(
             self.conv_2d.weights,
             x,
@@ -90,9 +84,7 @@ class Conv2DBatchNormalizationFuse(
 
     def _forward_nchw_cg(self, x: np.ndarray) -> np.ndarray:
         """Performs the forward pass using GEMM-based convolution fused with Batch Normalization (NCHW)."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         res: np.ndarray = self.cg.conv_gemm_nchw(
             self.conv_2d.weights,
             x,
@@ -114,9 +106,7 @@ class Conv2DBatchNormalizationFuse(
 
     def _forward_nhwc_cg(self, x: np.ndarray) -> np.ndarray:
         """Performs the forward pass using GEMM-based convolution fused with Batch Normalization (NHWC)."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         res: np.ndarray = self.cg.conv_gemm_nhwc(
             self.conv_2d.weights,
             x,

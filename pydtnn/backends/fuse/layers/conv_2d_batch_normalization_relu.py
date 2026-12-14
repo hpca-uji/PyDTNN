@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class Conv2DBatchNormalizationReluFuse(
@@ -49,9 +49,7 @@ class Conv2DBatchNormalizationReluFuse(
         """Initializes layer parameters and selects the appropriate forward pass implementation."""
         super()._model_init(prev_shape, x)
 
-        self.inv_std = BatchNormalizationNumpy.get_inv_std(
-            self.running_var, self.epsilon, self.model.dtype
-        )
+        self.inv_std = BatchNormalizationNumpy.get_inv_std(self.running_var, self.epsilon, self.model.dtype)
         self.memory_used += self.inv_std.nbytes
 
         self.forward = {
@@ -63,9 +61,7 @@ class Conv2DBatchNormalizationReluFuse(
 
     def _forward_nchw_cw(self, x: np.ndarray) -> np.ndarray:
         """Version of the forward function that uses the convWinograd + BatchNorm + Relu"""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         y: np.ndarray = self.cw.conv_winograd_nchw(
             self.conv_2d.weights,
             x,
@@ -89,9 +85,7 @@ class Conv2DBatchNormalizationReluFuse(
 
     def _forward_nchw_cg(self, x: np.ndarray) -> np.ndarray:
         """Version of the forward function that uses the convGemm + BatchNorm + Relu"""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         res: np.ndarray = self.cg.conv_gemm_nchw(
             self.conv_2d.weights,
             x,
@@ -113,9 +107,7 @@ class Conv2DBatchNormalizationReluFuse(
 
     def _forward_nhwc_cg(self, x: np.ndarray) -> np.ndarray:
         """Version of the forward function that uses the convGemm + BatchNorm + Relu"""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         res: np.ndarray = self.cg.conv_gemm_nhwc(
             self.conv_2d.weights,
             x,

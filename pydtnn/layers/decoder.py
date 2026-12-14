@@ -30,16 +30,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):
         mask: T | None = None,
         shape: ArrayShape = ()
     ) -> None:
-        """
-        Initializes the Encoder layer with specified hyperparameters.
-
-        Args:
-            embedl (int): Dimension of the input embeddings.
-            dim_keys (int): Dimension of the key/query vectors.
-            dim_feed_forward (int): Dimension of the feed-forward network.
-            heads (int): Number of attention heads.
-
-        """
+        """Initializes the Encoder layer with specified hyperparameters"""
         self.encoder_y: T = encoder_y
         self.embedl: int = embedl
         self.heads: int = heads
@@ -85,9 +76,10 @@ class Decoder[T: Array](AbstractBlockLayer[T]):
 
     def set_prev_output(self, prev_output: T) -> None:
         """Set the value of the previous output"""
-        self.prev_output = prev_output
+        self.prev_output = prev_output.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     def forward(self, x: T) -> T:
+        """Perform the forward pass of the layer"""
         multihead_section = self.paths[0]
         encoder_section = self.paths[1]
 
@@ -107,6 +99,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):
         return y  # pyright: ignore[reportPossiblyUnboundVariable]
 
     def backward(self, dy: T) -> T:
+        """Perform the backward pass of the layer"""
         # From the end to the 2nd Multi-Head Attention.
         dx_encoder = dy
         for layer in reversed(self.paths[1]):

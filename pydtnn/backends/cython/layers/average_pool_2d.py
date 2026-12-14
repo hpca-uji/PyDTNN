@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
@@ -125,12 +125,8 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
 
     def _forward_nhwc_i2c(self, x: np.ndarray) -> np.ndarray:
         """Perform forward pass in NHWC format using im2row transformation."""
-        x_rows: np.ndarray = np.zeros(
-            (x.shape[0] * self.ci * self.ho * self.wo, self.kh * self.kw), dtype=self.model.dtype
-        )
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        x_rows: np.ndarray = np.zeros((x.shape[0] * self.ci * self.ho * self.wo, self.kh * self.kw), dtype=self.model.dtype)
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         im2row_1ch_nhwc_cython(
             x,
             x_rows,
@@ -147,20 +143,14 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
         )
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         y: np.ndarray = np.mean(x_rows, axis=1, dtype=self.model.dtype)
-        return np.asarray(
-            y.reshape((-1, self.ho, self.wo, self.co)), dtype=self.model.dtype, order="C"
-        )
+        return np.asarray(y.reshape((-1, self.ho, self.wo, self.co)), dtype=self.model.dtype, order="C")
 
     def _forward_nchw_i2c(self, x: np.ndarray) -> np.ndarray:
         """Perform forward pass in NCHW format using im2col transformation."""
         n, c, _, _ = x.shape
-        x_cols: np.ndarray = np.zeros(
-            (self.kh * self.kw, n * c * self.ho * self.wo), dtype=self.model.dtype
-        )
+        x_cols: np.ndarray = np.zeros((self.kh * self.kw, n * c * self.ho * self.wo), dtype=self.model.dtype)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         im2col_1ch_nchw_cython(
             x,
             x_cols,
@@ -177,9 +167,7 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
         )
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         y: np.ndarray = np.mean(x_cols, axis=1, dtype=self.model.dtype)
-        return np.asarray(
-            y.reshape((-1, self.co, self.ho, self.wo)), dtype=self.model.dtype, order="C"
-        )
+        return np.asarray(y.reshape((-1, self.co, self.ho, self.wo)), dtype=self.model.dtype, order="C")
 
     def _backward_nhwc_i2c(self, dy: np.ndarray) -> np.ndarray:
         """Perform backward pass in NHWC format using row2im transformation."""
@@ -190,9 +178,7 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
         )
         dx: np.ndarray = np.zeros_like(dy, dtype=self.model.dtype)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         row2im_1ch_nhwc_cython(
             dy_rows,
             dx,
@@ -212,9 +198,7 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
             self.wdilation,
         )
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
-        return np.asarray(
-            dx.reshape((-1, self.hi, self.wi, self.ci)), dtype=self.model.dtype, order="C"
-        )
+        return np.asarray(dx.reshape((-1, self.hi, self.wi, self.ci)), dtype=self.model.dtype, order="C")
 
     def _backward_nchw_i2c(self, dy: np.ndarray) -> np.ndarray:
         """Perform backward pass in NCHW format using col2im transformation."""
@@ -223,9 +207,7 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
         dy_cols: np.ndarray = np.asarray(dy_cols, dtype=self.model.dtype, order="C")
         dx: np.ndarray = np.zeros((dy.shape[0], self.hi, self.wi, self.ci), dtype=self.model.dtype)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         col2im_1ch_nchw_cython(
             dy_cols,
             dx,
@@ -245,6 +227,4 @@ class AveragePool2DCython(AveragePool2DNumpy, AbstractPool2DLayerCython):
             self.wdilation,
         )
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
-        return np.asarray(
-            dx.reshape((-1, self.ci, self.hi, self.wi)), dtype=self.model.dtype, order="C"
-        )
+        return np.asarray(dx.reshape((-1, self.ci, self.hi, self.wi)), dtype=self.model.dtype, order="C")

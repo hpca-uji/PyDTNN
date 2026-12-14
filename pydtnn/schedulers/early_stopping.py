@@ -58,9 +58,7 @@ class EarlyStopping(SchedulerWithLossOrMetric):
 
         return props
 
-    def on_epoch_end(
-        self, train_loss_or_metrics: np.ndarray, val_loss_or_metrics: np.ndarray
-    ) -> None:
+    def on_epoch_end(self, train_loss_or_metrics: np.ndarray, val_loss_or_metrics: np.ndarray) -> None:
         """
         Check if the monitored metric has improved at the end of an epoch.
 
@@ -86,9 +84,7 @@ class EarlyStopping(SchedulerWithLossOrMetric):
             # Restore weights + bias
             assert self.best_weights_filename
             self.model.load_model_state(self.best_weights_filename)
-            logger.info(
-                f"Metric '{self.loss_or_metric}' did not improve for {self.patience} epochs, stop training."
-            )
+            logger.info(f"Metric '{self.loss_or_metric}' did not improve for {self.patience} epochs, stop training.")
         # else: do nothing.
 
     @classmethod

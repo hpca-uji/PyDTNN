@@ -61,12 +61,8 @@ class Conv2DPycuda(AbstractConv2DPycuda):
 
         # Convolution params
         conv_mode = cudnn.cudnnConvolutionMode["CUDNN_CROSS_CORRELATION"]
-        self.fwd_algo = cudnn.cudnnConvolutionFwdAlgo[
-            "CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM"
-        ]
-        self.bwd_dw_algo = cudnn.cudnnConvolutionBwdFilterAlgo[
-            "CUDNN_CONVOLUTION_BWD_FILTER_ALGO_1"
-        ]
+        self.fwd_algo = cudnn.cudnnConvolutionFwdAlgo["CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM"]
+        self.bwd_dw_algo = cudnn.cudnnConvolutionBwdFilterAlgo["CUDNN_CONVOLUTION_BWD_FILTER_ALGO_1"]
         self.bwd_dx_algo = cudnn.cudnnConvolutionBwdDataAlgo["CUDNN_CONVOLUTION_BWD_DATA_ALGO_1"]
 
         # Create convolution descriptor
@@ -93,9 +89,7 @@ class Conv2DPycuda(AbstractConv2DPycuda):
         cudnn.cudnnSetConvolutionMathType(self.conv_desc, math_type)
 
         # Get output dimensions
-        _, _, _ho, _wo = cudnn.cudnnGetConvolution2dForwardOutputDim(
-            self.conv_desc, self.x.desc, self.weights.desc
-        )
+        _, _, _ho, _wo = cudnn.cudnnGetConvolution2dForwardOutputDim(self.conv_desc, self.x.desc, self.weights.desc)
         assert self.ho == _ho and self.wo == _wo, "cuDNN output sizes differ from expected ones!"
 
         # Set to 20 the number of requested algorithms for use_cudnn_auto_conv_algo
@@ -181,9 +175,7 @@ class Conv2DPycuda(AbstractConv2DPycuda):
         """Perform forward pass using cuDNN convolution."""
         alpha, beta = 1.0, 0.0
         # Compute a' = x x weights
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         cudnn.cudnnConvolutionForward(
             self.model.cudnn_handle,
             alpha,
@@ -223,9 +215,7 @@ class Conv2DPycuda(AbstractConv2DPycuda):
     def _backward_standard(self, dy: TensorArray) -> TensorArray:
         """Perform backward pass using cuDNN convolution gradients."""
         alpha, beta = 1.0, 0.0
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DW
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DW)
         # Compute dw
         cudnn.cudnnConvolutionBackwardFilter(
             self.model.cudnn_handle,
@@ -261,9 +251,7 @@ class Conv2DPycuda(AbstractConv2DPycuda):
             )
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         # Compute dx
         cudnn.cudnnConvolutionBackwardData(
             self.model.cudnn_handle,

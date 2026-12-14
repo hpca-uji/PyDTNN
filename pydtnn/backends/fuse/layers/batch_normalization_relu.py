@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class BatchNormalizationReluFuse(LayerFuse, BatchNormalizationNumpy):
@@ -35,16 +35,12 @@ class BatchNormalizationReluFuse(LayerFuse, BatchNormalizationNumpy):
         """Initializes layer parameters and precomputes inverse standard deviation."""
         super()._model_init(prev_shape, x)
 
-        self.inv_std = BatchNormalizationNumpy.get_inv_std(
-            self.running_var, self.epsilon, self.model.dtype
-        )
+        self.inv_std = BatchNormalizationNumpy.get_inv_std(self.running_var, self.epsilon, self.model.dtype)
 
         # NOTE: This attribute only stores data, its value before the operation
         # doesn't matter; it's initalized due avoid warnings in
         # "LayerAndActivationBase.export".
-        self.y: np.ndarray = np.zeros(
-            shape=(self.model.batch_size, *self.shape), dtype=self.model.dtype
-        )
+        self.y: np.ndarray = np.zeros(shape=(self.model.batch_size, *self.shape), dtype=self.model.dtype)
         self.forward = self._forward
         self.backward = self._backward
 

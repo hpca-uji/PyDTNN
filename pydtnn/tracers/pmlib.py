@@ -61,9 +61,7 @@ class PmlibTracer(SimpleTracer):
             self.pmlib.create_counter(self.pmlib_device)
             self.pmlib.start_counter()
 
-    def _emit_event(
-        self, evt_type_val: int, evt_val: int, stream: StreamType | None = None
-    ) -> None:
+    def _emit_event(self, evt_type_val: int, evt_val: int, stream: StreamType | None = None) -> None:
         """
         Records the start or end time of an event for power calculation.
 
@@ -114,13 +112,9 @@ class PmlibTracer(SimpleTracer):
         intermediate_samples = 0
         for start_time, end_time in self.times[event_type_value][event_value]:
             joules += self.pmlib.get_joules(start_time, end_time)
-            intermediate_samples += self.pmlib.get_number_of_intermediate_samples(
-                start_time, end_time
-            )
+            intermediate_samples += self.pmlib.get_number_of_intermediate_samples(start_time, end_time)
         if len(self.times[event_type_value][event_value]) > 0:
-            intermediate_samples = intermediate_samples / len(
-                self.times[event_type_value][event_value]
-            )
+            intermediate_samples = intermediate_samples / len(self.times[event_type_value][event_value])
         output += ";".join([f"{x}" for x in joules])
         return output + f";{intermediate_samples}"
 
@@ -143,8 +137,6 @@ class PmlibTracer(SimpleTracer):
                 elapsed_times = self.pmlib.times - self.pmlib.times[0]
                 assert isinstance(elapsed_times, np.ndarray)
                 assert self.pmlib.watts
-                elapsed_times_watts = np.concatenate(
-                    (elapsed_times.reshape(1, -1), self.pmlib.watts)
-                ).transpose()
+                elapsed_times_watts = np.concatenate((elapsed_times.reshape(1, -1), self.pmlib.watts)).transpose()
                 f.writelines(";".join(f"{x}" for x in row) + "\n" for row in elapsed_times_watts)
             self.pmlib.finalize_counter()

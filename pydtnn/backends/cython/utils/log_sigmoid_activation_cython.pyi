@@ -1,8 +1,13 @@
 """Cython-accelerated logarithmic activation function utilities for PyDTNN."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDType
 
-def log_sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None:  # noqa: E302
+__all__ = (
+    "log_sigmoid_bwd_cython",
+    "log_sigmoid_fwd_cython",
+)
+
+def log_sigmoid_fwd_cython[T: NDType](x: NDArray1[T], y: NDArray1[T]) -> None:
     """
     Computes the forward pass of the log sigmoid activation function.
 
@@ -14,9 +19,7 @@ def log_sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> No
 
     """
 
-def log_sigmoid_bwd_cython[T: _npDT](
-    dy: _npDT_1Dims[T], dx: _npDT_1Dims[T], y: _npDT_1Dims[T]
-) -> None:  # noqa: E302
+def log_sigmoid_bwd_cython[T: NDType](dy: NDArray1[T], dx: NDArray1[T], y: NDArray1[T]) -> None:
     """
     Computes the backward pass of the log sigmoid activation function.
 

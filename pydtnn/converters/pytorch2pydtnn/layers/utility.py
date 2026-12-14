@@ -1,8 +1,8 @@
-"""This module provides utilities for converting PyTorch convolutional layers to their PyDTNN equivalents."""
+"""Provides utilities for converting PyTorch convolutional layers to their PyDTNN equivalents."""
 
 from typing import Any
 
-import pydtnn.converters.pytorch2pydtnn.utils as cm
+import pydtnn.converters.pytorch2pydtnn.const as cm
 from pydtnn.layers.flatten import Flatten as Flatten_PyDTNN
 from pydtnn.layers.identity import Identity as Identity_PyDTNN
 

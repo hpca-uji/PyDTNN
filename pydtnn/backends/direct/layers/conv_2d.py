@@ -90,9 +90,7 @@ class Conv2DDirect(Conv2DNumpy, AbstractConv2DDirect):
     def _forward_cd(self, x: np.ndarray, n: int = 0) -> np.ndarray:
         """Execute the forward pass using the convDirect library."""
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVDIRECT
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVDIRECT)
         y = self.cd[n].conv_direct(
             np.asarray(self.weights, dtype=self.model.dtype),
             x,

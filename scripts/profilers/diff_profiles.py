@@ -115,9 +115,7 @@ def do_diff() -> None:
         for row in table:
             print(
                 "  ".join(
-                    str(value).rjust(widths[i])
-                    if i < len(headers) - 1
-                    else str(value).ljust(widths[i])
+                    str(value).rjust(widths[i]) if i < len(headers) - 1 else str(value).ljust(widths[i])
                     for i, value in enumerate(row)
                 )
             )

@@ -87,15 +87,13 @@ class ChestXRay(Dataset):
     30216f59778f259db91d77bcd3d0495c8fce88ef images_10.tar.gz https://nihcc.box.com/shared/static/l6nilvfa9cg3s28tqv1qc1olm3gnz54p.gz
     97985118ba36f18c27d62371d28c1698478cecfa images_11.tar.gz https://nihcc.box.com/shared/static/hhq8fkdgvcari67vfhs7ppg2w6ni4jze.gz
     cb2865369f434a9deea11e2d5222b8472890681b images_12.tar.gz https://nihcc.box.com/shared/static/ioqwiy20ihqwyr8pf4c24eazhh281pbu.gz
-    """  # noqa: E501
+    """
 
     # z-score
     normal_offset: float = -0.509
     normal_scale: float = +4.002
 
-    def __init__(
-        self, model: Model, force_test_as_validation: bool = False, debug: bool = False
-    ) -> None:
+    def __init__(self, model: Model, force_test_as_validation: bool = False, debug: bool = False) -> None:
         """
         Initializes the ChestXRay dataset.
 
@@ -134,9 +132,7 @@ class ChestXRay(Dataset):
 
     def _model_init(self) -> None:
         """Initializes the dataset by parsing metadata and mapping images to archives."""
-        self._xy_filenames: list[list[tuple[str, Class]]] = [
-            [("", np.empty((0,)))] for _ in Dataset.Part
-        ]
+        self._xy_filenames: list[list[tuple[str, Class]]] = [[("", np.empty((0,)))] for _ in Dataset.Part]
         self.files = Path(self.model.dataset_path)
         csv = self.files.joinpath("Data_Entry_2017_v2020.csv")
         train = self.files.joinpath("train_val_list.txt").read_text().splitlines()
@@ -146,22 +142,16 @@ class ChestXRay(Dataset):
         output_shape = len(set(chain.from_iterable(self._dict_images_labels.values())))
 
         if output_shape != OUTPUT_SHAPE[0]:
-            raise ValueError(
-                f"Mismatch class shape (got: {output_shape}, expect: {OUTPUT_SHAPE[0]})"
-            )
+            raise ValueError(f"Mismatch class shape (got: {output_shape}, expect: {OUTPUT_SHAPE[0]})")
 
         if len(train) != TRAIN_NSAMPLES:
-            raise ValueError(
-                f"Mismatch train samples (got: {len(train)}, expect: {TRAIN_NSAMPLES})"
-            )
+            raise ValueError(f"Mismatch train samples (got: {len(train)}, expect: {TRAIN_NSAMPLES})")
 
         if len(test) != TEST_NSAMPLES:
             raise ValueError(f"Mismatch train samples (got: {len(test)}, expect: {TEST_NSAMPLES})")
 
         # Getting the labels and equivalence class - label
-        labels = sorted(
-            {elem for list_elems in self._dict_images_labels.values() for elem in list_elems}
-        )
+        labels = sorted({elem for list_elems in self._dict_images_labels.values() for elem in list_elems})
         self.labels2classes = {labels[_class]: _class for _class in range(len(labels))}
 
         # Get image map
@@ -174,12 +164,8 @@ class ChestXRay(Dataset):
                     self._src_filename[member.name] = str(gz)
 
         # Format: 'datasets/chestxray/images_06.tar.gz', 'images/00011575_000.png'
-        self._xy_filenames[Dataset.Part.TRAIN] = [
-            (f"images/{name}", self._get_labels(name)) for name in train
-        ]
-        self._xy_filenames[Dataset.Part.TEST] = [
-            (f"images/{name}", self._get_labels(name)) for name in test
-        ]
+        self._xy_filenames[Dataset.Part.TRAIN] = [(f"images/{name}", self._get_labels(name)) for name in train]
+        self._xy_filenames[Dataset.Part.TEST] = [(f"images/{name}", self._get_labels(name)) for name in test]
 
         class_total = 0
         num_classes = OUTPUT_SHAPE[0]
@@ -196,9 +182,7 @@ class ChestXRay(Dataset):
         self.model.random.shuffle(self._xy_filenames[Dataset.Part.TRAIN])
 
         self._xy_filenames[Dataset.Part.VAL] = (
-            self._xy_filenames[Dataset.Part.TEST]
-            if self.model.test_as_validation
-            else self._xy_filenames[Dataset.Part.TRAIN]
+            self._xy_filenames[Dataset.Part.TEST] if self.model.test_as_validation else self._xy_filenames[Dataset.Part.TRAIN]
         )
 
     def _data_generator(self, part: Dataset.Part) -> Generator[tuple[np.ndarray, np.ndarray]]:

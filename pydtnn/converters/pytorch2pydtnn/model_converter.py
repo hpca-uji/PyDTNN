@@ -95,9 +95,7 @@ def extract_layers_relations(
             # Case: When it is a call to a function with a keyword. Example: "cat =
             # torch.concatenate([var], axis = 1)"
             output_var = operation.pop(0)
-            operation = "=".join(
-                operation
-            )  # The spaces are removed to make easier a following step.
+            operation = "=".join(operation)  # The spaces are removed to make easier a following step.
         else:
             # Normal case. Example: conv1 = self.conv1(x) ==> operation = [conv1, self.conv1(x)]
             output_var, operation = operation
@@ -112,12 +110,8 @@ def extract_layers_relations(
             # 'self.avgpool(features_36)'
             if any(model_layer_req in part for part in operation):
                 # Case: 'getattr(self.layer1, "2").bn1(layer1_2_conv1)'
-                args = operation.pop().replace(
-                    parameter_ending, ""
-                )  # [function, ...n..., function], args
-                operation = parameters_begining.join(
-                    operation
-                )  # Reasembling the operation without the arguments.
+                args = operation.pop().replace(parameter_ending, "")  # [function, ...n..., function], args
+                operation = parameters_begining.join(operation)  # Reasembling the operation without the arguments.
                 operation = operation.replace(model_layer_req, model_funct_arg_name)
                 func = eval(operation)  # Getting the layer object.
             else:
@@ -142,9 +136,7 @@ def extract_layers_relations(
                     # "torchvision_models_googlenet_GoogLeNetOutputs": The output is a tuple.
                 for pattern in patterns:
                     if pattern in operation:
-                        func = operation.replace(
-                            pattern, ""
-                        )  # operation = "adaptive_avg_pool2d" | "cat"
+                        func = operation.replace(pattern, "")  # operation = "adaptive_avg_pool2d" | "cat"
                         break
                     # else: Never happens. One (and only one) of the patterns *must* be in operation
         else:
@@ -153,9 +145,7 @@ def extract_layers_relations(
             #   Also it is asumed that there will be only one operator.
             operation = operation[0].split(operation_separator)
             op = operation.pop(1)  # '0:layer1_2_bn3, 1:+, 2:layer1_1_relu_2
-            args = "".join(
-                [list_start, list_separator.join(operation), list_end]
-            )  # '[layer1_2_bn3, layer1_1_relu_2]'
+            args = "".join([list_start, list_separator.join(operation), list_end])  # '[layer1_2_bn3, layer1_1_relu_2]'
             # args now has the same format as other functions.
             func = cm.switch_operation_symbols(op)
         relations_dic[output_var] = (func, args)
@@ -164,9 +154,7 @@ def extract_layers_relations(
     return relations_dic
 
 
-def convert_layers(
-    input_shape: ArrayShape, layers: dict[str, tuple[str | torch.nn.Module, str]]
-) -> list[Layerable]:
+def convert_layers(input_shape: ArrayShape, layers: dict[str, tuple[str | torch.nn.Module, str]]) -> list[Layerable]:
     """
     Converts PyTorch layers to PyDTNN layers and maps weights/biases.
 
@@ -210,9 +198,7 @@ def convert_layers(
             name = layer._get_name()
 
             # From "vars(layer)" it is possible to get all the information necessary from PyTorch in a dictionary.
-            args = {
-                cm.ARGUMENTS: vars(layer)
-            }  # NOTE: In this context, params are the input layers.
+            args = {cm.ARGUMENTS: vars(layer)}  # NOTE: In this context, params are the input layers.
             if is_the_first_layer:
                 args[cm.SHAPE] = {cm.SHAPE: input_shape}
             converted_layer = cm.switch_pytorch_pydtnn(name)(args)
@@ -246,9 +232,7 @@ def check_kwargs_and_set_default(kwargs: dict) -> None:
 
     """
 
-    assert kwargs.get("tensor_format") == TensorFormat.NCHW, (
-        "PyTorch is only implemented for NCHW format"
-    )
+    assert kwargs.get("tensor_format") == TensorFormat.NCHW, "PyTorch is only implemented for NCHW format"
     kwargs["model_name"] = None
 
 

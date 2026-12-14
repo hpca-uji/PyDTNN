@@ -1,10 +1,15 @@
 """Cython-accelerated utilities for NCHW image-to-column and column-to-image transformations."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_2Dims, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray2, NDArray4, NDType
 
-def im2col_nchw_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T],
-    cols: _npDT_2Dims[T],
+__all__ = (
+    "col2im_nchw_cython",
+    "im2col_nchw_cython",
+)
+
+def im2col_nchw_cython[T: NDType](
+    x: NDArray4[T],
+    cols: NDArray2[T],
     kh: int,
     kw: int,
     ho: int,
@@ -39,9 +44,9 @@ def im2col_nchw_cython[T: _npDT](  # noqa: E302
 
     """
 
-def col2im_nchw_cython[T: _npDT](  # noqa: E302
-    cols: _npDT_2Dims[T],
-    dx: _npDT_4Dims[T],
+def col2im_nchw_cython[T: NDType](
+    cols: NDArray2[T],
+    dx: NDArray4[T],
     n: int,
     c: int,
     h: int,

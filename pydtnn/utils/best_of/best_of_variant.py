@@ -96,9 +96,7 @@ class BestOfVariant(Conv2DWinogradNumpy, Conv2DDirectNumpy):  # pyright: ignore[
                 for n in range(len(self.cd)):
                     cdn = f"cd{n}"
                     alternatives_fw.append((cdn, self._get_class_forward_and_backward(cdn)[0]))
-                    alternatives_fw_bw_pipeline.append(
-                        (cdn, self._get_class_forward_and_backward(cdn))
-                    )
+                    alternatives_fw_bw_pipeline.append((cdn, self._get_class_forward_and_backward(cdn)))
             self._best_fw = BestOf(
                 name="Conv2DNumpy only forward",
                 alternatives=alternatives_fw,

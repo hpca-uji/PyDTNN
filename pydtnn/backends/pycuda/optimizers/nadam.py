@@ -5,7 +5,7 @@ import logging
 import numpy as np
 from pycuda.elementwise import ElementwiseKernel
 
-from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
+from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.pycuda.optimizers.abstract.optimizer import OptimizerPycuda
 from pydtnn.optimizers.nadam import Nadam
 from pydtnn.utils.constants import DTYPE2CTYPE
@@ -24,8 +24,10 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
         func_pow = {np.dtype(np.float32): "powf", np.dtype(np.float64): "pow"}
 
         # --- GPU ---
-        parameters_gpu = "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float beta2, float epsilon".format(
-            T=DTYPE2CTYPE[self.model.dtype]
+        parameters_gpu = (
+            "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float beta2, float epsilon".format(
+                T=DTYPE2CTYPE[self.model.dtype]
+            )
         )
         operations_gpu = """
             m[i] = beta1 * m[i] + (1 - beta1) * dw[i];
@@ -45,7 +47,7 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
         }
         self.update_gpudirect = self._get_kernel(func_name_subfix="_gpudirect")
 
-    def _model_init(self, layers: list[LayerPycuda]) -> None:
+    def _model_init(self, layers: list[Layerable[TensorArray]]) -> None:
         """Initialize optimizer state for the given layers."""
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
 
@@ -73,8 +75,16 @@ class NadamPycuda(Nadam[TensorArray], OptimizerPycuda):
                     + self.context[layer.id][f"v_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue]
                 )
 
-    def update(self, layer: LayerPycuda, update: bool = True, sync: bool = True) -> None:
-        """Perform a single optimization step on the specified layer."""
+    def update(self, layer: Layerable[TensorArray], update: bool = True, sync: bool = True) -> None:
+        """
+        Perform a single optimization step on the specified layer.
+
+        Args:
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
+
+        """
         if not layer.grad_vars or not update:
             return
 

@@ -138,27 +138,21 @@ class Sync[T: Array](State[T]):
     def _model_reduce_sync(self, mode: SyncMode) -> None:
         """Performs a synchronous all-reduce operation on model weights or gradients."""
         for layer in self.layers:
-            self.tracer.emit_event(
-                PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.ALLREDUCE
-            )
+            self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.ALLREDUCE)
             layer.state_reduce_sync(mode=mode)
             self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
     def _model_reduce_async(self, mode: SyncMode) -> None:
         """Initiates an asynchronous all-reduce operation on model weights or gradients."""
         for layer in self.layers:
-            self.tracer.emit_event(
-                PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.ALLREDUCE
-            )
+            self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.ALLREDUCE)
             layer.state_reduce_async(mode=mode)
             self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
     def _model_reduce_wait(self, mode: SyncMode) -> None:
         """Waits for completion of pending asynchronous all-reduce operations."""
         for layer in self.layers:
-            self.tracer.emit_event(
-                PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.WAITREDUCE
-            )
+            self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.WAITREDUCE)
             layer.state_reduce_wait(mode=mode)
             self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -192,9 +186,7 @@ class Sync[T: Array](State[T]):
                 comm_nsamples = self.comm_nsamples[part]
             case SyncParticipation.AVAIL2ALL:
                 if mask[self.comm_rank]:
-                    comm_nsamples = [
-                        nsamples for nsamples, mask in zip(self.comm_nsamples[part], mask) if mask
-                    ]
+                    comm_nsamples = [nsamples for nsamples, mask in zip(self.comm_nsamples[part], mask) if mask]
                 else:
                     return 0.0
             case _:

@@ -35,9 +35,7 @@ class FlattenNumpy(Flatten[np.ndarray], LayerNumpy):
             Flattened tensor of shape (batch_size, *self.shape).
 
         """
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y)
         y: np.ndarray = x.reshape((x.shape[0], *self.shape))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         return np.asarray(y, dtype=self.model.dtype, order="C")

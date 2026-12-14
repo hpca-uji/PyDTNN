@@ -33,9 +33,7 @@ class Train[T: Array](Eval[T]):
         super().__init__(*args, **kwargs)
         self._training_round: int = 0
 
-    def _train_batch(
-        self, x_batch: np.ndarray, y_batch: np.ndarray, sync_model: bool = True
-    ) -> np.ndarray:
+    def _train_batch(self, x_batch: np.ndarray, y_batch: np.ndarray, sync_model: bool = True) -> np.ndarray:
         """Executes a single training batch including forward pass, backward pass, and weight updates."""
         self.mode = ModelMode.TRAIN
 
@@ -51,17 +49,13 @@ class Train[T: Array](Eval[T]):
         if has_batch:
             # Forward pass (FP)
             for layer in self.layers:
-                self.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD
-                )
+                self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.FORWARD)
                 x = layer.forward(x)
                 self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
             loss, dx = self.loss.compute(x, y_targ)
         else:
             if y_targ.shape[0] != x.shape[0]:
-                raise ValueError(
-                    f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value."
-                )
+                raise ValueError(f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value.")
             loss, dx = 0.0, y_targ
 
         metrics: np.ndarray | None = None
@@ -71,9 +65,7 @@ class Train[T: Array](Eval[T]):
         if has_batch:
             # Backward pass (BP)
             for layer in reversed(self.layers):
-                self.tracer.emit_event(
-                    PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD
-                )
+                self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.BACKWARD)
                 dx = layer.backward(dx)
                 self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -83,9 +75,7 @@ class Train[T: Array](Eval[T]):
 
         # Optimizer
         for layer in self.layers:
-            self.tracer.emit_event(
-                PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.OPTIMIZER
-            )
+            self.tracer.emit_event(PYDTNN_MDL_EVENT, layer.id * PYDTNN_MDL_EVENTS + MdlEventEnum.OPTIMIZER)
             layer.update_weights(self.optimizer, has_batch, sync_model)
             self.tracer.emit_event(PYDTNN_MDL_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -119,9 +109,7 @@ class Train[T: Array](Eval[T]):
                 y_batch = y_batch[:0]
 
             local_batch_size = x_batch.shape[0]
-            sync_model = (self.model_sync_freq <= 0) or (
-                self._model_sync_count % self.model_sync_freq == 0
-            )
+            sync_model = (self.model_sync_freq <= 0) or (self._model_sync_count % self.model_sync_freq == 0)
 
             if sync_model:
                 sync_epoch = True
@@ -129,11 +117,7 @@ class Train[T: Array](Eval[T]):
             self._model_sync_count += 1
 
             if i_batch >= batches_min and sync_model:
-                rank_mask = (
-                    self.comm.allgather(min(1, local_batch_size))
-                    if self.comm
-                    else [min(1, local_batch_size)]
-                )
+                rank_mask = self.comm.allgather(min(1, local_batch_size)) if self.comm else [min(1, local_batch_size)]
             else:
                 rank_mask = [1] * self.comm_size
             rank_avail = sum(rank_mask)
@@ -195,24 +179,14 @@ class Train[T: Array](Eval[T]):
         self._ensure_runnable()
 
         self.comm_nsamples = tuple(
-            zip(
-                *(
-                    self.comm.allgather(self.dataset._local_nsamples)
-                    if self.comm
-                    else [self.dataset._local_nsamples]
-                )
-            )
+            zip(*(self.comm.allgather(self.dataset._local_nsamples) if self.comm else [self.dataset._local_nsamples]))
         )
 
         terminate = False  # True: ends the following loop.
         global_terminate = False
 
-        train_batches_min = min(self.comm_nsamples[Dataset.Part.TRAIN]) / (
-            self.batch_size * self.nprocs
-        )
-        val_batches_min = min(self.comm_nsamples[Dataset.Part.VAL]) / (
-            self.batch_size * self.nprocs
-        )
+        train_batches_min = min(self.comm_nsamples[Dataset.Part.TRAIN]) / (self.batch_size * self.nprocs)
+        val_batches_min = min(self.comm_nsamples[Dataset.Part.VAL]) / (self.batch_size * self.nprocs)
 
         # Synchronize model
         if self.initial_model_sync:

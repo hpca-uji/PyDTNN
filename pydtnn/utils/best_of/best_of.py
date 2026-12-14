@@ -110,9 +110,7 @@ class _BestOfExecution:
         assert self.best_of
         count = [0] * len(self.best_of.alternatives)
         # Get best_idx for this execution problem sizes
-        best_idx = {
-            k: self.best_of.best_idx[k] for k in self.problem_sizes if k in self.best_of.best_idx
-        }
+        best_idx = {k: self.best_of.best_idx[k] for k in self.problem_sizes if k in self.best_of.best_idx}
         for idx in best_idx.values():
             count[idx] += 1
         parts = []
@@ -203,9 +201,7 @@ class BestOf:
     """
 
     _use_first_alternative: bool = False
-    _current_parents: ClassVar[list[_BestOfExecution]] = [
-        _BestOfExecution(best_of=None, execution_id=None, parent=None)
-    ]
+    _current_parents: ClassVar[list[_BestOfExecution]] = [_BestOfExecution(best_of=None, execution_id=None, parent=None)]
     _root: _BestOfExecution = _current_parents[0]
 
     def __init__(
@@ -232,14 +228,10 @@ class BestOf:
                 )
         else:
             for a in alternatives:
-                assert isinstance(
-                    a[1], abc.Sequence
-                ), f"Expected a list with the methods to be called for each stage of the '{
+                assert isinstance(a[1], abc.Sequence), f"Expected a list with the methods to be called for each stage of the '{
                     a[0]
                 }' pipeline."
-                assert len(a[1]) == stages, (
-                    f"Expected {stages} methods for the '{a[0]}' pipeline, received {len(a[1])}."
-                )
+                assert len(a[1]) == stages, f"Expected {stages} methods for the '{a[0]}' pipeline, received {len(a[1])}."
                 for i, m in enumerate(a[1]):
                     assert isinstance(m, abc.Callable), (
                         f"Expected a function for stage {i} of the '{a[0]}' pipeline alternative."
@@ -293,9 +285,7 @@ class BestOf:
             for execution in self._executions[execution_id]:
                 if execution.parent == current_parent:
                     return execution
-        current_execution = _BestOfExecution(
-            best_of=self, execution_id=execution_id, parent=current_parent
-        )
+        current_execution = _BestOfExecution(best_of=self, execution_id=execution_id, parent=current_parent)
         self._executions[execution_id].append(current_execution)
         return current_execution
 
@@ -337,9 +327,7 @@ class BestOf:
             return self.alternatives[0][1](*_args, **kwargs)  # pyright: ignore[reportCallIssue]
         else:
             # Get stage and remove stage argument from args
-            args: list = list(
-                _args
-            )  # Convert args to a list (so that its first element can be removed)
+            args: list = list(_args)  # Convert args to a list (so that its first element can be removed)
             stage = int(args.pop(0))
             assert stage < self.stages, (
                 f"The stage number ({stage}) must be less than the specified number of stages ({self.stages})."
@@ -381,9 +369,7 @@ class BestOf:
         """
 
         # Get stage
-        args: list = list(
-            _args
-        )  # Convert args to a list (so that its first element can be removed if in a pipeline)
+        args: list = list(_args)  # Convert args to a list (so that its first element can be removed if in a pipeline)
         stage = int(args.pop(0)) if self.stages > 1 else 0
         assert stage < self.stages, (
             f"The stage number ({stage}) must be less than the specified number of stages ({self.stages})."
@@ -459,9 +445,7 @@ class BestOf:
             #  * they have been executed at least once, and
             #  * stage elapsed times have been recorded at least once.
             stages_that_met_previous_conditions = [
-                1
-                for i, x in enumerate(stages_executions)
-                if x == stages_executions[0] >= 1 and len(stages_times[i]) >= 1
+                1 for i, x in enumerate(stages_executions) if x == stages_executions[0] >= 1 and len(stages_times[i]) >= 1
             ]
 
             if stage == self.stages - 1 and len(stages_that_met_previous_conditions) == self.stages:
@@ -491,9 +475,7 @@ class BestOf:
 
                 # 2.a) Prune alternatives and ensure that the next alternative is one of
                 # remaining ones
-                remaining_alternatives = [
-                    i for i, x in enumerate(best_times) if x <= min_time * self.pruning_speedup
-                ]
+                remaining_alternatives = [i for i, x in enumerate(best_times) if x <= min_time * self.pruning_speedup]
 
                 if next_alternative not in remaining_alternatives:
                     for i in remaining_alternatives:
@@ -508,12 +490,8 @@ class BestOf:
 
                 # 2.b) Select the best method/pipeline if a new round is going to be performed and either next_round
                 #      is greater than total rounds or there is only one remaining alternative
-                if next_round > current_round and (
-                    next_round >= self.total_rounds or len(remaining_alternatives) == 1
-                ):
-                    self.best_idx[problem_size] = best_times.index(
-                        min_time
-                    )  # first of the minimums
+                if next_round > current_round and (next_round >= self.total_rounds or len(remaining_alternatives) == 1):
+                    self.best_idx[problem_size] = best_times.index(min_time)  # first of the minimums
                     if self.stages == 1:
                         self.best_name[problem_size], self.best_method[problem_size] = (  # pyright: ignore[reportArgumentType]
                             self.alternatives[self.best_idx[problem_size]]
@@ -562,9 +540,7 @@ class BestOf:
                 out[problem_size] = max(medians[problem_size]) / medians[problem_size][best_idx]
         return out
 
-    def print_as_table(
-        self, execution: _BestOfExecution | None = None, time_format: str = "6.4f"
-    ) -> None:
+    def print_as_table(self, execution: _BestOfExecution | None = None, time_format: str = "6.4f") -> None:
         """Prints a performance table for the current BestOf instance."""
         c = Console(force_terminal=True, width=100)
         caption = self.name if execution is None else execution.name

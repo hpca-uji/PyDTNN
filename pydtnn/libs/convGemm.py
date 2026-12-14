@@ -9,8 +9,9 @@ convolutions and transposed convolutions (deconvolutions).
 """
 
 import ctypes
+import ctypes.util
 import logging
-import platform
+import sys
 import weakref
 
 import numpy as np
@@ -28,6 +29,7 @@ try:
     _libconvGemm = load_library("convGemm")
     is_conv_gemm_available = True
 except Exception as e:
+    logger.debug("convGemm not available", exc_info=e)
     _libconvGemm = e
     is_conv_gemm_available = False
 
@@ -148,9 +150,7 @@ class ConvGemm:
         self.ac_pack = ctypes.POINTER(ctypes.c_float)()
         self.bc_pack = ctypes.POINTER(ctypes.c_float)()
         self.lib_cg.alloc_pack_buffs.restype = ctypes.c_int
-        result = self.lib_cg.alloc_pack_buffs(
-            ctypes.byref(self.ac_pack), ctypes.byref(self.bc_pack)
-        )
+        result = self.lib_cg.alloc_pack_buffs(ctypes.byref(self.ac_pack), ctypes.byref(self.bc_pack))
         if result == 1:
             raise MemoryError("Could not allocate space for ac_pack or bc_pack!")
         # Debug
@@ -300,21 +300,15 @@ class ConvGemm:
                 out = out[:b, :]
                 bb, knb, hob, wob = out.shape
                 assert bb == b, "Batch size of the out must be the same as in the input!"
-                assert knb == kn, (
-                    "Number of filters in out must be the same as in the filter tensor!"
-                )
+                assert knb == kn, "Number of filters in out must be the same as in the filter tensor!"
                 assert hob == ho, "Biases image height must be the same as the output image height!"
                 assert wob == wo, "Biases image width must be the same as the output image width!"
         else:
             # This branch seems to be for transposed convolution logic, but the method name is conv_gemm_nchw.
             # Assuming 'trans' might be used for backward pass or specific GEMM configurations.
-            assert out is not None, (
-                "If using the transposed convGemm, the out matrix must be supplied"
-            )
+            assert out is not None, "If using the transposed convGemm, the out matrix must be supplied"
             kn, ck, kh, kw = out.shape  # Assuming out shape is (kn, b, ho, wo) for transposed
-            bw, knw, ho, wo = (
-                weights.shape
-            )  # Assuming weights shape is (c, kn, kh, kw) for transposed
+            bw, knw, ho, wo = weights.shape  # Assuming weights shape is (c, kn, kh, kw) for transposed
             assert kn == knw, "Number of filters must be the same!"
             assert b == bw, "Batch size must be the same!"
         assert ck == c, "Number of channels in weights and x should be the same!"
@@ -327,9 +321,7 @@ class ConvGemm:
         bn_beta: np.ndarray
 
         # Check that dtype is the same on all the matrices
-        assert weights.dtype == x.dtype == out.dtype, (
-            "All the matrices must have the same type of data!"
-        )
+        assert weights.dtype == x.dtype == out.dtype, "All the matrices must have the same type of data!"
         assert weights.dtype == self.dtype, (
             "The input matrices must have the same type of data as the one specified when this class was instantiated!"
         )
@@ -483,19 +475,13 @@ class ConvGemm:
                 assert bb == b, "Batch size of the out must be the same as in the input!"
                 assert hob == ho, "Biases image height must be the same as the output image height!"
                 assert wob == wo, "Biases image width must be the same as the output image width!"
-                assert knb == kn, (
-                    "Number of filters in out must be the same as in the filter tensor!"
-                )
+                assert knb == kn, "Number of filters in out must be the same as in the filter tensor!"
         else:
             # This branch seems to be for transposed convolution logic, but the method name is conv_gemm_nhwc.
             # Assuming 'trans' might be used for backward pass or specific GEMM configurations.
-            assert out is not None, (
-                "If using the transposed convGemm, the output matrix must be supplied"
-            )
+            assert out is not None, "If using the transposed convGemm, the output matrix must be supplied"
             ck, kh, kw, kn = out.shape  # Assuming out shape is (ho, wo, kn) for transposed
-            bw, ho, wo, knw = (
-                weights.shape
-            )  # Assuming weights shape is (h, w, c, kn) for transposed
+            bw, ho, wo, knw = weights.shape  # Assuming weights shape is (h, w, c, kn) for transposed
             assert kn == knw, "Number of filters must be the same!"
             assert b == bw, "Batch size must be the same!"
         assert ck == c, "Number of channels in weights and x should be the same!"
@@ -508,9 +494,7 @@ class ConvGemm:
         bn_beta: np.ndarray
 
         # Check that dtype is the same on all the matrices
-        assert weights.dtype == x.dtype == out.dtype, (
-            "All the matrices must have the same type of data!"
-        )
+        assert weights.dtype == x.dtype == out.dtype, "All the matrices must have the same type of data!"
         assert weights.dtype == self.dtype, (
             "The input matrices must have the same type of data as the one specified when this class was instantiated!"
         )
@@ -755,23 +739,14 @@ def libc_free(pack: ctypes._Pointer) -> None:
 
     """
 
-    def find_msvcr():
-        import re
-        import sys
+    match sys.platform:
+        case "win32":
+            msvcrt = ctypes.util.find_msvcrt()
+            assert msvcrt is not None, "MSVCRT not found!"
+            libc = ctypes.cdll.LoadLibrary(msvcrt)
+        case _:
+            libc = ctypes.CDLL(None)
 
-        exec_bytes = open(sys.executable, "rb").read()
-        match = re.search("msvcr([0-9]+|t).dll", str(exec_bytes), re.IGNORECASE)
-        assert match, "MSVCR not found!"
-        return match.group(0)
-
-    if platform.system() == "Windows":
-        libc = ctypes.cdll.LoadLibrary(find_msvcr())
-    elif platform.system() == "Linux":
-        libc = ctypes.cdll.LoadLibrary("libc.so.6")
-    elif platform.system == "Darwin":
-        libc = ctypes.cdll.LoadLibrary("libc.dylib")
-    else:
-        raise AssertionError(f"Don't know how to get to libc for a '{platform.system()}' system")
     assert isinstance(pack, object)
     libc.free(pack)
 
@@ -918,11 +893,7 @@ def main() -> None:
         hdilation=hdilation,
         out=out.reshape(kn, b, ho, wo),
     )
-    logger.info(
-        "\n".join(
-            [str(conv_gemm_result), f"Sum: {conv_gemm_result.sum()}", "", "Using im2col and mm..."]
-        )
-    )
+    logger.info("\n".join([str(conv_gemm_result), f"Sum: {conv_gemm_result.sum()}", "", "Using im2col and mm..."]))
     x_c = np.zeros((c * kh * kw, b * ho * wo))
     im2col_nchw_cython(
         x,

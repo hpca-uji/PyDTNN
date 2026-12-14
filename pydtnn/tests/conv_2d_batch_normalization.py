@@ -36,9 +36,7 @@ class Conv2DBatchNormalizationTestCase(Conv2DTestCase):
     del Conv2DTestCase
 
     @staticmethod
-    def _get_layers(
-        d: D, deconv: bool = False, trans: bool = False
-    ) -> tuple[AbstractConv2DNumpy, AbstractConv2DNumpy]:
+    def _get_layers(d: D, deconv: bool = False, trans: bool = False) -> tuple[AbstractConv2DNumpy, AbstractConv2DNumpy]:
         """
         Creates and initializes a standard Conv2D+BN chain and a fused Conv2DBatchNormalization layer.
 

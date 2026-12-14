@@ -39,9 +39,7 @@ class SimpleTracer(Tracer):
         self.rank = 0
         if comm is not None:
             self.rank = comm.Get_rank()
-        self.events = defaultdict(
-            lambda: defaultdict(lambda: [0, []])
-        )  # TODO: use tuple or structure
+        self.events = defaultdict(lambda: defaultdict(lambda: [0, []]))  # TODO: use tuple or structure
         self.pending_events = []
 
     def enable_tracing(self) -> None:
@@ -50,9 +48,7 @@ class SimpleTracer(Tracer):
         # If tracing is enabled at least once, register self.write_output to be executed at exit
         atexit.register(self._write_output)
 
-    def _emit_event(
-        self, evt_type_val: int, evt_val: int, stream: StreamType | None = None
-    ) -> None:
+    def _emit_event(self, evt_type_val: int, evt_val: int, stream: StreamType | None = None) -> None:
         """
         Record the start or end of an event.
 
@@ -70,9 +66,7 @@ class SimpleTracer(Tracer):
             if len(self.pending_events) == 0:
                 raise RuntimeError("Received an 'End' event but there are no pending events!")
             if self.pending_events[-1][0] != evt_type_val:
-                raise RuntimeError(
-                    "Received an 'End' event for a different event type than expected!"
-                )
+                raise RuntimeError("Received an 'End' event for a different event type than expected!")
             _evt_type_val, _evt_val, tic = self.pending_events.pop()
             self.events[_evt_type_val][_evt_val][0] += 1  # pyright: ignore[reportOperatorIssue]
             self.events[_evt_type_val][_evt_val][1].append(toc - tic)  # pyright: ignore[reportAttributeAccessIssue]
@@ -134,15 +128,10 @@ class SimpleTracer(Tracer):
         output_filename = utils.string_substitute(self.output_filename, rank=self.rank)
         if output_filename != self.output_filename or self.rank == 0:
             if len(self.pending_events):
-                logger.warning(
-                    "Warning: finishing simple tracer while there are pending events to be marked as finished."
-                )
+                logger.warning("Warning: finishing simple tracer while there are pending events to be marked as finished.")
             path = Path(output_filename).resolve()
             with open(output_filename, "w") as f:
                 f.write(self._output_header() + "\n")
                 for event_type_value, events in self.events.items():
-                    f.writelines(
-                        self._output_row(event_type_value, event_value) + "\n"
-                        for event_value in events
-                    )
+                    f.writelines(self._output_row(event_type_value, event_value) + "\n" for event_value in events)
             logger.info(f"Dumped tracer details to: {path}")

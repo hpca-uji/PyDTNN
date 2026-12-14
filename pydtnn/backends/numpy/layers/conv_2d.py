@@ -59,9 +59,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         # self.real_memory_size += self.y.nbytes
 
         if not self.model.evaluate_only:
-            self.dx_shape = self.model.encode_shape(
-                (self.model.batch_size, self.ci, self.hi, self.wi)
-            )
+            self.dx_shape = self.model.encode_shape((self.model.batch_size, self.ci, self.hi, self.wi))
             self._dw_shape = _dw_shape  # This shape is only for a intermediate operation.
         else:
             self.dx_shape = (0,)
@@ -74,9 +72,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         # self.temp_c_r_dx: Temporal array where the forward and batckward's cols/rows are stored
         self.memory_used += self.temp_c_r.nbytes
 
-        self.temp_y_dx = np.zeros(
-            shape=(max(self.y_size, self.dx_shape_size),), dtype=self.model.dtype
-        )
+        self.temp_y_dx = np.zeros(shape=(max(self.y_size, self.dx_shape_size),), dtype=self.model.dtype)
         # self.temp_y_bc_br: Temporal array where the y and backward's cols/rows values are stored.
         self.memory_used += self.temp_y_dx.nbytes
 
@@ -126,22 +122,16 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         x_rows.fill(0)
         y = self.get_y_im2(x.shape[0])
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         self.im2row(x, x_rows)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         self.x_rows = x_rows
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_W
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_W)
         w_cols = self.weights.reshape((-1, self.co))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL)
         np.matmul(x_rows, w_cols, out=y, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -153,9 +143,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
             np.add(y, self.biases.reshape((-1, self.co)), out=y, dtype=self.model.dtype)
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y)
         y = y.reshape((-1, self.ho, self.wo, self.co))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -167,23 +155,17 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         x_cols.fill(0)
         y = self.get_y_im2(x.shape[0])
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_IM2COL)
         self.im2col(x, x_cols)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         self.x_cols = x_cols
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_W
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_W)
         w_rows = self.weights.reshape((self.co, -1))
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL)
         np.matmul(w_rows, x_cols, out=y.T, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -196,9 +178,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
 
             self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_RESHAPE_Y)
         y: np.ndarray = format_transpose(y.reshape((-1, self.ho, self.wo, self.co)), "NHWC", "NCHW")
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -217,9 +197,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         # Weigths gradient
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL)
         np.matmul(self.x_rows.T, dy_cols, out=self.dw, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -230,9 +208,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         self.dw = self.dw.reshape(self.weights.shape)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        rows: np.ndarray = self.get_rows(
-            dy.shape[0]
-        )  # NOTE: rows shares the memory with self.x_rows
+        rows: np.ndarray = self.get_rows(dy.shape[0])  # NOTE: rows shares the memory with self.x_rows
 
         # Biases gradient
         if self.use_bias:
@@ -251,18 +227,14 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         w_rows = self.weights.reshape((-1, self.co)).T
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL)
         np.matmul(dy_cols, w_rows, out=rows, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         dx: np.ndarray = self.get_dx(dy.shape[0])
         dx.fill(0)  # NOTE: It is necessary that dx is filled with 0s.
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         self.row2im(rows, dx)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -281,9 +253,7 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         # Weigths gradient
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL)
         np.matmul(dy_rows, self.x_cols.T, out=self.dw, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -314,18 +284,14 @@ class Conv2DNumpy(AbstractConv2DStandardNumpy):
         w_cols = self.weights.reshape((self.co, -1)).T
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL)
         np.matmul(w_cols, dy_rows, out=cols, dtype=self.model.dtype, order="C")
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
         dx: np.ndarray = self.get_dx(dy.shape[0])
         dx.fill(0)  # NOTE: It is necessary that dx is filled with 0s.
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_COL2IM)
         self.col2im(cols, dx)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 

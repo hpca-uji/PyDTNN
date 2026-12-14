@@ -32,9 +32,7 @@ class ArctanhPycuda(Arctanh[TensorArray], ActivationPycuda):
         self.atanh = ElementwiseKernel(
             "{T} *in, {T} *out".format(T=DTYPE2CTYPE[self.model.dtype]),
             "out[i] = {func}(in[i]);".format(
-                func={np.dtype(np.float32): "atanhf", np.dtype(np.float64): "atanh"}[
-                    self.model.dtype
-                ]
+                func={np.dtype(np.float32): "atanhf", np.dtype(np.float64): "atanh"}[self.model.dtype]
             ),
             "k_atanh",
         )

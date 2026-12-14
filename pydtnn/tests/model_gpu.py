@@ -73,9 +73,7 @@ class ModelGpuTestCase(ModelTestCase):
         try:
             model2 = Model(**params_dict)
         except LayerError as exc:
-            raise unittest.SkipTest(
-                f"Model {model_name} incompatible with {params_dict['dataset_name']}"
-            ) from exc
+            raise unittest.SkipTest(f"Model {model_name} incompatible with {params_dict['dataset_name']}") from exc
         model2._model_init()
         return model2
 
@@ -95,9 +93,7 @@ class ModelGpuTestCase(ModelTestCase):
                 continue
             if isinstance(gpu_layer, Conv2D):
                 if model2.tensor_format is TensorFormat.NHWC:
-                    gpu_layer.weights_cpu = format_transpose(
-                        cpu_layer.weights, "IHWO", "OHWI"
-                    ).copy()
+                    gpu_layer.weights_cpu = format_transpose(cpu_layer.weights, "IHWO", "OHWI").copy()
                 else:
                     gpu_layer.weights_cpu = cpu_layer.weights.copy()
             else:
@@ -106,9 +102,7 @@ class ModelGpuTestCase(ModelTestCase):
                 gpu_layer.weights = TensorArray.asarray(
                     gpu_layer.weights_cpu,
                     tensor_format=gpu_layer.model.tensor_format,
-                    mem_type=MemoryType.GLOBAL
-                    if gpu_layer.model.use_gpudirect
-                    else MemoryType.DEVICE,
+                    mem_type=MemoryType.GLOBAL if gpu_layer.model.use_gpudirect else MemoryType.DEVICE,
                     fmt_type=FormatType.FILTER,
                 )
             if gpu_layer.use_bias:
@@ -120,9 +114,7 @@ class ModelGpuTestCase(ModelTestCase):
                     gpu_layer.biases = TensorArray.asarray(
                         gpu_layer.biases_cpu,
                         tensor_format=gpu_layer.model.tensor_format,
-                        mem_type=MemoryType.GLOBAL
-                        if gpu_layer.model.use_gpudirect
-                        else MemoryType.DEVICE,
+                        mem_type=MemoryType.GLOBAL if gpu_layer.model.use_gpudirect else MemoryType.DEVICE,
                         fmt_type=FormatType.TENSOR,
                     )
 
@@ -144,9 +136,7 @@ class ModelGpuTestCase(ModelTestCase):
         try:
             ary.set(data.copy())
         except ValueError as e:
-            raise ValueError(
-                f"Output of model 1 {layer.name_with_id} is not ordered [x.strides: {data.strides}"
-            ) from e
+            raise ValueError(f"Output of model 1 {layer.name_with_id} is not ordered [x.strides: {data.strides}") from e
 
     def do_model2_forward_pass(self, model2: Model, x1: list[np.ndarray]) -> list[np.ndarray]:
         """

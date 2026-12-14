@@ -19,9 +19,7 @@ if TYPE_CHECKING:
 class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
     """NumPy implementation of Layer Normalization."""
 
-    def _model_init(
-        self, prev_shape: ArrayShape, x: np.ndarray[tuple[Any, ...], np.dtype[Any]]
-    ) -> None:
+    def _model_init(self, prev_shape: ArrayShape, x: np.ndarray[tuple[Any, ...], np.dtype[Any]]) -> None:
         super()._model_init(prev_shape, x)
         shape_mu = list(self.shape)
         # try:
@@ -34,36 +32,16 @@ class LayerNormalizationNumpy(LayerNormalization[np.ndarray], LayerNumpy):
         # TODO: CHECK THIS!!
         # print("MODEL INIT LAYER NORM.")
         # TODO: Check how to initialize this parameters outside (in the initalization step)
-        self._mu_mean: np.ndarray = np.zeros(
-            (self.model.batch_size, *shape_mu), dtype=self.model.dtype, order="C"
-        )
-        self._xc: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._var: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._xn: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self.y: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._std: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._dgamma: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._dbeta: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._temp: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
-        self._dx: np.ndarray = np.zeros(
-            (self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C"
-        )
+        self._mu_mean: np.ndarray = np.zeros((self.model.batch_size, *shape_mu), dtype=self.model.dtype, order="C")
+        self._xc: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._var: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._xn: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self.y: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._std: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._dgamma: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._dbeta: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._temp: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
+        self._dx: np.ndarray = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype, order="C")
 
     def forward(self, x: np.ndarray) -> np.ndarray:
         """

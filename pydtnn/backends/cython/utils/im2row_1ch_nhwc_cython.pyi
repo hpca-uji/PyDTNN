@@ -1,10 +1,15 @@
 """Cython-accelerated utility functions for image-to-row and row-to-image transformations in NHWC format."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_2Dims, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray2, NDArray4, NDType
 
-def im2row_1ch_nhwc_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T],
-    rows: _npDT_2Dims[T],
+__all__ = (
+    "im2row_1ch_nhwc_cython",
+    "row2im_1ch_nhwc_cython",
+)
+
+def im2row_1ch_nhwc_cython[T: NDType](
+    x: NDArray4[T],
+    rows: NDArray2[T],
     kh: int,
     kw: int,
     ho: int,
@@ -38,9 +43,9 @@ def im2row_1ch_nhwc_cython[T: _npDT](  # noqa: E302
 
     """
 
-def row2im_1ch_nhwc_cython[T: _npDT](  # noqa: E302
-    rows: _npDT_2Dims[T],
-    x: _npDT_4Dims[T],
+def row2im_1ch_nhwc_cython[T: NDType](
+    rows: NDArray2[T],
+    x: NDArray4[T],
     n: int,
     h: int,
     w: int,

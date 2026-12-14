@@ -27,6 +27,7 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):
         shape: ArrayShape = (),
         **kwargs: Any,
     ) -> None:
+        """Initializes the MultiHeadAttention layer"""
         self.heads = heads
         multi_head_attention_paths = list[Layerable[T]]()
         paths = list[list[Layerable[T]]]()
@@ -45,14 +46,10 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):
         super().__init__(paths=[multi_head_attention_paths], shape=shape, **kwargs)
 
     def _split(self, x: T) -> T:
-        raise NotImplementedError(
-            f"_split method not implemented in '{self.backend_name}' backend."
-        )
+        raise NotImplementedError(f"_split method not implemented in '{self.backend_name}' backend.")
 
     def _concat(self, dx: T) -> T:
-        raise NotImplementedError(
-            f"_concat method not implemented in '{self.backend_name}' backend."
-        )
+        raise NotImplementedError(f"_concat method not implemented in '{self.backend_name}' backend.")
 
     def forward(self, x: T) -> T:
         """Forward method."""

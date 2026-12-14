@@ -3,26 +3,23 @@
 import logging
 from typing import TYPE_CHECKING, Any
 
-from pydtnn.libs import numpy as np
 from pydtnn.backends.numpy.abstract.layerable import LayerableNumpy
+from pydtnn.libs import numpy as np
 from pydtnn.utils.constants import ArrayShape
 
-__all__ = ("MaskLayer",)
+__all__ = ("MaskLayerNumpy",)
 
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
-class MaskLayerNumpy(LayerableNumpy):  # noqa: D101 (generics not detected)
+
+class MaskLayerNumpy(LayerableNumpy):
     """Layer that sets or unsets value in function of another data."""
 
-    def __init__(
-        self,
-        mask: np.ndarray,
-        shape: ArrayShape = (),
-        **kwargs: Any
-    ) -> None:
+    def __init__(self, mask: np.ndarray, shape: ArrayShape = (), **kwargs: Any) -> None:
+        """Mask layer initialization"""
         self.mask = mask
         super().__init__(shape=shape, **kwargs)
 
@@ -40,4 +37,8 @@ class MaskLayerNumpy(LayerableNumpy):  # noqa: D101 (generics not detected)
         else:
             for j in range(self.heads):
                 x[:, j] = x[:, j] * mask[:]
+<<<<<<< HEAD
         return x
+=======
+        return x
+>>>>>>> 0015b6fa (ruff)

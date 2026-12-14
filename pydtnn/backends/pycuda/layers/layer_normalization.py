@@ -72,9 +72,7 @@ class LayerNormalizationPycuda(LayerNormalization[TensorArray], LayerPycuda):
 
         # Shape same as x input, but last layer = 1. For mean computation across
         # the normalization axis.
-        mean_shape = (
-            int(np.prod(self.x.shape) / np.prod([self.x.shape[i] for i in self.axis])),
-        )  # (*x.shape[:-2], 1, 1)
+        mean_shape = (int(np.prod(self.x.shape) / np.prod([self.x.shape[i] for i in self.axis])),)  # (*x.shape[:-2], 1, 1)
         self.std: TensorArray = TensorArray.zeros(
             mean_shape,
             self.model.dtype,
@@ -97,9 +95,7 @@ class LayerNormalizationPycuda(LayerNormalization[TensorArray], LayerPycuda):
         self.blocks = int(max(self.kernel_dim_params[0], 1024) // self.threads + 1)
 
         self.threads_backward_weights = int(min(self.kernel_dim_params[1], 1024))
-        self.blocks_backward_weights = int(
-            max(self.kernel_dim_params[1], 1024) // self.threads_backward_weights + 1
-        )
+        self.blocks_backward_weights = int(max(self.kernel_dim_params[1], 1024) // self.threads_backward_weights + 1)
 
     def forward(self, x: TensorArray) -> TensorArray:
         """Perform forward pass on GPU."""
@@ -155,6 +151,4 @@ class LayerNormalizationPycuda(LayerNormalization[TensorArray], LayerPycuda):
         self.kernel_dim_params = (np.int32(np.prod(self.y.shape) // n), np.int32(n))
 
         self.kernel_backward = self._bwd_kernel()
-        self.kernel_backward_weigths = self._get_kernel(
-            func_name="layer_normalization_backward_weights"
-        )
+        self.kernel_backward_weigths = self._get_kernel(func_name="layer_normalization_backward_weights")

@@ -54,9 +54,7 @@ def matmul_gpu(
 
     """
     try:
-        gemm = {np.dtype(np.float32): cublas.cublasSgemm, np.dtype(np.float64): cublas.cublasDgemm}[
-            dtype
-        ]
+        gemm = {np.dtype(np.float32): cublas.cublasSgemm, np.dtype(np.float64): cublas.cublasDgemm}[dtype]
     except KeyError:
         logger.error(f"I cannot handle {dtype.__name__} type!\n")
     else:
@@ -113,9 +111,7 @@ def matvec_gpu(
 
     """
     try:
-        gemv = {np.dtype(np.float32): cublas.cublasSgemv, np.dtype(np.float64): cublas.cublasDgemv}[
-            dtype
-        ]
+        gemv = {np.dtype(np.float32): cublas.cublasSgemv, np.dtype(np.float64): cublas.cublasDgemv}[dtype]
     except KeyError:
         logger.error(f"I cannot handle {dtype.__name__} type!\n")
     else:

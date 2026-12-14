@@ -22,88 +22,54 @@ class ResNet14Like(torch.nn.Module):
         super().__init__()
         self.layer1_0 = (
             torch.nn.Conv2d(64, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.ReLU(inplace=True),
         )
         self.layer1_1 = (
             torch.nn.Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.ReLU(inplace=True),
         )
         self.layer2_0 = (
             torch.nn.Conv2d(256, 128, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(128, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
         )
         self.layer3_0 = (
             torch.nn.Conv2d(128, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
-            torch.nn.Conv2d(
-                256, 256, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False
-            ),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
+            torch.nn.Conv2d(256, 256, kernel_size=(3, 3), stride=(2, 2), padding=(1, 1), bias=False),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.ReLU(inplace=True),
             torch.nn.Sequential(
                 torch.nn.Conv2d(256, 512, kernel_size=(1, 1), stride=(2, 2), bias=False),
-                torch.nn.BatchNorm2d(
-                    512, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-                ),
+                torch.nn.BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             ),
         )
         self.layer3_1 = (
             torch.nn.Conv2d(512, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
-            torch.nn.Conv2d(
-                256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False
-            ),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
+            torch.nn.Conv2d(256, 256, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1), bias=False),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.Conv2d(256, 256, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(256, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
             torch.nn.ReLU(inplace=True),
         )
         self.layer4_0 = (
             torch.nn.Conv2d(256, 512, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                512, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(512, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
         )
         self.layer4_1 = (
             torch.nn.Conv2d(512, 2048, kernel_size=(1, 1), stride=(1, 1), bias=False),
-            torch.nn.BatchNorm2d(
-                2048, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-            ),
+            torch.nn.BatchNorm2d(2048, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True),
         )
 
-        self.conv1 = torch.nn.Conv2d(
-            3, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False
-        )
-        self.bn1 = torch.nn.BatchNorm2d(
-            64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True
-        )
+        self.conv1 = torch.nn.Conv2d(3, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False)
+        self.bn1 = torch.nn.BatchNorm2d(64, eps=1e-05, momentum=0.1, affine=True, bias=True, track_running_stats=True)
         self.relu = torch.nn.ReLU(inplace=True)
         self.relu2 = torch.nn.ReLU(inplace=True)
-        self.maxpool = torch.nn.MaxPool2d(
-            kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False
-        )
+        self.maxpool = torch.nn.MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
         self.layer1 = torch.nn.Sequential(*self.layer1_0, *self.layer1_1)
         self.layer2 = torch.nn.Sequential(*self.layer2_0)
         self.layer3 = torch.nn.Sequential(*self.layer3_0, *self.layer3_1)
@@ -226,9 +192,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
             case "resnet14like":
                 torch_model = ResNet14Like()
             case "resnet50":
-                torch_model = torch_models.resnet50(
-                    weights=torch_models.ResNet50_Weights.IMAGENET1K_V1
-                )
+                torch_model = torch_models.resnet50(weights=torch_models.ResNet50_Weights.IMAGENET1K_V1)
                 torch_model.fc = torch.nn.Sequential(  # pyright: ignore[reportAttributeAccessIssue]
                     # torch.nn.Dropout(p=0.5),
                     torch.nn.Linear(
@@ -288,9 +252,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
         in_elems = int(np.prod(params.synthetic_input_shape))
         out_elems = int(np.prod(params.synthetic_output_shape))
 
-        layer = torch.nn.Sequential(
-            torch.nn.Flatten(), torch.nn.Linear(in_features=in_elems, out_features=out_elems)
-        )
+        layer = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(in_features=in_elems, out_features=out_elems))
 
         torch_model = TorchLayer(layer)
         self.do_test_model(torch_model, "Linear")
@@ -304,9 +266,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
         momentum = params.optimizer_momentum
         c_in = params.synthetic_input_shape[0]
 
-        layer = torch.nn.Sequential(
-            torch.nn.BatchNorm2d(num_features=c_in, eps=eps, momentum=momentum), torch.nn.Flatten()
-        )
+        layer = torch.nn.Sequential(torch.nn.BatchNorm2d(num_features=c_in, eps=eps, momentum=momentum), torch.nn.Flatten())
 
         torch_model = TorchLayer(layer)
         self.do_test_model(torch_model, "BatchNorm2d")
@@ -321,9 +281,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
         dilation = 1
 
         torch_model = torch.nn.Sequential(
-            torch.nn.MaxPool2d(
-                kernel_size=kernel_size, padding=padding, stride=stride, dilation=dilation
-            ),
+            torch.nn.MaxPool2d(kernel_size=kernel_size, padding=padding, stride=stride, dilation=dilation),
             torch.nn.Flatten(),
         )
         torch_model = TorchLayer(torch_model)
@@ -335,9 +293,7 @@ class PytorchModelTestCase(PytorchModelTestCaseAbstract):
         params = PytorchModelTestCase.params
         output_size = params.synthetic_output_shape[0]
 
-        torch_model = torch.nn.Sequential(
-            torch.nn.AdaptiveAvgPool2d(output_size=output_size), torch.nn.Flatten()
-        )
+        torch_model = torch.nn.Sequential(torch.nn.AdaptiveAvgPool2d(output_size=output_size), torch.nn.Flatten())
         torch_model = TorchLayer(torch_model)
         self.do_test_model(torch_model, "Adaptive_Average_Pool", without_weighted_layers=True)
 

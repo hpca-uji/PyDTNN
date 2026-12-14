@@ -16,13 +16,7 @@ logger = logging.getLogger(__name__)
 host_uuid = uuid.getnode()
 package_name = __name__
 state_path = os.environ.get(f"{package_name.upper()}_STATE", ".")
-timestamp = (
-    datetime.now()
-    .isoformat(timespec="seconds")
-    .replace(" ", "-")
-    .replace(":", "-")
-    .replace(".", "-")
-)
+timestamp = datetime.now().isoformat(timespec="seconds").translate(str.maketrans(dict.fromkeys(":. ", "-")))
 
 cpu_affinity = tuple(range(os.process_cpu_count()))
 try:

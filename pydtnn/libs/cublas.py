@@ -1239,9 +1239,7 @@ def cublasDaxpy(
 ) -> None:
     """Computes y = alpha*x + y (double precision real)."""
     assert _libcublas
-    status = _libcublas.cublasDaxpy_v2(
-        handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx, y, incy
-    )
+    status = _libcublas.cublasDaxpy_v2(handle, n, ctypes.byref(ctypes.c_double(alpha)), x, incx, y, incy)
     cublasCheckStatus(status)
 
 
@@ -1398,9 +1396,7 @@ _libcublas.cublasScopy_v2.argtypes = [
 ]
 
 
-def cublasScopy(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasScopy(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Copies vector x to vector y (single precision real)."""
     assert _libcublas
     status = _libcublas.cublasScopy_v2(handle, n, x, incx, y, incy)
@@ -1425,9 +1421,7 @@ _libcublas.cublasDcopy_v2.argtypes = [
 ]
 
 
-def cublasDcopy(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasDcopy(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Copies vector x to vector y (double precision real)."""
     assert _libcublas
     status = _libcublas.cublasDcopy_v2(handle, n, x, incx, y, incy)
@@ -1452,9 +1446,7 @@ _libcublas.cublasCcopy_v2.argtypes = [
 ]
 
 
-def cublasCcopy(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasCcopy(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Copies vector x to vector y (single precision complex)."""
     assert _libcublas
     status = _libcublas.cublasCcopy_v2(handle, n, x, incx, y, incy)
@@ -1479,9 +1471,7 @@ _libcublas.cublasZcopy_v2.argtypes = [
 ]
 
 
-def cublasZcopy(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasZcopy(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Copies vector x to vector y (double precision complex)."""
     assert _libcublas
     status = _libcublas.cublasZcopy_v2(handle, n, x, incx, y, incy)
@@ -1559,9 +1549,7 @@ _libcublas.cublasSdot_v2.argtypes = [
 ]
 
 
-def cublasSdot(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.float32:
+def cublasSdot(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.float32:
     """Computes the dot product of two vectors (single precision real)."""
     result = ctypes.c_float()
     assert _libcublas
@@ -1591,9 +1579,7 @@ _libcublas.cublasDdot_v2.argtypes = [
 ]
 
 
-def cublasDdot(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.float64:
+def cublasDdot(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.float64:
     """Computes the dot product of two vectors (double precision real)."""
     result = ctypes.c_double()
     assert _libcublas
@@ -1623,9 +1609,7 @@ _libcublas.cublasCdotu_v2.argtypes = [
 ]
 
 
-def cublasCdotu(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.complex64:
+def cublasCdotu(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex64:
     """Computes the dot product of two vectors (single precision complex, non-conjugate)."""
     result = cuda.cuFloatComplex()
     assert _libcublas
@@ -1655,9 +1639,7 @@ _libcublas.cublasCdotc_v2.argtypes = [
 ]
 
 
-def cublasCdotc(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.complex64:
+def cublasCdotc(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex64:
     """Computes the dot product of two vectors (single precision complex, conjugate)."""
     result = cuda.cuFloatComplex()
     assert _libcublas
@@ -1687,9 +1669,7 @@ _libcublas.cublasZdotu_v2.argtypes = [
 ]
 
 
-def cublasZdotu(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.complex128:
+def cublasZdotu(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex128:
     """Computes the dot product of two vectors (double precision complex, non-conjugate)."""
     result = cuda.cuDoubleComplex()
     assert _libcublas
@@ -1719,9 +1699,7 @@ _libcublas.cublasZdotc_v2.argtypes = [
 ]
 
 
-def cublasZdotc(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> np.complex128:
+def cublasZdotc(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex128:
     """Computes the dot product of two vectors (double precision complex, conjugate)."""
     result = cuda.cuDoubleComplex()
     assert _libcublas
@@ -2294,18 +2272,14 @@ _libcublas.cublasSrotg_v2.argtypes = [
 ]
 
 
-def cublasSrotg(
-    handle: int, a: np.float32, b: np.float32
-) -> tuple[np.float32, np.float32, np.float32]:
+def cublasSrotg(handle: int, a: np.float32, b: np.float32) -> tuple[np.float32, np.float32, np.float32]:
     """Constructs a Givens rotation matrix (single precision real)."""
     _a = ctypes.c_float(a)  # pyright: ignore[reportArgumentType]
     _b = ctypes.c_float(b)  # pyright: ignore[reportArgumentType]
     _c = ctypes.c_float()
     _s = ctypes.c_float()
     assert _libcublas
-    status = _libcublas.cublasSrotg_v2(
-        handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s)
-    )
+    status = _libcublas.cublasSrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
     return np.float32(_a.value), np.float32(_c.value), np.float32(_s.value)
 
@@ -2331,18 +2305,14 @@ _libcublas.cublasDrotg_v2.argtypes = [
 ]
 
 
-def cublasDrotg(
-    handle: int, a: np.float64, b: np.float64
-) -> tuple[np.float64, np.float64, np.float64]:
+def cublasDrotg(handle: int, a: np.float64, b: np.float64) -> tuple[np.float64, np.float64, np.float64]:
     """Constructs a Givens rotation matrix (double precision real)."""
     _a = ctypes.c_double(a)
     _b = ctypes.c_double(b)
     _c = ctypes.c_double()
     _s = ctypes.c_double()
     assert _libcublas
-    status = _libcublas.cublasDrotg_v2(
-        handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s)
-    )
+    status = _libcublas.cublasDrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
     return np.float64(_a.value), np.float64(_c.value), np.float64(_s.value)
 
@@ -2368,18 +2338,14 @@ _libcublas.cublasCrotg_v2.argtypes = [
 ]
 
 
-def cublasCrotg(
-    handle: int, a: np.complex64, b: np.complex64
-) -> tuple[np.complex64, np.float32, np.complex64]:
+def cublasCrotg(handle: int, a: np.complex64, b: np.complex64) -> tuple[np.complex64, np.float32, np.complex64]:
     """Constructs a Givens rotation matrix (single precision complex)."""
     _a = cuda.cuFloatComplex(a.real, a.imag)
     _b = cuda.cuFloatComplex(b.real, b.imag)
     _c = ctypes.c_float()
     _s = cuda.cuFloatComplex()
     assert _libcublas
-    status = _libcublas.cublasCrotg_v2(
-        handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s)
-    )
+    status = _libcublas.cublasCrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
     return np.complex64(_a.value), np.float32(_c.value), np.complex64(_s.value)
 
@@ -2405,18 +2371,14 @@ _libcublas.cublasZrotg_v2.argtypes = [
 ]
 
 
-def cublasZrotg(
-    handle: int, a: np.complex128, b: np.complex128
-) -> tuple[np.complex128, np.float64, np.complex128]:
+def cublasZrotg(handle: int, a: np.complex128, b: np.complex128) -> tuple[np.complex128, np.float64, np.complex128]:
     """Constructs a Givens rotation matrix (double precision complex)."""
     _a = cuda.cuDoubleComplex(a.real, a.imag)
     _b = cuda.cuDoubleComplex(b.real, b.imag)
     _c = ctypes.c_double()
     _s = cuda.cuDoubleComplex()
     assert _libcublas
-    status = _libcublas.cublasZrotg_v2(
-        handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s)
-    )
+    status = _libcublas.cublasZrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
     return np.complex128(_a.value), np.float64(_c.value), np.complex128(_s.value)
 
@@ -2757,9 +2719,7 @@ _libcublas.cublasCscal_v2.argtypes = [
 def cublasCscal(handle: int, n: int, alpha: np.complex64, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a vector by a scalar (single precision complex)."""
     assert _libcublas
-    status = _libcublas.cublasCscal_v2(
-        handle, n, ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)), x, incx
-    )
+    status = _libcublas.cublasCscal_v2(handle, n, ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -2819,9 +2779,7 @@ _libcublas.cublasZscal_v2.argtypes = [
 def cublasZscal(handle: int, n: int, alpha: np.complex128, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a vector by a scalar (double precision complex)."""
     assert _libcublas
-    status = _libcublas.cublasZscal_v2(
-        handle, n, ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)), x, incx
-    )
+    status = _libcublas.cublasZscal_v2(handle, n, ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -2921,9 +2879,7 @@ _libcublas.cublasSswap_v2.argtypes = [
 ]
 
 
-def cublasSswap(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasSswap(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Swaps the contents of two vectors (single precision real)."""
     assert _libcublas
     status = _libcublas.cublasSswap_v2(handle, n, x, incx, y, incy)
@@ -2948,9 +2904,7 @@ _libcublas.cublasDswap_v2.argtypes = [
 ]
 
 
-def cublasDswap(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasDswap(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Swaps the contents of two vectors (double precision real)."""
     assert _libcublas
     status = _libcublas.cublasDswap_v2(handle, n, x, incx, y, incy)
@@ -2975,9 +2929,7 @@ _libcublas.cublasCswap_v2.argtypes = [
 ]
 
 
-def cublasCswap(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasCswap(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Swaps the contents of two vectors (single precision complex)."""
     assert _libcublas
     status = _libcublas.cublasCswap_v2(handle, n, x, incx, y, incy)
@@ -3002,9 +2954,7 @@ _libcublas.cublasZswap_v2.argtypes = [
 ]
 
 
-def cublasZswap(
-    handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int
-) -> None:
+def cublasZswap(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> None:
     """Swaps the contents of two vectors (double precision complex)."""
     assert _libcublas
     status = _libcublas.cublasZswap_v2(handle, n, x, incx, y, incy)
@@ -3385,9 +3335,7 @@ def cublasSgemv(
     cublasCheckStatus(status)
 
 
-cublasSgemv.__doc__ = _GEMV_doc.substitute(
-    precision="single precision", real="real", a_type="numpy.float32"
-)
+cublasSgemv.__doc__ = _GEMV_doc.substitute(precision="single precision", real="real", a_type="numpy.float32")
 
 _libcublas.cublasDgemv_v2.restype = int
 _libcublas.cublasDgemv_v2.argtypes = [
@@ -3439,9 +3387,7 @@ def cublasDgemv(
     cublasCheckStatus(status)
 
 
-cublasDgemv.__doc__ = _GEMV_doc.substitute(
-    precision="double precision", real="real", a_type="numpy.float64"
-)
+cublasDgemv.__doc__ = _GEMV_doc.substitute(precision="double precision", real="real", a_type="numpy.float64")
 
 _libcublas.cublasCgemv_v2.restype = int
 _libcublas.cublasCgemv_v2.argtypes = [
@@ -3493,9 +3439,7 @@ def cublasCgemv(
     cublasCheckStatus(status)
 
 
-cublasCgemv.__doc__ = _GEMV_doc.substitute(
-    precision="single precision", real="complex", a_type="numpy.complex64"
-)
+cublasCgemv.__doc__ = _GEMV_doc.substitute(precision="single precision", real="complex", a_type="numpy.complex64")
 
 _libcublas.cublasZgemv_v2.restype = int
 _libcublas.cublasZgemv_v2.argtypes = [
@@ -3547,9 +3491,7 @@ def cublasZgemv(
     cublasCheckStatus(status)
 
 
-cublasZgemv.__doc__ = _GEMV_doc.substitute(
-    precision="double precision", real="complex", a_type="numpy.complex128"
-)
+cublasZgemv.__doc__ = _GEMV_doc.substitute(precision="double precision", real="complex", a_type="numpy.complex128")
 
 
 # SGER, DGER, CGERU, CGERC, ZGERU, ZGERC
@@ -3662,9 +3604,7 @@ def cublasDger(
 ) -> None:
     """Rank-1 operation (double precision real)."""
     assert _libcublas
-    status = _libcublas.cublasDger_v2(
-        handle, m, n, ctypes.byref(ctypes.c_double(alpha)), x, incx, y, incy, A, lda
-    )
+    status = _libcublas.cublasDger_v2(handle, m, n, ctypes.byref(ctypes.c_double(alpha)), x, incx, y, incy, A, lda)
     cublasCheckStatus(status)
 
 
@@ -3946,9 +3886,7 @@ def cublasSsbmv(
     cublasCheckStatus(status)
 
 
-cublasSsbmv.__doc__ = _SBMV_doc.substitute(
-    precision="single precision", real="real", a_type="numpy.float32"
-)
+cublasSsbmv.__doc__ = _SBMV_doc.substitute(precision="single precision", real="real", a_type="numpy.float32")
 
 _libcublas.cublasDsbmv_v2.restype = int
 _libcublas.cublasDsbmv_v2.argtypes = [
@@ -4000,9 +3938,7 @@ def cublasDsbmv(
     cublasCheckStatus(status)
 
 
-cublasDsbmv.__doc__ = _SBMV_doc.substitute(
-    precision="double precision", real="real", a_type="numpy.float64"
-)
+cublasDsbmv.__doc__ = _SBMV_doc.substitute(precision="double precision", real="real", a_type="numpy.float64")
 
 
 # SSPMV, DSPMV
@@ -4086,9 +4022,7 @@ def cublasSspmv(
     cublasCheckStatus(status)
 
 
-cublasSspmv.__doc__ = _SPMV_doc.substitute(
-    precision="single precision", real="real", a_type="numpy.float32"
-)
+cublasSspmv.__doc__ = _SPMV_doc.substitute(precision="single precision", real="real", a_type="numpy.float32")
 
 _libcublas.cublasDspmv_v2.restype = int
 _libcublas.cublasDspmv_v2.argtypes = [
@@ -4134,9 +4068,7 @@ def cublasDspmv(
     cublasCheckStatus(status)
 
 
-cublasDspmv.__doc__ = _SPMV_doc.substitute(
-    precision="double precision", real="real", a_type="numpy.float64"
-)
+cublasDspmv.__doc__ = _SPMV_doc.substitute(precision="double precision", real="real", a_type="numpy.float64")
 
 
 # SSPR, DSPR
@@ -4453,9 +4385,7 @@ def cublasSsymv(
     cublasCheckStatus(status)
 
 
-cublasSsymv.__doc__ = _SYMV_doc.substitute(
-    precision="single precision", real="real", a_type="numpy.float32"
-)
+cublasSsymv.__doc__ = _SYMV_doc.substitute(precision="single precision", real="real", a_type="numpy.float32")
 
 _libcublas.cublasDsymv_v2.restype = int
 _libcublas.cublasDsymv_v2.argtypes = [
@@ -4504,9 +4434,7 @@ def cublasDsymv(
     cublasCheckStatus(status)
 
 
-cublasDsymv.__doc__ = _SYMV_doc.substitute(
-    precision="double precision", real="real", a_type="numpy.float64"
-)
+cublasDsymv.__doc__ = _SYMV_doc.substitute(precision="double precision", real="real", a_type="numpy.float64")
 
 
 if _cublas_version >= 5000:
@@ -10745,12 +10673,12 @@ _GELS_BATCHED_doc = Template("""
 """)
 
 if _cublas_version >= 5000:
-    _libcublas.cublasSgelsBatched.restype = _libcublas.cublasDgelsBatched.restype = (
-        _libcublas.cublasCgelsBatched.restype
-    ) = _libcublas.cublasZgelsBatched.restype = int
-    _libcublas.cublasSgelsBatched.argtypes = _libcublas.cublasDgelsBatched.argtypes = (
-        _libcublas.cublasCgelsBatched.argtypes
-    ) = _libcublas.cublasZgelsBatched.argtypes = [
+    _libcublas.cublasSgelsBatched.restype = _libcublas.cublasDgelsBatched.restype = _libcublas.cublasCgelsBatched.restype = (
+        _libcublas.cublasZgelsBatched.restype
+    ) = int
+    _libcublas.cublasSgelsBatched.argtypes = _libcublas.cublasDgelsBatched.argtypes = _libcublas.cublasCgelsBatched.argtypes = (
+        _libcublas.cublasZgelsBatched.argtypes
+    ) = [
         _types.handle,
         ctypes.c_int,
         ctypes.c_int,
@@ -10930,13 +10858,13 @@ cublasZgelsBatched.__doc__ = _GELS_BATCHED_doc.substitute(
 )
 
 if _cublas_version >= 5000:
-    _libcublas.cublasSdgmm.restype = _libcublas.cublasDdgmm.restype = (
-        _libcublas.cublasCdgmm.restype
-    ) = _libcublas.cublasZdgmm.restype = int
+    _libcublas.cublasSdgmm.restype = _libcublas.cublasDdgmm.restype = _libcublas.cublasCdgmm.restype = (
+        _libcublas.cublasZdgmm.restype
+    ) = int
 
-    _libcublas.cublasSdgmm.argtypes = _libcublas.cublasDdgmm.argtypes = (
-        _libcublas.cublasCdgmm.argtypes
-    ) = _libcublas.cublasZdgmm.argtypes = [
+    _libcublas.cublasSdgmm.argtypes = _libcublas.cublasDdgmm.argtypes = _libcublas.cublasCdgmm.argtypes = (
+        _libcublas.cublasZdgmm.argtypes
+    ) = [
         _types.handle,
         ctypes.c_int,
         ctypes.c_int,
@@ -11151,11 +11079,9 @@ if _cublas_version >= 8000:
         _libcublas.cublasCgemmStridedBatched.restype
     ) = _libcublas.cublasZgemmStridedBatched.restype = int
 
-    _libcublas.cublasSgemmStridedBatched.argtypes = (
-        _libcublas.cublasDgemmStridedBatched.argtypes
-    ) = _libcublas.cublasCgemmStridedBatched.argtypes = (
-        _libcublas.cublasZgemmStridedBatched.argtypes
-    ) = [
+    _libcublas.cublasSgemmStridedBatched.argtypes = _libcublas.cublasDgemmStridedBatched.argtypes = (
+        _libcublas.cublasCgemmStridedBatched.argtypes
+    ) = _libcublas.cublasZgemmStridedBatched.argtypes = [
         ctypes.c_void_p,
         ctypes.c_int,
         ctypes.c_int,

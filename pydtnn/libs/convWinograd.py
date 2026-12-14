@@ -172,9 +172,7 @@ class ConvWinograd:
         )
         return _v, _m
 
-    def register_winograd_function(
-        self, m: int, r: int, g: np.ndarray, bt: np.ndarray, at: np.ndarray
-    ) -> None:
+    def register_winograd_function(self, m: int, r: int, g: np.ndarray, bt: np.ndarray, at: np.ndarray) -> None:
         """
         Registers available Winograd routines for a given Winograd transform size (m, r).
 
@@ -200,13 +198,9 @@ class ConvWinograd:
         # architecture and the data type being used
         if platform.machine() == "aarch64":
             if self.dtype == np.float32:
-                routine_names = [
-                    ("neon", f"conv_winograd_{m}x{m}_{r}x{r}_neon_fp32_{self.tensor_format}")
-                ]
+                routine_names = [("neon", f"conv_winograd_{m}x{m}_{r}x{r}_neon_fp32_{self.tensor_format}")]
             else:
-                raise NotImplementedError(
-                    f"Type {self.dtype!s} not supported by this version of libconvWinograd!"
-                )
+                raise NotImplementedError(f"Type {self.dtype!s} not supported by this version of libconvWinograd!")
         elif platform.machine() == "x86_64":
             if self.dtype == np.float32:
                 routine_names = [
@@ -214,9 +208,7 @@ class ConvWinograd:
                     for intr in ["native", "sse", "avx", "avx512"]
                 ]
             else:
-                raise NotImplementedError(
-                    f"Type {self.dtype!s} not supported by this version of libconvWinograd!"
-                )
+                raise NotImplementedError(f"Type {self.dtype!s} not supported by this version of libconvWinograd!")
         else:
             raise NotImplementedError(f"Platform '{platform.machine()!s}' not yet supported")
 
@@ -242,9 +234,7 @@ class ConvWinograd:
         for intr, f in funcs:
             assert f[1], f"{f[0]} missing pre function"
             assert f[2], f"{f[0]} missing kernel function"
-            self.alternatives[r].append(
-                (f"cw{m}{r}{intr}", partial(f[0], m, r, g, bt, at, f[1], f[2]))
-            )
+            self.alternatives[r].append((f"cw{m}{r}{intr}", partial(f[0], m, r, g, bt, at, f[1], f[2])))
 
     def register_winograd_function_3x3_2x2(self) -> None:
         """Register 3x3 output from 2x2 input winograd function"""
@@ -256,9 +246,7 @@ class ConvWinograd:
                 [[1, 0], [1.0 / 2.0, 1.0 / 2.0], [1.0 / 2.0, -1.0 / 2.0], [0, 1]],
                 dtype=self.dtype,
             ),
-            bt=np.array(
-                [[1, 0, -1, 0], [0, 1, 1, 0], [0, -1, 1, 0], [0, -1, 0, 1]], dtype=self.dtype
-            ),
+            bt=np.array([[1, 0, -1, 0], [0, 1, 1, 0], [0, -1, 1, 0], [0, -1, 0, 1]], dtype=self.dtype),
             at=np.array([[1, 1, 1, 0], [0, 1, -1, 0], [0, 1, 1, 1]], dtype=self.dtype),
         )
 
@@ -277,9 +265,7 @@ class ConvWinograd:
                 ],
                 dtype=self.dtype,
             ),
-            bt=np.array(
-                [[1, 0, -1, 0], [0, 1, 1, 0], [0, -1, 1, 0], [0, 1, 0, -1]], dtype=self.dtype
-            ),
+            bt=np.array([[1, 0, -1, 0], [0, 1, 1, 0], [0, -1, 1, 0], [0, 1, 0, -1]], dtype=self.dtype),
             at=np.array([[1, 1, 1, 0], [0, 1, -1, -1]], dtype=self.dtype),
         )
 
@@ -445,16 +431,12 @@ class ConvWinograd:
 
         try:
             self.conv_winograd_workspace_alloc_pre = self.lib_cw.conv_winograd_workspace_alloc_pre
-            self.conv_winograd_workspace_alloc_kernel = (
-                self.lib_cw.conv_winograd_workspace_alloc_kernel
-            )
+            self.conv_winograd_workspace_alloc_kernel = self.lib_cw.conv_winograd_workspace_alloc_kernel
         except AttributeError:
             logger.error("Winograd conv_winograd_workspace_alloc_pre/kernel routines not found.")
 
         self.cw_cache_pre = lambda args: self.winograd_workspace_alloc_pre(*args)  # MemoryCache
-        self.cw_cache_kernel = lambda args: self.winograd_workspace_alloc_kernel(
-            *args
-        )  # MemoryCache
+        self.cw_cache_kernel = lambda args: self.winograd_workspace_alloc_kernel(*args)  # MemoryCache
         self.y_cache = lambda shape: np.zeros(shape, self.dtype)  # MemoryCache
         self.d_cache = lambda shape: np.zeros(shape, self.dtype)  # MemoryCache
 
@@ -473,9 +455,7 @@ class ConvWinograd:
                 BestOf(
                     name="Winograd functions",
                     alternatives=self.alternatives[r],
-                    get_problem_size=lambda *args, **kwargs: tuple(
-                        list(args[0].shape) + list(args[1].shape[1:])
-                    ),
+                    get_problem_size=lambda *args, **kwargs: tuple(list(args[0].shape) + list(args[1].shape[1:])),
                 ),
             )
         else:
@@ -764,9 +744,7 @@ class ConvWinograd:
             )
 
         if (vstride, hstride) != (1, 1):
-            raise ValueError(
-                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!"
-            )
+            raise ValueError(f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!")
 
         if (vdilation, hdilation) != (1, 1):
             raise ValueError(
@@ -781,12 +759,8 @@ class ConvWinograd:
 
         y_shape = self.encode_shape((n, co, ho, wo))
         y = self.y_cache(y_shape)
-        u = np.zeros(
-            (t, t, co, ci), self.dtype
-        )  # FIXME: self.u_cache[(t, t, co, ci)]  # Workspace for G * g * G^T
-        v = np.zeros(
-            (t, t, ci, (n * tile_h * tile_w)), self.dtype
-        )  # FIXME: self.v_cache[(t, t, ci, (n * tile_h * tile_w))]
+        u = np.zeros((t, t, co, ci), self.dtype)  # FIXME: self.u_cache[(t, t, co, ci)]  # Workspace for G * g * G^T
+        v = np.zeros((t, t, ci, (n * tile_h * tile_w)), self.dtype)  # FIXME: self.v_cache[(t, t, ci, (n * tile_h * tile_w))]
         # m_= self.m_cache[(t, t, co, (n * tile_h * tile_w))]
         d = self.d_cache((t, t))
 
@@ -824,17 +798,11 @@ class ConvWinograd:
                         if hh < hh + oh and ww < ww + ow:
                             match self.tensor_format:
                                 case TensorFormat.NCHW:
-                                    d[fh : fh + oh, fw : fw + ow] = x[
-                                        b, c, hh : hh + oh, ww : ww + ow
-                                    ]
+                                    d[fh : fh + oh, fw : fw + ow] = x[b, c, hh : hh + oh, ww : ww + ow]
                                 case TensorFormat.NHWC:
-                                    d[fh : fh + oh, fw : fw + ow] = x[
-                                        b, hh : hh + oh, ww : ww + ow, c
-                                    ]
+                                    d[fh : fh + oh, fw : fw + ow] = x[b, hh : hh + oh, ww : ww + ow, c]
                                 case tensor_format:
-                                    raise NotImplementedError(
-                                        f"Unsupported tensor format {tensor_format}!"
-                                    )
+                                    raise NotImplementedError(f"Unsupported tensor format {tensor_format}!")
 
                         #   0  0  0
                         #   X  X  X
@@ -878,17 +846,11 @@ class ConvWinograd:
                         hh, ww = h * s, w * s
                         match self.tensor_format:
                             case TensorFormat.NCHW:
-                                y[b, k, hh : hh + m, ww : ww + m] = z[
-                                    : min(m, ho - hh), : min(m, wo - ww)
-                                ]
+                                y[b, k, hh : hh + m, ww : ww + m] = z[: min(m, ho - hh), : min(m, wo - ww)]
                             case TensorFormat.NHWC:
-                                y[b, hh : hh + m, ww : ww + m, k] = z[
-                                    : min(m, ho - hh), : min(m, wo - ww)
-                                ]
+                                y[b, hh : hh + m, ww : ww + m, k] = z[: min(m, ho - hh), : min(m, wo - ww)]
                             case tensor_format:
-                                raise NotImplementedError(
-                                    f"Unsupported tensor format {tensor_format}!"
-                                )
+                                raise NotImplementedError(f"Unsupported tensor format {tensor_format}!")
 
             if biases is not None:
                 match self.tensor_format:
@@ -906,13 +868,9 @@ class ConvWinograd:
                 assert beta
                 match self.tensor_format:
                     case TensorFormat.NCHW:
-                        y[:, k, ...] = (
-                            ((y[:, k, ...] - running_mean[k]) * inv_std[k]) * gamma[k]
-                        ) + beta[k]
+                        y[:, k, ...] = (((y[:, k, ...] - running_mean[k]) * inv_std[k]) * gamma[k]) + beta[k]
                     case TensorFormat.NHWC:
-                        y[..., k] = (
-                            ((y[..., k] - running_mean[k]) * inv_std[k]) * gamma[k]
-                        ) + beta[k]
+                        y[..., k] = (((y[..., k] - running_mean[k]) * inv_std[k]) * gamma[k]) + beta[k]
                     case tensor_format:
                         raise NotImplementedError(f"Unsupported tensor format {tensor_format}!")
 
@@ -1033,9 +991,7 @@ class ConvWinograd:
             )
 
         if (vstride, hstride) != (1, 1):
-            raise ValueError(
-                f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!"
-            )
+            raise ValueError(f"Stride {vstride}x{hstride} supported by this version of Winograd, stride should be (1,1)!")
 
         if (vdilation, hdilation) != (1, 1):
             raise ValueError(
@@ -1427,9 +1383,7 @@ def main() -> None:
     logger.info(f"conv_winograd time: {conv_winograd_t:.4f}")
     logger.info("Using im2col and mm NCHW ...")
     x_c = np.zeros((c * kh * kw, b * ho * wo))
-    im2col_nchw_cython(
-        x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation
-    )
+    im2col_nchw_cython(x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation)
     w_c = weights.reshape(kn, -1)
     im2col_mm_result_nchw = (w_c @ x_c + biases).reshape(kn, -1, ho, wo).transpose(1, 0, 2, 3)
     mm_t = (
@@ -1462,9 +1416,7 @@ def main() -> None:
     x = rand.random((b, h, w, c)).astype(np.float32, order="C")
     biases = (np.ones((b * ho * wo, kn)) * 10).astype(np.float32, order="C")
     logger.info("Using conv_winograd NHWC to compute weights * x + biases...")
-    conv_winograd = ConvWinograd(
-        kh, kw, vstride, hstride, vdilation, hdilation, tensor_format=TensorFormat.NHWC, debug=False
-    )
+    conv_winograd = ConvWinograd(kh, kw, vstride, hstride, vdilation, hdilation, tensor_format=TensorFormat.NHWC, debug=False)
     conv_winograd_result_nhwc = conv_winograd.conv_winograd_nhwc(
         weights,
         x,
@@ -1496,9 +1448,7 @@ def main() -> None:
     logger.info(f"conv_winograd time: {conv_winograd_t:.4f}")
     logger.info("Using im2col and mm NHWC ...")
     x_c = np.zeros(((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)), dtype=x.dtype)
-    im2row_nhwc_cython(
-        x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation
-    )
+    im2row_nhwc_cython(x, x_c, kh, kw, ho, wo, vpadding, hpadding, vstride, hstride, vdilation, hdilation)
     w_c = weights.reshape((-1, kn), copy=False)
     im2col_mm_result_nhwc = (x_c @ w_c + biases).reshape(-1, ho, wo, kn)
     mm_t = (
@@ -1579,15 +1529,9 @@ def main() -> None:
                                     biases_wg = (np.ones(kk) * 10).astype(np.float32, order="C")
                                     match tensor_fmt:
                                         case TensorFormat.NCHW:
-                                            weights = rand.random((kk, cc, kh, kw)).astype(
-                                                np.float32, order="C"
-                                            )
-                                            x = rand.random((nn, cc, hh, ww)).astype(
-                                                np.float32, order="C"
-                                            )
-                                            biases = (np.ones((kk, nn * ho * wo)) * 10).astype(
-                                                np.float32, order="C"
-                                            )
+                                            weights = rand.random((kk, cc, kh, kw)).astype(np.float32, order="C")
+                                            x = rand.random((nn, cc, hh, ww)).astype(np.float32, order="C")
+                                            biases = (np.ones((kk, nn * ho * wo)) * 10).astype(np.float32, order="C")
                                             w_c = weights.reshape(kk, -1)
                                             res = np.zeros(
                                                 ((x.shape[0] * ho * wo), (x.shape[-1] * kh * kw)),
@@ -1608,12 +1552,11 @@ def main() -> None:
                                                 hdilation,
                                             )
                                             im2col_mm_result = (w_c @ res) + biases
-                                            im2col_mm_result = im2col_mm_result.reshape(
-                                                kk, -1, ho, wo
-                                            ).transpose(1, 0, 2, 3)
+                                            im2col_mm_result = im2col_mm_result.reshape(kk, -1, ho, wo).transpose(1, 0, 2, 3)
                                             im2col_t = (
                                                 timeit(
-                                                    partial(time_it_im2col_4_dims,
+                                                    partial(
+                                                        time_it_im2col_4_dims,
                                                         x,
                                                         w_c,
                                                         biases,
@@ -1647,7 +1590,8 @@ def main() -> None:
                                             )
                                             conv_winograd_t = (
                                                 timeit(
-                                                    partial(conv_winograd.conv_winograd_nchw,
+                                                    partial(
+                                                        conv_winograd.conv_winograd_nchw,
                                                         weights,
                                                         x,
                                                         biases_wg,
@@ -1663,15 +1607,9 @@ def main() -> None:
                                                 / 10
                                             )
                                         case TensorFormat.NHWC:
-                                            weights = rand.random((cc, kh, kw, kk)).astype(
-                                                np.float32, order="C"
-                                            )
-                                            x = rand.random((nn, hh, ww, cc)).astype(
-                                                np.float32, order="C"
-                                            )
-                                            biases = (np.ones((nn * ho * wo, kk)) * 10).astype(
-                                                np.float32, order="C"
-                                            )
+                                            weights = rand.random((cc, kh, kw, kk)).astype(np.float32, order="C")
+                                            x = rand.random((nn, hh, ww, cc)).astype(np.float32, order="C")
+                                            biases = (np.ones((nn * ho * wo, kk)) * 10).astype(np.float32, order="C")
 
                                             w_c = weights.reshape(-1, kk)
                                             im2col_mm_result = np.zeros(
@@ -1696,12 +1634,11 @@ def main() -> None:
                                                 @ w_c
                                                 + biases
                                             )  # pyright: ignore[reportUnusedExpression]
-                                            im2col_mm_result = im2col_mm_result.reshape(
-                                                -1, ho, wo, kk
-                                            )
+                                            im2col_mm_result = im2col_mm_result.reshape(-1, ho, wo, kk)
                                             im2col_t = (
                                                 timeit(
-                                                    partial(time_it_func,
+                                                    partial(
+                                                        time_it_func,
                                                         x,
                                                         w_c,
                                                         biases,
@@ -1736,7 +1673,8 @@ def main() -> None:
                                             )
                                             conv_winograd_t = (
                                                 timeit(
-                                                    partial(conv_winograd.conv_winograd_nhwc,
+                                                    partial(
+                                                        conv_winograd.conv_winograd_nhwc,
                                                         weights,
                                                         x,
                                                         biases_wg,
@@ -1752,9 +1690,7 @@ def main() -> None:
                                                 / 10
                                             )
                                         case tensor_fmt:
-                                            raise NotImplementedError(
-                                                f"Unsupported tensor format {tensor_fmt}!"
-                                            )
+                                            raise NotImplementedError(f"Unsupported tensor format {tensor_fmt}!")
 
                                     logger.info(
                                         f" conv_winograd time: {conv_winograd_t:.4f} "

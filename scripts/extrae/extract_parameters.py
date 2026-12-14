@@ -205,10 +205,7 @@ def extract_parameters() -> None:
             param,
         ]
         for model in models_files:
-            if (
-                parameters_overwritten[param][model] != "-"
-                and value_for[model] != parameters_overwritten[param][model]
-            ):
+            if parameters_overwritten[param][model] != "-" and value_for[model] != parameters_overwritten[param][model]:
                 row.append(f"{parameters_overwritten[param][model]}")
             else:
                 row.append(value_for[model])

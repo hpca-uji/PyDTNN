@@ -52,9 +52,7 @@ class Conv2DGemm(Conv2DNumpy, AbstractConv2DGemm):
 
         self.cg_x = x
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         y = self.get_y(x.shape[0])
         w = np.asarray(self.weights, dtype=self.model.dtype)
         biases = np.asarray(self.biases, dtype=self.model.dtype) if self.use_bias else self.biases
@@ -79,9 +77,7 @@ class Conv2DGemm(Conv2DNumpy, AbstractConv2DGemm):
 
         self.cg_x = x
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CONVGEMM)
         y = self.get_y(x.shape[0])
         w = np.asarray(self.weights, dtype=self.model.dtype)
         biases = np.asarray(self.biases, dtype=self.model.dtype) if self.use_bias else self.biases
@@ -102,9 +98,7 @@ class Conv2DGemm(Conv2DNumpy, AbstractConv2DGemm):
 
     def _backward_cg_nhwc(self, dy: np.ndarray) -> np.ndarray:
         """Version of the backward function that uses the convGemm library"""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CONVGEMM)
         res: np.ndarray = np.zeros(self.weights.shape, dtype=dy.dtype)
         self.cg.conv_gemm_nhwc(
             dy,
@@ -152,9 +146,7 @@ class Conv2DGemm(Conv2DNumpy, AbstractConv2DGemm):
 
     def _backward_cg_nchw(self, dy: np.ndarray) -> np.ndarray:
         """Version of the backward function that uses the convGemm library"""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CONVGEMM
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CONVGEMM)
         res = np.zeros(self.weights.shape, dtype=dy.dtype)
         # NOTE: conv_gemm_nchw, in this context seems that is being used as a
         # matrix multiplication instead of a convolution.

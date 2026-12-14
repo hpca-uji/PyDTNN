@@ -34,6 +34,7 @@ class MultiHeadAttentionNacho[T: Array](AbstractBlockLayer[T]):
             dropout_rate: Dropout probability.
             weights_initializer: Initializer for weight matrices.
             biases_initializer: Initializer for bias vectors.
+            shape (int): Input shape.
 
         """
         super().__init__(shape)

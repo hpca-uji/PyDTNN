@@ -33,9 +33,7 @@ class LayerableCupy(LayerableNumpy, BaseCupy):
         attrs = cupy_driver.runtime.getDeviceProperties(self.model.cupy_device)
 
         max_threads = attrs["maxThreadsDim"][0]
-        min_threads = cupy_driver.runtime.deviceGetAttribute(
-            cupy_driver.runtime.cudaDevAttrWarpSize, self.model.cupy_device
-        )
+        min_threads = cupy_driver.runtime.deviceGetAttribute(cupy_driver.runtime.cudaDevAttrWarpSize, self.model.cupy_device)
 
         block_size = max(min_threads, min(self.model.batch_size, max_threads))
         grid_size = math.ceil(self.model.batch_size / block_size)

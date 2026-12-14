@@ -1,10 +1,10 @@
 """Utility module for element-wise division with zero-handling logic."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDType
 
-def div_arrays_set_if_zero[T: _npDT](  # noqa: E302
-    dividend: _npDT_1Dims[T], divider: _npDT_1Dims[T], default_value: T
-) -> None:
+__all__ = ("div_arrays_set_if_zero",)
+
+def div_arrays_set_if_zero[T: NDType](dividend: NDArray1[T], divider: NDArray1[T], default_value: T) -> None:
     """
     Performs element-wise division of dividend by divider, replacing results with a default value where the divider is zero.
 

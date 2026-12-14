@@ -186,14 +186,11 @@ class ConvTestCase(TestCase):
             ref_result = x_c @ w_c
             if verbose_test():
                 print(
-                    f"{kn:3}    {max([
-                        abs(x - y)
-                        for x, y in zip(test_result.flatten(), ref_result.flatten())
-                    ]):9.7f}             {np.sum(test_result):11.2f}"
+                    f"{kn:3}    {
+                        max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}             {
+                        np.sum(test_result):11.2f}"
                 )
-            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
-                test_result, ref_result
-            )
+            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(test_result, ref_result)
         self.assertTrue(np_all_close_for_all_cases)
 
     def test_with_different_b(self) -> None:
@@ -248,12 +245,8 @@ class ConvTestCase(TestCase):
             w_c = weights.reshape((-1, d.kn))
             ref_result = x_c @ w_c
             if verbose_test():
-                print(
-                    f"{b:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
-                )
-            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
-                test_result, ref_result
-            )
+                print(f"{b:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}")
+            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(test_result, ref_result)
         self.assertTrue(np_all_close_for_all_cases)
 
     def test_with_different_padding(self) -> None:
@@ -308,12 +301,8 @@ class ConvTestCase(TestCase):
             w_c = weights.reshape((-1, d.kn))
             ref_result = x_c @ w_c
             if verbose_test():
-                print(
-                    f"{padding:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
-                )
-            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
-                test_result, ref_result
-            )
+                print(f"{padding:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}")
+            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(test_result, ref_result)
         self.assertTrue(np_all_close_for_all_cases)
 
     def test_with_different_stride(self) -> None:
@@ -368,12 +357,8 @@ class ConvTestCase(TestCase):
             w_c = weights.reshape((-1, d.kn))
             ref_result = x_c @ w_c
             if verbose_test():
-                print(
-                    f"{stride:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
-                )
-            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
-                test_result, ref_result
-            )
+                print(f"{stride:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}")
+            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(test_result, ref_result)
         self.assertTrue(np_all_close_for_all_cases)
 
     def test_with_different_strides(self) -> None:
@@ -431,10 +416,8 @@ class ConvTestCase(TestCase):
                 ref_result = x_c @ w_c
                 if verbose_test():
                     print(
-                        f"{vstride:3} {hstride:3}    {max([
-                            abs(x - y)
-                            for x, y in zip(test_result.flatten(), ref_result.flatten())
-                        ]):9.7f}"
+                        f"{vstride:3} {hstride:3}    {
+                            max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
                     )
                 self.assertTrue(
                     np.allclose(test_result, ref_result),
@@ -493,12 +476,8 @@ class ConvTestCase(TestCase):
             w_c = weights.reshape((-1, d.kn))
             ref_result = x_c @ w_c
             if verbose_test():
-                print(
-                    f"{dilation:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
-                )
-            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(
-                test_result, ref_result
-            )
+                print(f"{dilation:3}    {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}")
+            np_all_close_for_all_cases = np_all_close_for_all_cases and np.allclose(test_result, ref_result)
         self.assertTrue(np_all_close_for_all_cases)
 
     def test_alexnet_layers(self) -> None:
@@ -509,9 +488,7 @@ class ConvTestCase(TestCase):
             print("-------+--------------------")
         layers = alexnet_layers
         for n, layer in enumerate(layers):
-            weights = rand.random((layer.c, layer.kh, layer.kw, layer.kn)).astype(
-                np.float32, order="C"
-            )
+            weights = rand.random((layer.c, layer.kh, layer.kw, layer.kn)).astype(np.float32, order="C")
             x = rand.random((layer.b, layer.h, layer.w, layer.c)).astype(np.float32, order="C")
             test_result: np.ndarray = self._compute(
                 weights,
@@ -551,9 +528,7 @@ class ConvTestCase(TestCase):
             w_c = weights.reshape(-1, layer.kn)
             ref_result = x_c @ w_c
             if verbose_test():
-                print(
-                    f"   {n:2}      {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}"
-                )
+                print(f"   {n:2}      {max([abs(x - y) for x, y in zip(test_result.flatten(), ref_result.flatten())]):9.7f}")
                 if n == 9:
                     print("Flags for last test_result output:")
                     print(test_result.flags)

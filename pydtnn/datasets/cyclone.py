@@ -37,9 +37,7 @@ class Cyclone(Memory):
     Source (SHA1): ???
     """
 
-    def __init__(
-        self, model: Model, force_test_as_validation: bool = False, debug: bool = False
-    ) -> None:
+    def __init__(self, model: Model, force_test_as_validation: bool = False, debug: bool = False) -> None:
         """
         Initialize the Cyclone dataset.
 
@@ -50,9 +48,7 @@ class Cyclone(Memory):
 
         """
         src_filename = os.path.join(model.dataset_path, "cyclone-binary.tar.gz")
-        train_filenames = [
-            os.path.join("cyclone-batches-bin", f"data_batch_{x}.bin") for x in range(1, 6)
-        ]
+        train_filenames = [os.path.join("cyclone-batches-bin", f"data_batch_{x}.bin") for x in range(1, 6)]
         test_filenames = [os.path.join("cyclone-batches-bin", "test_batch.bin")]
 
         x_parts = []
@@ -138,9 +134,7 @@ class Cyclone(Memory):
         """
         chunk_size = math.prod(INPUT_SHAPE) + 1
         f.seek(offset * chunk_size)
-        im = np.frombuffer(f.read(nsamples * chunk_size), dtype=np.uint8).reshape(
-            nsamples, chunk_size
-        )
+        im = np.frombuffer(f.read(nsamples * chunk_size), dtype=np.uint8).reshape(nsamples, chunk_size)
         y_classes, x = (
             im[:, 0].flatten(),
             im[:, 1:].reshape(nsamples, *INPUT_SHAPE),

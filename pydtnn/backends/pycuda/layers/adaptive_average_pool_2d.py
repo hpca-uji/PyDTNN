@@ -79,9 +79,7 @@ class AdaptiveAveragePool2DPycuda(AdaptiveAveragePool2D[TensorArray], LayerPycud
 
     def forward(self, x: TensorArray) -> TensorArray:
         """Perform the forward pass of the adaptive average pooling operation."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
 
         if self.pooling_not_needed:
             self.y = x
@@ -110,9 +108,7 @@ class AdaptiveAveragePool2DPycuda(AdaptiveAveragePool2D[TensorArray], LayerPycud
 
     def backward(self, dy: TensorArray) -> TensorArray:
         """Perform the backward pass of the adaptive average pooling operation."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         n, c, h, w = self.model.decode_shape(dy.shape)
         self.dx.fill(0)
 

@@ -31,6 +31,7 @@ class DecoderNacho[T: Array](AbstractBlockLayer[T]):
             d_ff: Dimension of the feed-forward network.
             heads: Number of attention heads.
             dropout_rate: Dropout probability.
+            shape: Input shape.
 
         """
         super().__init__(shape)

@@ -48,9 +48,7 @@ class Layers[T: Array](Utils[T]):
             result.extend(self.get_all_layers(layer.children))
         return result
 
-    def _select_fusion_3(
-        self, fused_layers: list[Layerable]
-    ) -> tuple[str, list[Layerable]] | tuple[None, list]:
+    def _select_fusion_3(self, fused_layers: list[Layerable]) -> tuple[str, list[Layerable]] | tuple[None, list]:
         """Identifies potential 3-layer fusion patterns."""
         layer2 = fused_layers[-1] if len(fused_layers) > 0 else None
         layer1 = fused_layers[-2] if len(fused_layers) > 1 else None
@@ -69,9 +67,7 @@ class Layers[T: Array](Utils[T]):
 
         return layer_name, layers  # pyright: ignore[reportReturnType]
 
-    def _select_fusion_2(
-        self, fused_layers: list[Layerable]
-    ) -> tuple[str, list[Layerable]] | tuple[None, list]:
+    def _select_fusion_2(self, fused_layers: list[Layerable]) -> tuple[str, list[Layerable]] | tuple[None, list]:
         """Identifies potential 2-layer fusion patterns."""
         layer2 = fused_layers[-1] if len(fused_layers) > 0 else None
         layer1 = fused_layers[-2] if len(fused_layers) > 1 else None
@@ -114,9 +110,7 @@ class Layers[T: Array](Utils[T]):
                 fuse_layer = fuse_layer_cls(parents=layers_to_fuse)
                 fuse_layer._init_backend_with_model(self)  # pyright: ignore[reportArgumentType]
                 try:
-                    fuse_layer._model_init(
-                        prev_shape=layers_to_fuse[0].prev_shape, x=layers_to_fuse[0].x
-                    )
+                    fuse_layer._model_init(prev_shape=layers_to_fuse[0].prev_shape, x=layers_to_fuse[0].x)
                 except Exception:
                     logger.warning("Aborted fusion", exc_info=True)
                 else:

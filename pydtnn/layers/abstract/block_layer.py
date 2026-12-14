@@ -26,10 +26,8 @@ class AbstractBlockLayer[T: Array](Layer[T]):
         """
         Initializes the block layer with a collection of paths.
 
-        Parameters
-        ----------
+        Args:
             paths (list[list[Layerable[T]]]): diferent list of layers of the block.
-
             multiple_inputs (bool):
                 - False: the input's layer will be replicated into all the path's first layer.
                          The block layer's "prev_shape" tensor format will be the usual one (self.model.tensor_format).
@@ -37,6 +35,8 @@ class AbstractBlockLayer[T: Array](Layer[T]):
                         an extra dimension: [Num. Paths]self.model.tensor_format.
                         (e.g.: prev. layer's output shape: "(32, 3, 20, 20)" and len(self.paths)=3, then
                         "self.prev_shape=(3, 32, 3, 20, 20)")).
+            shape: Input shape.
+            kwargs: Pass-through arguments.
 
         """
         super().__init__(shape, **kwargs)
@@ -89,6 +89,7 @@ class AbstractBlockLayer[T: Array](Layer[T]):
             self.prev_shape = (self.num_inputs, *self.prev_shape)
 
     def forward(self, x: T) -> T:
+        """Perform the forward pass of the layer"""
         # NOTE: The following code only make sense if there is only one path (ie.: a "Sequence" of Layerables).
         for path in self.paths:
             y = x
@@ -97,6 +98,7 @@ class AbstractBlockLayer[T: Array](Layer[T]):
         return y  # pyright: ignore[reportPossiblyUnboundVariable]
 
     def backward(self, dy: T) -> T:
+        """Perform the backward pass of the layer"""
         # NOTE: The following code only make sense if there is only one path (ie.: a "Sequence" of Layerables).
         for path in self.paths:
             dx = dy
@@ -104,9 +106,7 @@ class AbstractBlockLayer[T: Array](Layer[T]):
                 dx = layer.backward(dx)
         return dx  # pyright: ignore[reportPossiblyUnboundVariable]
 
-    def update_weights(
-        self, optimizer: Optimizer[T], update: bool = True, sync: bool = True
-    ) -> None:
+    def update_weights(self, optimizer: Optimizer[T], update: bool = True, sync: bool = True) -> None:
         """Updates weights for all layers in all paths using the provided optimizer."""
         for p in self.paths:
             for layer in p:

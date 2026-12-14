@@ -21,9 +21,7 @@ if TYPE_CHECKING:
 class ReduceLREveryNEpochs(Scheduler):
     """ReduceLREveryNEpochs LRScheduler"""
 
-    def __init__(
-        self, factor: float = 0.1, nepochs: int = 5, min_lr: float = 0.0, verbose: bool = True
-    ) -> None:
+    def __init__(self, factor: float = 0.1, nepochs: int = 5, min_lr: float = 0.0, verbose: bool = True) -> None:
         """
         Initialize the scheduler.
 
@@ -57,10 +55,7 @@ class ReduceLREveryNEpochs(Scheduler):
 
         """
         self.epoch_count += 1
-        if (
-            self.epoch_count % self.nepochs == 0
-            and self.model.optimizer.learning_rate * self.factor >= self.min_lr
-        ):
+        if self.epoch_count % self.nepochs == 0 and self.model.optimizer.learning_rate * self.factor >= self.min_lr:
             self.model.optimizer.learning_rate *= self.factor
             logger.info(f"Setting learning rate to {self.model.optimizer.learning_rate:.8f}!")
 

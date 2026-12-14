@@ -4,7 +4,7 @@ import logging
 import math
 from typing import TYPE_CHECKING
 
-from pydtnn.backends.numpy.layers.abstract.layer import LayerNumpy
+from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.numpy.optimizers.abstract.optimizer import OptimizerNumpy
 from pydtnn.libs import numpy as np
 from pydtnn.optimizers.nadam import Nadam
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class NadamNumpy(Nadam[np.ndarray], OptimizerNumpy):
     """Nadam optimizer implementation using NumPy arrays."""
 
-    def _model_init(self, layers: list[LayerNumpy]) -> None:
+    def _model_init(self, layers: list[Layerable[np.ndarray]]) -> None:
         """Initialize optimizer state and memory buffers for each layer."""
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
 
@@ -73,12 +73,18 @@ class NadamNumpy(Nadam[np.ndarray], OptimizerNumpy):
                     # if w_ is not None:
 
                     w_shape = self.context[layer_id][f"m_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
-                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
-                        w_shape, dtype=self.model.dtype
-                    )
+                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(w_shape, dtype=self.model.dtype)
 
-    def update(self, layer: LayerNumpy, update: bool = True, sync: bool = True) -> None:
-        """Perform a single Nadam optimization step for the given layer."""
+    def update(self, layer: Layerable[np.ndarray], update: bool = True, sync: bool = True) -> None:
+        """
+        Perform a single Nadam optimization step for the given layer.
+
+        Args:
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
+
+        """
         if not layer.grad_vars or not update:
             return
 
@@ -97,12 +103,7 @@ class NadamNumpy(Nadam[np.ndarray], OptimizerNumpy):
             vt_temp_w: np.ndarray = self.context[layer.id][f"temp_w_{w_}"]  # pyright: ignore[reportAssignmentType]
             mt_temp_dw: np.ndarray = self.context[layer.id][f"temp_dw_{w_}"]  # pyright: ignore[reportAssignmentType]
 
-            if not (
-                self.are_all_zeros(w)
-                and self.are_all_zeros(dw)
-                or self.are_all_zeros(m)
-                or self.are_all_zeros(v)
-            ):
+            if not (self.are_all_zeros(w) and self.are_all_zeros(dw) or self.are_all_zeros(m) or self.are_all_zeros(v)):
                 # NOTE: The operations are unrolled in order to reduce the memory consumed by intermediate
                 #   copies of the variables during the operations.
                 # m = self.beta1 * m + (1 - self.beta1) * dw
@@ -123,9 +124,7 @@ class NadamNumpy(Nadam[np.ndarray], OptimizerNumpy):
                 # np.sqrt(vt + epsilon))))
 
                 # w -= (self.learning_rate * self.decay * w)
-                np.multiply(
-                    (self.learning_rate * self.decay), w, dtype=self.model.dtype, out=mt_temp_dw
-                )
+                np.multiply((self.learning_rate * self.decay), w, dtype=self.model.dtype, out=mt_temp_dw)
 
                 np.subtract(w, mt_temp_dw, dtype=self.model.dtype, out=w)
 

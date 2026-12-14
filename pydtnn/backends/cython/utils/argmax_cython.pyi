@@ -2,15 +2,17 @@
 
 import numpy as _np
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims, _npDT_2Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDArray2, NDType
 
-def argmax_cython[T: _npDT](  # noqa: E302
-    x: _npDT_2Dims[T],
-    maxv: _npDT_1Dims[T],
-    amax: _npDT_1Dims[_np.int32],
-    rng: _npDT_1Dims[_np.int32],
+__all__ = ("argmax_cython",)
+
+def argmax_cython[T: NDType](
+    x: NDArray2[T],
+    maxv: NDArray1[T],
+    amax: NDArray1[_np.int32],
+    rng: NDArray1[_np.int32],
     axis: int = 0,
-) -> tuple[_npDT_1Dims[_np.int32], _npDT_1Dims[_np.int32]]:
+) -> tuple[NDArray1[_np.int32], NDArray1[_np.int32]]:
     """
     Computes the argmax of a 2D array along a specified axis using Cython.
 

@@ -2,11 +2,15 @@
 
 import numpy as _np
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDType
 
-def relu_cython[T: _npDT](  # noqa: E302
-    x: _npDT_1Dims[T], max: _npDT_1Dims[T], mask: _np.ndarray[tuple[int], _np.dtype[_np.int8]]
-) -> None:
+__all__ = (
+    "capped_relu_cython",
+    "leaky_relu_cython",
+    "relu_cython",
+)
+
+def relu_cython[T: NDType](x: NDArray1[T], max: NDArray1[T], mask: _np.ndarray[tuple[int], _np.dtype[_np.int8]]) -> None:
     """
     Computes the ReLU activation function in-place.
 
@@ -20,9 +24,9 @@ def relu_cython[T: _npDT](  # noqa: E302
 
     """
 
-def capped_relu_cython[T: _npDT](  # noqa: E302
-    x: _npDT_1Dims[T],
-    max: _npDT_1Dims[T],
+def capped_relu_cython[T: NDType](
+    x: NDArray1[T],
+    max: NDArray1[T],
     mask: _np.ndarray[tuple[int], _np.dtype[_np.int8]],
     cap: float,
 ) -> None:
@@ -43,9 +47,7 @@ def capped_relu_cython[T: _npDT](  # noqa: E302
 
     """
 
-def leaky_relu_cython[T: _npDT](  # noqa: E302
-    x: _npDT_1Dims[T], max: _npDT_1Dims[T], mask: _npDT_1Dims[T], negative_slope: float
-) -> None:
+def leaky_relu_cython[T: NDType](x: NDArray1[T], max: NDArray1[T], mask: NDArray1[T], negative_slope: float) -> None:
     """
     Computes the Leaky ReLU activation function in-place.
 

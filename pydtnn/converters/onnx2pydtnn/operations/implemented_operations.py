@@ -204,8 +204,8 @@ def Conv(info: dict[str, Any]) -> Layerable:
 
     # TODO: Borrar
     print("CONVOLUCION")
-    for k in args:
-        print(f"args[{k}]: {type(args[k])} | {args[k]}")
+    for k, v in args.items():
+        print(f"args[{k}]: {type(v)} | {v}")
 
     from pydtnn.layers.conv_2d import Conv2D
 
@@ -239,9 +239,7 @@ def Dropout(info: dict[str, Any]) -> Layerable:
     #   the ratio (of random dropout) [Float] and if it's in training mode [bool]
     # Then if it has more than one input and it's not a bool or the previous
     # layer output, it is the ratio.
-    _other_inputs = set(enumerate(info[cons.CONST_ALL_INPUTS])) - set(
-        enumerate(info[cons.CONST_INPUTS])
-    )
+    _other_inputs = set(enumerate(info[cons.CONST_ALL_INPUTS])) - set(enumerate(info[cons.CONST_INPUTS]))
     other_inputs = [elem[1] for elem in sorted(_other_inputs, key=lambda x: x[0])]
 
     if len(other_inputs) > 0:
@@ -327,9 +325,7 @@ def Gemm(info: dict[str, Any]) -> Layerable:
 
     pseudo_gemm = FC()
 
-    _other_inputs = set(enumerate(info[cons.CONST_ALL_INPUTS])) - set(
-        enumerate(info[cons.CONST_INPUTS])
-    )
+    _other_inputs = set(enumerate(info[cons.CONST_ALL_INPUTS])) - set(enumerate(info[cons.CONST_INPUTS]))
     other_inputs = [elem[1] for elem in sorted(_other_inputs, key=lambda x: x[0])]
 
     if len(other_inputs) == 1:
@@ -352,9 +348,7 @@ def Gemm(info: dict[str, Any]) -> Layerable:
         x = alpha * (x.T if transA is not None else x)
         return original_fw(x)
 
-    pseudo_gemm.weights_initializer = (
-        _weights_initializer  # (lambda *x: b.T if transB is not None else b)
-    )
+    pseudo_gemm.weights_initializer = _weights_initializer  # (lambda *x: b.T if transB is not None else b)
     if c is not None:
         pseudo_gemm.biases_initializer = _biases_initializer
     pseudo_gemm.forward = _mod_forward
@@ -439,8 +433,8 @@ def MaxPool(info: dict[str, Any]) -> Layerable:
     if ONNX_STRIDES in dict_attributes:
         args[PYDTNN_STRIDE] = dict_attributes[ONNX_STRIDES]
 
-    for k in args:
-        print(f"args[{k}]: {type(args[k])} | {args[k]}")
+    for k, v in args.items():
+        print(f"args[{k}]: {type(v)} | {v}")
         # a = args[k]
 
     from pydtnn.layers.max_pool_2d import MaxPool2D
@@ -593,12 +587,11 @@ def Unsqueeze(info: dict[str, Any]) -> Layerable:
 
             Args:
                 prev_shape: Shape of the previous layer.
+                x: Previous layer tensor.
 
             """
             super()._model_init(prev_shape, x)
-            self.shape = self.forward(
-                np.zeros(prev_shape)
-            ).shape  # FIXME: revisar, estaba lo de antes
+            self.shape = self.forward(np.zeros(prev_shape)).shape  # FIXME: revisar, estaba lo de antes
             # self.shape = self.shape + self.model.encode_shape(self.model.tensor_format)
 
         def initialize_block_layer(self) -> None:

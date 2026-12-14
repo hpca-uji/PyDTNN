@@ -43,9 +43,7 @@ class FCNumpy(FC[np.ndarray], LayerNumpy):
         self.y = np.zeros((self.model.batch_size, *self.shape), dtype=self.model.dtype)
         self.memory_used += self.y.nbytes
 
-        self.dx = np.zeros(
-            shape=(self.model.batch_size, *self.prev_shape), dtype=self.model.dtype, order="C"
-        )
+        self.dx = np.zeros(shape=(self.model.batch_size, *self.prev_shape), dtype=self.model.dtype, order="C")
         self.dw = np.zeros(shape=self.weights_shape, dtype=self.model.param_dtype, order="C")
         self.memory_used += self.dx.nbytes + self.dw.nbytes
 
@@ -92,9 +90,7 @@ class FCNumpy(FC[np.ndarray], LayerNumpy):
         """Perform the forward pass of the FC layer."""
         self.x = x
         y = np.ascontiguousarray(self.y[: x.shape[0], :], dtype=self.model.dtype)
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MATMUL)
         np.matmul(x, self.weights, out=y, dtype=self.model.dtype)
 
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
@@ -108,9 +104,7 @@ class FCNumpy(FC[np.ndarray], LayerNumpy):
         """Perform the backward pass of the FC layer."""
 
         # self.model.mode = ModelModeEnum.TRAIN is asumed from this point.
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DW_MATMUL)
         # self.dw = np.matmul(self.x.T, dy)
         np.matmul(self.x.T, dy, self.dw, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
@@ -120,9 +114,7 @@ class FCNumpy(FC[np.ndarray], LayerNumpy):
             np.sum(dy, axis=0, out=self.db)
 
         dx = np.asarray(self.dx[: self.x.shape[0], :], dtype=self.model.dtype, order="C")
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.COMP_DX_MATMUL)
         # dx = np.matmul(dy, self.weights.T)
         np.matmul(dy, self.weights.T, out=dx, dtype=self.model.dtype)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)

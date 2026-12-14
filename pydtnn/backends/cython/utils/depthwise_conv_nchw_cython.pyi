@@ -1,11 +1,16 @@
 """Cython-accelerated depthwise convolution utilities for NCHW data format."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_3Dims, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray3, NDArray4, NDType
 
-def depthwise_conv_nchw_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T],
-    k: _npDT_3Dims[T],
-    res: _npDT_4Dims[T],
+__all__ = (
+    "depthwise_conv_backward_nchw_cython",
+    "depthwise_conv_nchw_cython",
+)
+
+def depthwise_conv_nchw_cython[T: NDType](
+    x: NDArray4[T],
+    k: NDArray3[T],
+    res: NDArray4[T],
     ho: int,
     wo: int,
     vpadding: int,
@@ -14,7 +19,7 @@ def depthwise_conv_nchw_cython[T: _npDT](  # noqa: E302
     hstride: int,
     vdilation: int,
     hdilation: int,
-) -> _npDT_4Dims[T]:
+) -> NDArray4[T]:
     """
     Performs a depthwise convolution in NCHW format using Cython acceleration.
 
@@ -36,12 +41,12 @@ def depthwise_conv_nchw_cython[T: _npDT](  # noqa: E302
 
     """
 
-def depthwise_conv_backward_nchw_cython[T: _npDT](  # noqa: E302
-    dy: _npDT_4Dims[T],
-    x: _npDT_4Dims[T],
-    k: _npDT_3Dims[T],
-    dx: _npDT_4Dims[T],
-    dw: _npDT_3Dims[T],
+def depthwise_conv_backward_nchw_cython[T: NDType](
+    dy: NDArray4[T],
+    x: NDArray4[T],
+    k: NDArray3[T],
+    dx: NDArray4[T],
+    dw: NDArray3[T],
     vpadding: int,
     hpadding: int,
     vstride: int,
@@ -56,8 +61,8 @@ def depthwise_conv_backward_nchw_cython[T: _npDT](  # noqa: E302
         dy (npDT_4Dims): The 4 dimensional array that contains the gradient of the backward's input.
         x (npDT_4Dims): The 4 dimensional array that contains the input forward's.
         k (npDT_3Dims): The 3 dimensional array that contains the kernel.
-        dx npDT_4Dims: The 4 dimensional array that contains the input forward's gradient. Must be filled with zeros.
-        dw npDT_3Dims: The 3 dimensional array that contains the kernel's gradient.
+        dx (npDT_4Dims): The 4 dimensional array that contains the input forward's gradient. Must be filled with zeros.
+        dw (npDT_3Dims): The 3 dimensional array that contains the kernel's gradient.
         vpadding (int): vertical padding value.
         hpadding (int): horizontal padding value.
         vstride (int): vertical stride value.

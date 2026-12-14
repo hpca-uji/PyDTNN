@@ -5,7 +5,7 @@ import logging
 from pydtnn.abstract.layerable import Layerable
 from pydtnn.utils.constants import Array
 
-__all__ = ("Layer", "LayerError", "ParameterException")
+__all__ = ("Layer", "LayerError", "ParameterError")
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +14,7 @@ class LayerError(ValueError):
     """Exception raised for errors occurring within a Layer."""
 
 
-class ParameterException(LayerError):
+class ParameterError(LayerError):
     """Exception raised for invalid layer parameters."""
 
 

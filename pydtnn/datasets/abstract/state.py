@@ -114,13 +114,13 @@ class State(Init):
 
         # Split arrays
         np_splits = np.array(split_percentage[:-1])
-        x_train = np.split(x_train, (len(x_train) * np_splits).astype(int))
-        y_train = np.split(y_train, (len(y_train) * np_splits).astype(int))
-        x_test = np.split(x_test, (len(x_test) * np_splits).astype(int))
-        y_test = np.split(y_test, (len(y_test) * np_splits).astype(int))
+        xs_train = np.split(x_train, (len(x_train) * np_splits).astype(int))
+        ys_train = np.split(y_train, (len(y_train) * np_splits).astype(int))
+        xs_test = np.split(x_test, (len(x_test) * np_splits).astype(int))
+        ys_test = np.split(y_test, (len(y_test) * np_splits).astype(int))
 
         # Yield splits
-        for x_train, y_train, x_test, y_test in zip(x_train, y_train, x_test, y_test):
+        for x_train, y_train, x_test, y_test in zip(xs_train, ys_train, xs_test, ys_test):
             yield {
                 **data,
                 "x_train": x_train,
@@ -129,9 +129,7 @@ class State(Init):
                 "y_test": y_test,
             }
 
-    def export_archive(
-        self, path: Path | None = None, split_weights: list[float] | None = None
-    ) -> None:
+    def export_archive(self, path: Path | None = None, split_weights: list[float] | None = None) -> None:
         """
         Export dataset to an archive file.
 

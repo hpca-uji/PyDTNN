@@ -1,8 +1,13 @@
 """Cython-accelerated sigmoid activation function implementations for PyDTNN."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_1Dims
+from pydtnn.backends.cython.utils.base import NDArray1, NDType
 
-def sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None:  # noqa: E302
+__all__ = (
+    "sigmoid_bwd_cython",
+    "sigmoid_fwd_cython",
+)
+
+def sigmoid_fwd_cython[T: NDType](x: NDArray1[T], y: NDArray1[T]) -> None:
     """
     Computes the forward pass of the sigmoid activation function.
 
@@ -14,7 +19,7 @@ def sigmoid_fwd_cython[T: _npDT](x: _npDT_1Dims[T], y: _npDT_1Dims[T]) -> None: 
 
     """
 
-def sigmoid_bwd_cython[T: _npDT](dy: _npDT_1Dims[T], y: _npDT_1Dims[T], dx: _npDT_1Dims[T]) -> None:  # noqa: E302
+def sigmoid_bwd_cython[T: NDType](dy: NDArray1[T], y: NDArray1[T], dx: NDArray1[T]) -> None:
     """
     Computes the backward pass of the sigmoid activation function.
 

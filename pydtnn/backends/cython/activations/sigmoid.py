@@ -1,6 +1,7 @@
 """Cython implementation of the Sigmoid activation function."""
 
 import logging
+from typing import TYPE_CHECKING
 
 from pydtnn.backends.cython.activations.abstract.activation import ActivationCython
 from pydtnn.backends.cython.utils.sigmoid_cython import sigmoid_bwd_cython, sigmoid_fwd_cython
@@ -10,6 +11,10 @@ from pydtnn.libs import numpy as np
 __all__ = ("SigmoidCython",)
 
 logger = logging.getLogger(__name__)
+
+
+if TYPE_CHECKING:
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class SigmoidCython(SigmoidNumpy, ActivationCython):
@@ -42,7 +47,5 @@ class SigmoidCython(SigmoidNumpy, ActivationCython):
 
         """
         dx: np.ndarray = self.dx[: dy.shape[0], :]
-        sigmoid_bwd_cython(
-            dy.reshape(-1, copy=False), self.y.reshape(-1, copy=False), dx.reshape(-1, copy=False)
-        )
+        sigmoid_bwd_cython(dy.reshape(-1, copy=False), self.y.reshape(-1, copy=False), dx.reshape(-1, copy=False))
         return np.asarray(dx, dtype=self.model.dtype, order="C")

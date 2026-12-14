@@ -84,9 +84,7 @@ class ModelTestCase(TestCase):
         return rtol, atol
 
     @staticmethod
-    def get_model1_and_loss_func(
-        model_name: str, overwrite_params: dict | None = None
-    ) -> tuple[Model, Loss]:
+    def get_model1_and_loss_func(model_name: str, overwrite_params: dict | None = None) -> tuple[Model, Loss]:
         """
         Initializes a model and its corresponding loss function.
 
@@ -110,9 +108,7 @@ class ModelTestCase(TestCase):
         try:
             model1 = Model(**params_dict)
         except LayerError as exc:
-            raise unittest.SkipTest(
-                f"Model {model_name} incompatible with {params_dict['dataset_name']}"
-            ) from exc
+            raise unittest.SkipTest(f"Model {model_name} incompatible with {params_dict['dataset_name']}") from exc
         model1._model_init()
         # loss function
         loss_func = model1.loss
@@ -255,9 +251,7 @@ class ModelTestCase(TestCase):
                 print(f"{x1[i].mean()=}", end=" - ")
                 print(f"{x1[i].sum()=}", end=" - ")
                 print(f"{x1[i].std()=}")
-            x2.append(
-                layer.forward(np.asarray(x1[i].copy(), dtype=model2.dtype, order="C").copy()).copy()
-            )
+            x2.append(layer.forward(np.asarray(x1[i].copy(), dtype=model2.dtype, order="C").copy()).copy())
             if verbose_test():
                 print("output", end=" - ")
                 print(f"{x2[-1].max()=}", end=" - ")
@@ -292,9 +286,7 @@ class ModelTestCase(TestCase):
                 print(f"{dx1[0].std()=}")
             dx1.insert(
                 0,
-                layer.backward(
-                    np.asarray(dx1[0].copy(), dtype=model1.dtype, order="C").copy()
-                ).copy(),
+                layer.backward(np.asarray(dx1[0].copy(), dtype=model1.dtype, order="C").copy()).copy(),
             )
             if verbose_test():
                 print("output", end=" - ")
@@ -330,9 +322,7 @@ class ModelTestCase(TestCase):
                 print(f"{dx1[i + 1].std()=}")
             dx2.insert(
                 0,
-                layer.backward(
-                    np.asarray(dx1[i + 1].copy(), dtype=model2.dtype, order="C").copy()
-                ).copy(),
+                layer.backward(np.asarray(dx1[i + 1].copy(), dtype=model2.dtype, order="C").copy()).copy(),
             )
             if verbose_test():
                 print("output", end=" - ")
@@ -343,9 +333,7 @@ class ModelTestCase(TestCase):
                 print(f"{dx2[0].std()=}")
         return dx2
 
-    def compare_forward(
-        self, model1: Model, x1: list[np.ndarray], model2: Model, x2: list[np.ndarray]
-    ) -> None:
+    def compare_forward(self, model1: Model, x1: list[np.ndarray], model2: Model, x2: list[np.ndarray]) -> None:
         """
         Compares the forward pass outputs of two models.
 
@@ -374,9 +362,7 @@ class ModelTestCase(TestCase):
                     f"Forward result from layers {layer.name_with_id} differ ({self.print_stats(x1[i], x2[i], rtol, atol)})",
                 )
 
-    def compare_backward(
-        self, model1: Model, dx1: list[np.ndarray], model2: Model, dx2: list[np.ndarray]
-    ) -> None:
+    def compare_backward(self, model1: Model, dx1: list[np.ndarray], model2: Model, dx2: list[np.ndarray]) -> None:
         """
         Compares the backward pass gradients of two models.
 
@@ -387,9 +373,7 @@ class ModelTestCase(TestCase):
             dx2: Backward pass gradients of model 2.
 
         """
-        assert len(dx1) == len(dx2), (
-            f"dx1 and dx2 should have the same length {len(dx1)=}, {len(dx2)=}"
-        )
+        assert len(dx1) == len(dx2), f"dx1 and dx2 should have the same length {len(dx1)=}, {len(dx2)=}"
         if verbose_test():
             print("\nComparing outputs shapes.")
             min_dx = min(len(dx1), len(dx2))
@@ -420,9 +404,7 @@ class ModelTestCase(TestCase):
                         f"Both tensors doesn't have the same number of elements "
                         f"(dx1[{i}].size = {dx1[i].size} != {dx2[i].size} = dx2[{i}].size)",
                     )
-                    allclose = np.allclose(
-                        dx1[i], dx2[i].reshape(dx1[i].shape), rtol=rtol, atol=atol
-                    )
+                    allclose = np.allclose(dx1[i], dx2[i].reshape(dx1[i].shape), rtol=rtol, atol=atol)
                 self.assertTrue(
                     allclose,
                     f"Backward result from layer {layer.name_with_id} differ ({self.print_stats(dx1[i], dx2[i], rtol, atol)})",

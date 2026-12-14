@@ -41,9 +41,7 @@ class Folder(Dataset):
      which belong to class the class B; and img6, which belongs to class C.
     """
 
-    def __init__(
-        self, model: Model, force_test_as_validation: bool = False, debug: bool = False
-    ) -> None:
+    def __init__(self, model: Model, force_test_as_validation: bool = False, debug: bool = False) -> None:
         """
         Initialize dataset
 
@@ -109,22 +107,16 @@ class Folder(Dataset):
 
         num_elems = sum(self.folder_class_elems.values())
         for folder_class in self.folder_class_elems:
-            self.class_weights[folder_class] = num_elems / (
-                self.folder_class_elems[folder_class] * num_classes_train
-            )
+            self.class_weights[folder_class] = num_elems / (self.folder_class_elems[folder_class] * num_classes_train)
 
         # Mix train and validation
         self.model.random.shuffle(self.labels_and_images[Dataset.Part.TRAIN])
 
         self.labels_and_images[Dataset.Part.VAL] = copy.copy(
-            self.labels_and_images[Dataset.Part.TEST]
-            if self.test_as_validation
-            else self.labels_and_images[Dataset.Part.TRAIN]
+            self.labels_and_images[Dataset.Part.TEST] if self.test_as_validation else self.labels_and_images[Dataset.Part.TRAIN]
         )
 
-    def _get_dict_class_and_file(
-        self, path: str
-    ) -> tuple[list[tuple[ClassName, DataPath]], int, int]:
+    def _get_dict_class_and_file(self, path: str) -> tuple[list[tuple[ClassName, DataPath]], int, int]:
         """
         Scans the directory structure to map class indices to file paths.
 
@@ -146,9 +138,7 @@ class Folder(Dataset):
             if os.path.isdir(path_folder):
                 data_set = {
                     file
-                    for file in [
-                        os.path.join(path_folder, file) for file in sorted(os.listdir(path_folder))
-                    ]
+                    for file in [os.path.join(path_folder, file) for file in sorted(os.listdir(path_folder))]
                     if os.path.isfile(file)
                 }
                 dict_class_file[class_name] = data_set
@@ -158,9 +148,7 @@ class Folder(Dataset):
             raise ValueError(f"There are no directories in '{path}'.")
 
         labels_and_images = [
-            (class_name, path_image)
-            for class_name, set_path_image in dict_class_file.items()
-            for path_image in set_path_image
+            (class_name, path_image) for class_name, set_path_image in dict_class_file.items() for path_image in set_path_image
         ]
         for folder_class in dict_class_file:
             if folder_class not in self.folder_class_elems:

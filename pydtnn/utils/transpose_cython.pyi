@@ -1,6 +1,6 @@
 """Cython-accelerated transposition utilities for PyDTNN."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray4, NDType
 
 __all__ = (
     "transpose_0231_ijk_cython",
@@ -11,9 +11,7 @@ __all__ = (
     "transpose_1023_jik_cython",
 )
 
-def transpose_0231_ikj_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_0231_ikj_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (0,2,3,1).
 
@@ -28,9 +26,7 @@ def transpose_0231_ikj_cython[T: _npDT](
 
     """
 
-def transpose_0231_ijk_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_0231_ijk_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (0,2,3,1).
 
@@ -45,9 +41,7 @@ def transpose_0231_ijk_cython[T: _npDT](
 
     """
 
-def transpose_0312_ikj_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_0312_ikj_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (0,3,1,2).
 
@@ -62,9 +56,7 @@ def transpose_0312_ikj_cython[T: _npDT](
 
     """
 
-def transpose_0312_ijk_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_0312_ijk_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (0,3,1,2).
 
@@ -79,9 +71,7 @@ def transpose_0312_ijk_cython[T: _npDT](
 
     """
 
-def transpose_1023_jik_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_1023_jik_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (1,0,2,3).
 
@@ -96,9 +86,7 @@ def transpose_1023_jik_cython[T: _npDT](
 
     """
 
-def transpose_1023_ijk_cython[T: _npDT](
-    original: _npDT_4Dims[T], transposed: _npDT_4Dims[T]
-) -> None:
+def transpose_1023_ijk_cython[T: NDType](original: NDArray4[T], transposed: NDArray4[T]) -> None:
     """
     Transposes a 4D matrix from (0,1,2,3) to (0,2,3,1).
 

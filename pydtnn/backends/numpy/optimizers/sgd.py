@@ -4,7 +4,7 @@ import logging
 import math
 from typing import TYPE_CHECKING
 
-from pydtnn.backends.numpy.layers.abstract.layer import LayerNumpy
+from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.numpy.optimizers.abstract.optimizer import OptimizerNumpy
 from pydtnn.libs import numpy as np
 from pydtnn.optimizers.sgd import SGD
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
     """Numpy-specific implementation of the SGD optimizer."""
 
-    def _model_init(self, layers: list[LayerNumpy]) -> None:
+    def _model_init(self, layers: list[Layerable[np.ndarray]]) -> None:
         """Initializes optimizer state and memory buffers for layers."""
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
 
@@ -71,12 +71,18 @@ class SGDNumpy(SGD[np.ndarray], OptimizerNumpy):
                         continue
                     # if w_ is not None:
                     w_shape = self.context[layer_id][f"velocity_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
-                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
-                        w_shape, dtype=self.model.dtype
-                    )
+                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(w_shape, dtype=self.model.dtype)
 
-    def update(self, layer: LayerNumpy, update: bool = True, sync: bool = True) -> None:
-        """Performs a single optimization step for the given layer."""
+    def update(self, layer: Layerable[np.ndarray], update: bool = True, sync: bool = True) -> None:
+        """
+        Performs a single optimization step for the given layer.
+
+        Args:
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
+
+        """
         if not layer.grad_vars or not update:
             return
 

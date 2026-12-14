@@ -123,9 +123,7 @@ __all__ = (
 
 
 # Load library:
-_libcudart = load_library(
-    "cudart", ver="13.0.96,12.9.79", src="nvidia-cuda-runtime,nvidia-cuda-runtime-cu12"
-)
+_libcudart = load_library("cudart", ver="13.0.96,12.9.79", src="nvidia-cuda-runtime,nvidia-cuda-runtime-cu12")
 
 
 # Code adapted from PARRET:
@@ -1350,9 +1348,7 @@ def cudaMallocPitch(pitch: int, rows: int, cols: int, elesize: int) -> tuple[cty
 
     ptr = ctypes.c_void_p()
     assert _libcudart
-    status = _libcudart.cudaMallocPitch(
-        ctypes.byref(ptr), ctypes.c_size_t(pitch), cols * elesize, rows
-    )
+    status = _libcudart.cudaMallocPitch(ctypes.byref(ptr), ctypes.c_size_t(pitch), cols * elesize, rows)
     cudaCheckStatus(status)
     return ptr, pitch
 

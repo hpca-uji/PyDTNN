@@ -66,9 +66,7 @@ class ModelTensorTestCase(ModelTestCase):
         try:
             model2 = Model(**params_dict)
         except LayerError as exc:
-            raise unittest.SkipTest(
-                f"Model {model_name} incompatible with {params_dict['dataset_name']}"
-            ) from exc
+            raise unittest.SkipTest(f"Model {model_name} incompatible with {params_dict['dataset_name']}") from exc
         model2._model_init()
         return model2
 
@@ -99,9 +97,7 @@ class ModelTensorTestCase(ModelTestCase):
         dx1_format = list(map(self.nhwc2nchw, dx1))
         return super().do_model2_backward_pass(model2, dx1_format)
 
-    def compare_forward(
-        self, model1: Model, x1: list[np.ndarray], model2: Model, x2: list[np.ndarray]
-    ) -> None:
+    def compare_forward(self, model1: Model, x1: list[np.ndarray], model2: Model, x2: list[np.ndarray]) -> None:
         """
         Compares forward pass outputs between two models.
 
@@ -129,9 +125,7 @@ class ModelTensorTestCase(ModelTestCase):
                     f"Forward result from layers {layer.name_with_id} differ ({self.print_stats(x1_i, x2[i], rtol, atol)})",
                 )
 
-    def compare_backward(
-        self, model1: Model, dx1: list[np.ndarray], model2: Model, dx2: list[np.ndarray]
-    ) -> None:
+    def compare_backward(self, model1: Model, dx1: list[np.ndarray], model2: Model, dx2: list[np.ndarray]) -> None:
         """
         Compares backward pass gradients between two models.
 
@@ -152,9 +146,7 @@ class ModelTensorTestCase(ModelTestCase):
                     # layer.dw: np.ndarray
                     transposed_dw = format_transpose(layer.dw, "OIHW", "IHWO")
                     if transposed_dw.shape == model1.layers[i].dw.shape:
-                        allclose = np.allclose(
-                            transposed_dw, model1.layers[i].dw, rtol=rtol, atol=atol
-                        )
+                        allclose = np.allclose(transposed_dw, model1.layers[i].dw, rtol=rtol, atol=atol)
                         self.assertTrue(
                             allclose,
                             f"Backward dw from layer {layer.name_with_id} differ "
@@ -164,9 +156,7 @@ class ModelTensorTestCase(ModelTestCase):
                     # layer.dw: np.ndarray
                     transposed_dw = format_transpose(layer.dw, "OI", "IO")
                     if transposed_dw.shape == model1.layers[i].dw.shape:
-                        allclose = np.allclose(
-                            transposed_dw, model1.layers[i].dw, rtol=rtol, atol=atol
-                        )
+                        allclose = np.allclose(transposed_dw, model1.layers[i].dw, rtol=rtol, atol=atol)
                         self.assertTrue(
                             allclose,
                             f"Backward dw from layer {layer.name_with_id} differ "

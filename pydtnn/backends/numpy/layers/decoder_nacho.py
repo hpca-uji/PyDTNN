@@ -37,9 +37,7 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
         )
         # self.dropout_enc = Dropout(rate=self.dropout_rate)
         self.layernormalization_enc = LayerNormalization(axis=(1, 2))
-        self.feedforward = FeedForwardNacho(
-            shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate
-        )
+        self.feedforward = FeedForwardNacho(shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate)
         self.dropout_2 = Dropout(rate=self.dropout_rate)
         self.layernormalization_2 = LayerNormalization(axis=(1, 2))
         # self.paths = [[self.multiheadattention, self.dropout_1, self.layernormalization_1, self.multiheadattention_enc,
@@ -70,9 +68,7 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
 
         self.multiheadattention._model_init(prev_shape=mha_shape, x=(x_dec, x_dec, x_dec, mask_dec))
         # self.layernormalization_1._model_init(prev_shape=self.shape, x=self.multiheadattention.y)
-        self.multiheadattention_enc._model_init(
-            prev_shape=mha_shape, x=(x_dec, x_enc, x_enc, mask_dec)
-        )
+        self.multiheadattention_enc._model_init(prev_shape=mha_shape, x=(x_dec, x_enc, x_enc, mask_dec))
         # self.dropout_enc.initialize(prev_shape=prev_shape, x=self.multiheadattention_enc.y)
         # self.layernormalization_enc._model_init(
         #     prev_shape=self.shape, x=self.multiheadattention_enc.y
@@ -81,17 +77,13 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
         # x_aux = self.flatten(self.layernormalization_enc.y)
         self.layernormalization_enc_y_flatten = None  # x_aux.copy()
 
-        self.feedforward._model_init(
-            prev_shape=self.layernormalization_enc.shape, x=self.layernormalization_enc_y_flatten
-        )
+        self.feedforward._model_init(prev_shape=self.layernormalization_enc.shape, x=self.layernormalization_enc_y_flatten)
         # x_aux = self.unflatten(self.feedforward.y)
         self.feedforward_y_unflatten = None  # x_aux.copy()
         # x_aux = self.unflatten(self.feedforward.dx)
         self.feedforward_dx_unflatten = None  # x_aux.copy()
 
-        self.dropout_2._model_init(
-            prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten
-        )
+        self.dropout_2._model_init(prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten)
 
         # self.layernormalization_2._model_init(prev_shape=self.dropout_2.shape, x=self.dropout_2.y)
 
@@ -115,23 +107,17 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
         last_dim = x.shape[-1]
         return x.reshape((*self.first_dims, last_dim))
 
-    def forward(
-        self, x: np.ndarray, x_enc: np.ndarray, mask: np.ndarray | None = None
-    ) -> np.ndarray:
+    def forward(self, x: np.ndarray, x_enc: np.ndarray, mask: np.ndarray | None = None) -> np.ndarray:
         """Performs the forward pass of the decoder layer."""
         # Self Attention
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA)
         x_1 = self.multiheadattention.forward(x, x, x, mask)  # pyright: ignore[reportCallIssue] (This layer is special)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
         # x_1 = self.dropout_1.forward(x_1)
         x_1 += x
         x_1 = self.layernormalization_1.forward(x_1)
         # Encoder-Decoder Attention
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA)
         x_2 = self.multiheadattention_enc.forward(x_1, x_enc, x_enc, mask)  # pyright: ignore[reportCallIssue]
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
         # x_2 = self.dropout_enc.forward(x_2)
@@ -164,9 +150,7 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
         # Encoder-Decoder Attention
         dx_2 = self.layernormalization_enc.backward(dx_2)
         dx_3 = self.dropout_enc.backward(dx_2)
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA)
         dx_3, dx_4, dx_5 = self.multiheadattention_enc.backward(dx_3)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
         dx_enc = dx_4 + dx_5
@@ -174,9 +158,7 @@ class DecoderNachoNumpy(DecoderNacho[np.ndarray], AbstractBlockLayerNumpy):
         # Self Attention
         dx_2 = self.layernormalization_1.backward(dx_2)
         # dx_3 = self.dropout_1.backward(dx_2)
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA)
         dx_3 = self.multiheadattention.backward(dx_3)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
         # if self.need_dx:

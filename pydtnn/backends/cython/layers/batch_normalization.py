@@ -18,19 +18,15 @@ __all__ = ("BatchNormalizationCython",)
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    import numpy as np  # noqa: F811 (override typing)
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class BatchNormalizationCython(BatchNormalizationNumpy, LayerCython):
     """Cython-accelerated implementation of the Batch Normalization layer."""
 
-    def _training_fwd(
-        self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray
-    ) -> None:
+    def _training_fwd(self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray) -> None:
         """Performs the forward pass during training using Cython kernels."""
-        bn_training_fwd_cython(
-            x, y, self.xn, self.std, self.weights, self.biases, _mean, _var, self.epsilon
-        )
+        bn_training_fwd_cython(x, y, self.xn, self.std, self.weights, self.biases, _mean, _var, self.epsilon)
 
     def _training_bwd(self, dx: np.ndarray, dy: np.ndarray) -> None:
         """Performs the backward pass during training using Cython kernels."""

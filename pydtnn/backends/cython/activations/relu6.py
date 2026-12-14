@@ -1,6 +1,7 @@
 """Cython-accelerated ReLU6 activation implementation."""
 
 import logging
+from typing import TYPE_CHECKING
 
 from pydtnn.backends.cython.activations.abstract.activation import ActivationCython
 from pydtnn.backends.cython.utils.relu_cython import capped_relu_cython
@@ -10,6 +11,10 @@ from pydtnn.libs import numpy as np
 __all__ = ("Relu6Cython",)
 
 logger = logging.getLogger(__name__)
+
+
+if TYPE_CHECKING:
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class Relu6Cython(Relu6Numpy, ActivationCython):

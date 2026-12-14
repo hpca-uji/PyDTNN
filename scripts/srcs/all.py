@@ -15,9 +15,7 @@ def get_names(source: str) -> list[str]:
         return public_names
 
     for node in tree.body:
-        if isinstance(
-            node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
-        ) and not node.name.startswith("_"):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not node.name.startswith("_"):
             public_names.append(node.name)
 
     return sorted(public_names)

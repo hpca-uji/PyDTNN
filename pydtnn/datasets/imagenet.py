@@ -134,9 +134,7 @@ class ImageNet(Dataset):
     normal_offset: float = -0.451
     normal_scale: float = +3.471
 
-    def __init__(
-        self, model: Model, force_test_as_validation: bool = False, debug: bool = False
-    ) -> None:
+    def __init__(self, model: Model, force_test_as_validation: bool = False, debug: bool = False) -> None:
         """Initialize the ImageNet dataset."""
         super().__init__(
             model,
@@ -204,30 +202,18 @@ class ImageNet(Dataset):
         train_lables = self._get_train_labels(meta)
 
         if len(train_lables) != OUTPUT_SHAPE[0]:
-            raise ValueError(
-                f"Mismatch class shape (got: {len(train_lables)}, expect: {OUTPUT_SHAPE[0]})"
-            )
+            raise ValueError(f"Mismatch class shape (got: {len(train_lables)}, expect: {OUTPUT_SHAPE[0]})")
 
-        train_xy = [
-            (path, self._get_label(self._get_train_code(path[-1]), train_lables))
-            for path in list_archive(train)
-        ]
+        train_xy = [(path, self._get_label(self._get_train_code(path[-1]), train_lables)) for path in list_archive(train)]
 
         if len(train_xy) != TRAIN_NSAMPLES:
-            raise ValueError(
-                f"Mismatch train samples (got: {len(train_xy)}, expect: {TRAIN_NSAMPLES})"
-            )
+            raise ValueError(f"Mismatch train samples (got: {len(train_xy)}, expect: {TRAIN_NSAMPLES})")
 
         val_lables = self._get_val_labels(meta)
-        val_xy = [
-            (path, self._get_label(self._get_val_code(path[-1]), val_lables))
-            for path in list_archive(test)
-        ]
+        val_xy = [(path, self._get_label(self._get_val_code(path[-1]), val_lables)) for path in list_archive(test)]
 
         if len(val_lables) != TEST_NSAMPLES:
-            raise ValueError(
-                f"Mismatch test samples (got: {len(val_lables)}, expect: {TEST_NSAMPLES})"
-            )
+            raise ValueError(f"Mismatch test samples (got: {len(val_lables)}, expect: {TEST_NSAMPLES})")
 
         class_total = 0
         num_classes = OUTPUT_SHAPE[0]

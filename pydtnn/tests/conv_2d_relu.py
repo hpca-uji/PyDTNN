@@ -34,9 +34,7 @@ class Conv2DReluTestCase(Conv2DTestCase):
     del Conv2DTestCase
 
     @staticmethod
-    def _get_layers(
-        d: D, deconv: bool = False, trans: bool = False
-    ) -> tuple[ConcatenationBlock, Layerable]:
+    def _get_layers(d: D, deconv: bool = False, trans: bool = False) -> tuple[ConcatenationBlock, Layerable]:
         """
         Constructs and initializes a standard Conv2D+ReLU chain and a fused Conv2DRelu layer.
 

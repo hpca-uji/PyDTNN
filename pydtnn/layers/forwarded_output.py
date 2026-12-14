@@ -27,6 +27,10 @@ class ForwardedOutput[T: Array](Layer[T]):
 
         Args:
             shape: The shape of the input data.
+            forward_initializer: Setted forward initializer.
+            backward_initializer: Setted backward initializer.
+            use_fwd_seted_value: Use setted forward instead of previous layer.
+            use_bwd_seted_value: Use setted backward instead of previous layer.
 
         """
         super().__init__(shape)
@@ -47,18 +51,18 @@ class ForwardedOutput[T: Array](Layer[T]):
         super()._model_init(prev_shape, x)
         self.shape = prev_shape
 
+    def set_forward_output(self, new_output: T) -> None:
+        """Method to set the forward's output."""
+        self.seted_forward_output = new_output.copy()  # pyright: ignore[reportAttributeAccessIssue]
+
     def set_backward_output(self, new_output: T) -> None:
         """Method to set the backward's output."""
-        self.seted_backward_output = new_output
-
-    def forward(self, x: T) -> T:
-        return x
-
-    def backward(self, dy: T) -> T:
-        return dy
+        self.seted_backward_output = new_output.copy()  # pyright: ignore[reportAttributeAccessIssue]
 
     def forward_seted_value(self, x: T) -> T:
+        """Perform the forward pass of the layer with fixed value"""
         return self.seted_forward_output
 
     def backward_seted_value(self, dy: T) -> T:
+        """Perform the backward pass of the layer with fixed value"""
         return self.seted_backward_output

@@ -176,9 +176,7 @@ KWARGS = {
 def get_model_layers(model: torch.nn.Module, name: str = "self") -> dict[str, torch.nn.Module]:
     """Recursively extracts all leaf modules from a PyTorch model."""
 
-    def _get_model_layers(
-        model: torch.nn.Module, name: str, dict_modules: dict[str, torch.nn.Module]
-    ) -> None:
+    def _get_model_layers(model: torch.nn.Module, name: str, dict_modules: dict[str, torch.nn.Module]) -> None:
         """Internal recursive helper to traverse model children."""
         children = list(model.named_children())
         if len(children) > 0:
@@ -211,7 +209,7 @@ def pytorch_inference(
         for n in dict_layers:
             m = dict_layers[n]
 
-            def print_pre(module, x, *, name=n) -> None:
+            def print_pre(module, x, *, name=n) -> None:  # noqa: ANN001
                 print(f"Layer - {name}:")
                 if isinstance(x[0], list):
                     for elem in x[0]:
@@ -219,7 +217,7 @@ def pytorch_inference(
                 else:
                     print(f"\tx[0].size(): {x[0].size()}")
 
-            def print_post(module, args, output, *, name=n) -> None:
+            def print_post(module, args, output, *, name=n) -> None:  # noqa: ANN001
                 print(f"{name}:")
                 # print(f"output: {output}")
                 if isinstance(output[0], list):
@@ -246,7 +244,7 @@ def pytorch_inference(
             outputs_list.extend(outputs)
             labels_list.extend(labels)
             for _, metric in metrics_list:
-                metric: Metric = metric
+                metric: Metric
                 metric.update(outputs, labels)
 
     print(f"metrics_list: {metrics_list}")
@@ -263,9 +261,7 @@ def print_model_reports(model: PyDTNN_Model) -> None:
     model.perf_counter.print_report()
 
 
-def pydtnn_inference(
-    model: PyDTNN_Model, metrics_list: list | None = None, dataset: Dataset | None = None
-) -> None:
+def pydtnn_inference(model: PyDTNN_Model, metrics_list: list | None = None, dataset: Dataset | None = None) -> None:
     """Runs inference on a PyDTNN model and prints reports."""
     metrics_list = list(model.metrics) if metrics_list is None else metrics_list
     model.dataset = dataset if dataset is not None else model.dataset
@@ -301,9 +297,7 @@ def _pydtnn_inference(
             pydtnn_inference(model=new_model, dataset=dataset)
 
 
-def _pytorch_inference(
-    pytorch_model: torch.nn.Module, dataloader: list, kwargs: dict, device: torch.device
-) -> None:
+def _pytorch_inference(pytorch_model: torch.nn.Module, dataloader: list, kwargs: dict, device: torch.device) -> None:
     """Internal helper to configure and run PyTorch inference."""
     print("-------------------")
     print("Pytorch's inference")
@@ -396,9 +390,7 @@ def main() -> None:
     print("== Converted version ==")
     print("=======================")
 
-    new_model = convert_model(
-        model=pytorch_model, input_shape=shape, default_output_activation_layer=Softmax(), **kwargs
-    )
+    new_model = convert_model(model=pytorch_model, input_shape=shape, default_output_activation_layer=Softmax(), **kwargs)
 
     print("=====================")
     print("=== MODEL CREATED ===")

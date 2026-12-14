@@ -5,7 +5,7 @@ import logging
 import numpy as np
 from pycuda.elementwise import ElementwiseKernel
 
-from pydtnn.backends.pycuda.layers.abstract.layer import LayerPycuda
+from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.pycuda.optimizers.abstract.optimizer import OptimizerPycuda
 from pydtnn.optimizers.rmsprop import RMSProp
 from pydtnn.utils.constants import DTYPE2CTYPE
@@ -24,10 +24,8 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
         pow_func = {np.dtype(np.float32): "powf", np.dtype(np.float64): "pow"}[self.model.dtype]
 
         # --- GPU ---
-        parameters_gpu = (
-            "{T} *w, {T} *dw, {T} *cache, float lr, float decay, float rho, float epsilon".format(
-                T=DTYPE2CTYPE[self.model.dtype]
-            )
+        parameters_gpu = "{T} *w, {T} *dw, {T} *cache, float lr, float decay, float rho, float epsilon".format(
+            T=DTYPE2CTYPE[self.model.dtype]
         )
         operations_gpu = (
             f"cache[i] = rho * cache[i] + (1 - rho) * {pow_func}(dw[i], 2);                             "
@@ -42,12 +40,12 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
         }
         self.update_gpudirect = self._get_kernel(func_name_subfix="_gpudirect")
 
-    def _model_init(self, layers: list[LayerPycuda]) -> None:
+    def _model_init(self, layers: list[Layerable[TensorArray]]) -> None:
         """
         Initialize optimizer state buffers for each layer.
 
         Args:
-            layers (list[LayerPycuda]): List of layers to track.
+            layers (list[Layerable[TensorArray]]): List of layers to track.
 
         """
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
@@ -62,21 +60,21 @@ class RMSPropPycuda(RMSProp[TensorArray], OptimizerPycuda):
                     self.context[layer.id][f"cache_{w_}"] = TensorArray.zeros(
                         w.shape,
                         layer.model.dtype,
-                        mem_type=MemoryType.GLOBAL
-                        if self.model.use_gpudirect
-                        else MemoryType.DEVICE,
+                        mem_type=MemoryType.GLOBAL if self.model.use_gpudirect else MemoryType.DEVICE,
                         fmt_type=FormatType.NONE,
                     )
 
                     # NOTE: They are both "gpuarray" and not "int"
-                    self.memory_used += self.context[layer.id][f"cache_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue] # noqa: E501
+                    self.memory_used += self.context[layer.id][f"cache_{w_}"].nbytes  # pyright: ignore[reportAttributeAccessIssue]
 
-    def update(self, layer: LayerPycuda, update: bool = True, sync: bool = True) -> None:
+    def update(self, layer: Layerable[TensorArray], update: bool = True, sync: bool = True) -> None:
         """
         Perform a single optimization step for the given layer.
 
         Args:
-            layer (LayerPycuda): The layer to update.
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
 
         """
         if not layer.grad_vars or not update:

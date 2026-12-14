@@ -76,9 +76,7 @@ def list_modules(path: str) -> list[str]:
     return [
         PurePath(resource.name).stem
         for resource in resources.files(package_name).joinpath(path).iterdir()
-        if resource.is_file()
-        and not resource.name.startswith("_")
-        and resource.name.endswith(".py")
+        if resource.is_file() and not resource.name.startswith("_") and resource.name.endswith(".py")
     ]
 
 
@@ -139,9 +137,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             choices=models,
             default=model_name,
-            help=(
-                f"Neural network model: {', '.join(map(repr, models[:3]))}, etc. Default: {model_name!r}."
-            ),
+            help=(f"Neural network model: {', '.join(map(repr, models[:3]))}, etc. Default: {model_name!r}."),
         )
         backends = read_dir("backends")
         self.add_argument(
@@ -185,9 +181,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=np_dtype,
             default=ModelBase.dtype,
             choices=dtype,
-            help=(
-                f"Datatype to use: {', '.join(map(repr, map(str, dtype)))}. Default: {str(ModelBase.dtype)!r}."
-            ),
+            help=(f"Datatype to use: {', '.join(map(repr, map(str, dtype)))}. Default: {str(ModelBase.dtype)!r}."),
         )
         self.add_argument(
             "--quantize",
@@ -227,9 +221,7 @@ class ArgumentParser(argparse.ArgumentParser):
             dest="evaluate_on_train",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.evaluate_on_train,
-            help=(
-                f"Evaluate the model before and after training the model. Default: {ModelBase.evaluate_on_train!r}."
-            ),
+            help=(f"Evaluate the model before and after training the model. Default: {ModelBase.evaluate_on_train!r}."),
         )
         self.add_argument(
             "--evaluate-only",
@@ -298,9 +290,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--shared-data",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.shared_data,
-            help=(
-                f"If 'True' ranks assume they share the file system.Default: {ModelBase.shared_data!r}."
-            ),
+            help=(f"If 'True' ranks assume they share the file system.Default: {ModelBase.shared_data!r}."),
         )
         _sy_group.add_argument(
             "--model-sync-freq",
@@ -338,17 +328,13 @@ class ArgumentParser(argparse.ArgumentParser):
             "--model-sync-min-avail",
             type=int,
             default=ModelBase.model_sync_min_avail,
-            help=(
-                f"Minimum ranks with data required to synchronize models. Default: {ModelBase.model_sync_min_avail!r}."
-            ),
+            help=(f"Minimum ranks with data required to synchronize models. Default: {ModelBase.model_sync_min_avail!r}."),
         )
         _sy_group.add_argument(
             "--initial-model-sync",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.initial_model_sync,
-            help=(
-                f"Synchronize models on training start. Default: {ModelBase.initial_model_sync!r}."
-            ),
+            help=(f"Synchronize models on training start. Default: {ModelBase.initial_model_sync!r}."),
         )
         _sy_group.add_argument(
             "--final-model-sync",
@@ -360,9 +346,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--model-sync-quantize",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.model_sync_quantize,
-            help=(
-                f"Enable model quantization on synchronize. Default: {ModelBase.model_sync_quantize!r}."
-            ),
+            help=(f"Enable model quantization on synchronize. Default: {ModelBase.model_sync_quantize!r}."),
         )
         model_sync_dtype = list(map(np_dtype, ["float16", "float32", "float64"]))
         _sy_group.add_argument(
@@ -387,9 +371,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             default=dataset,
             choices=datasets,
-            help=(
-                f"Dataset to train: {', '.join(map(repr, datasets[:3]))}, etc. Default: {dataset!r}."
-            ),
+            help=(f"Dataset to train: {', '.join(map(repr, datasets[:3]))}, etc. Default: {dataset!r}."),
         )
         _ds_group.add_argument(
             "--dataset-percentage",
@@ -425,33 +407,25 @@ class ArgumentParser(argparse.ArgumentParser):
             "--synthetic-train-samples",
             type=int,
             default=ModelBase.synthetic_train_samples,
-            help=(
-                f"Number of synthetic train sample. Default: {ModelBase.synthetic_train_samples!r}."
-            ),
+            help=(f"Number of synthetic train sample. Default: {ModelBase.synthetic_train_samples!r}."),
         )
         _ds_group.add_argument(
             "--synthetic-test-samples",
             type=int,
             default=ModelBase.synthetic_test_samples,
-            help=(
-                f"Number of synthetic train sample. Default: {ModelBase.synthetic_test_samples!r}."
-            ),
+            help=(f"Number of synthetic train sample. Default: {ModelBase.synthetic_test_samples!r}."),
         )
         _ds_group.add_argument(
             "--synthetic-input-shape",
             type=csi,
             default=ModelBase.synthetic_input_shape,
-            help=(
-                f"Synthetic input shape (coma separated). Default: {ModelBase.synthetic_input_shape!r}."
-            ),
+            help=(f"Synthetic input shape (coma separated). Default: {ModelBase.synthetic_input_shape!r}."),
         )
         _ds_group.add_argument(
             "--synthetic-output-shape",
             type=csi,
             default=ModelBase.synthetic_output_shape,
-            help=(
-                f"Synthetic output shape (coma separated). Default: {ModelBase.synthetic_output_shape!r}."
-            ),
+            help=(f"Synthetic output shape (coma separated). Default: {ModelBase.synthetic_output_shape!r}."),
         )
         _ds_group.add_argument(
             "--test-as-validation",
@@ -467,9 +441,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--validation-split",
             type=factor,
             default=ModelBase.validation_split,
-            help=(
-                f"Split between training and validation data. Default: {ModelBase.validation_split!r}."
-            ),
+            help=(f"Split between training and validation data. Default: {ModelBase.validation_split!r}."),
         )
         _ds_group.add_argument(
             "--input-crop",
@@ -481,9 +453,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--input-crop-perc",
             type=factor,
             default=ModelBase.input_crop_perc,
-            help=(
-                f"Central crop percentage of the images. Default: {ModelBase.input_crop_perc!r}."
-            ),
+            help=(f"Central crop percentage of the images. Default: {ModelBase.input_crop_perc!r}."),
         )
         _ds_group.add_argument(
             "--input-scale",
@@ -642,9 +612,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--augment-rotate-degree",
             type=float,
             default=ModelBase.augment_rotate_degree,
-            help=(
-                f"The maximum degree to rotate training images. Default: {ModelBase.augment_rotate_degree!r}."
-            ),
+            help=(f"The maximum degree to rotate training images. Default: {ModelBase.augment_rotate_degree!r}."),
         )
         _ds_group.add_argument(
             "--input-normalize",
@@ -662,9 +630,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--input-normalize-scale",
             type=float,
             default=ModelBase.input_normalize_scale,
-            help=(
-                f"Scale samples by a value. If 0 use dataset default. Default: {ModelBase.input_normalize_scale!r}."
-            ),
+            help=(f"Scale samples by a value. If 0 use dataset default. Default: {ModelBase.input_normalize_scale!r}."),
         )
         _ds_group.add_argument(
             "--augment-shuffle",
@@ -701,25 +667,19 @@ class ArgumentParser(argparse.ArgumentParser):
             "--fused-bn-relu",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.fused_bn_relu,
-            help=(
-                f"Fuse BatchNormalization and Relu layers. True if specified. Default: {ModelBase.fused_bn_relu!r}."
-            ),
+            help=(f"Fuse BatchNormalization and Relu layers. True if specified. Default: {ModelBase.fused_bn_relu!r}."),
         )
         _fs_group.add_argument(
             "--fused-conv-relu",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.fused_conv_relu,
-            help=(
-                f"Fuse Conv2D and Relu layers. True if specified. Default: {ModelBase.fused_conv_relu!r}."
-            ),
+            help=(f"Fuse Conv2D and Relu layers. True if specified. Default: {ModelBase.fused_conv_relu!r}."),
         )
         _fs_group.add_argument(
             "--fused-conv-bn",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.fused_conv_bn,
-            help=(
-                f"Fuse Conv2D and BatchNormalization layers. True if specified. Default: {ModelBase.fused_conv_bn!r}."
-            ),
+            help=(f"Fuse Conv2D and BatchNormalization layers. True if specified. Default: {ModelBase.fused_conv_bn!r}."),
         )
         _fs_group.add_argument(
             "--fused-conv-bn-relu",
@@ -753,9 +713,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             default=ModelBase.optimizer_name,
             choices=optimizers,
-            help=(
-                f"Optimizers: {', '.join(map(repr, optimizers[:3]))}, etc. Default: {ModelBase.optimizer_name!r}."
-            ),
+            help=(f"Optimizers: {', '.join(map(repr, optimizers[:3]))}, etc. Default: {ModelBase.optimizer_name!r}."),
         )
         _op_group.add_argument(
             "--learning-rate",
@@ -797,33 +755,25 @@ class ArgumentParser(argparse.ArgumentParser):
             "--optimizer-nesterov",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.optimizer_nesterov,
-            help=(
-                f"Whether to apply Nesterov momentum. Default: {ModelBase.optimizer_nesterov!r}."
-            ),
+            help=(f"Whether to apply Nesterov momentum. Default: {ModelBase.optimizer_nesterov!r}."),
         )
         _op_group.add_argument(
             "--optimizer-beta1",
             type=float,
             default=ModelBase.optimizer_beta1,
-            help=(
-                f"Variable for 'adam', 'nadam' optimizers. Default: {ModelBase.optimizer_beta1!r}."
-            ),
+            help=(f"Variable for 'adam', 'nadam' optimizers. Default: {ModelBase.optimizer_beta1!r}."),
         )
         _op_group.add_argument(
             "--optimizer-beta2",
             type=float,
             default=ModelBase.optimizer_beta2,
-            help=(
-                f"Variable for 'adam', 'nadam' optimizers. Default: {ModelBase.optimizer_beta2!r}."
-            ),
+            help=(f"Variable for 'adam', 'nadam' optimizers. Default: {ModelBase.optimizer_beta2!r}."),
         )
         _op_group.add_argument(
             "--optimizer-epsilon",
             type=float,
             default=ModelBase.optimizer_epsilon,
-            help=(
-                f"Variable for 'rmsprop', 'adam', 'nadam'. Default: {ModelBase.optimizer_epsilon!r}."
-            ),
+            help=(f"Variable for 'rmsprop', 'adam', 'nadam'. Default: {ModelBase.optimizer_epsilon!r}."),
         )
         _op_group.add_argument(
             "--optimizer-rho",
@@ -930,9 +880,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             default=ModelBase.early_stopping_metric,
             choices=scheduler_metric,
-            help=(
-                f"Loss metric monitored by early_stopping LR scheduler. Default: {ModelBase.early_stopping_metric!r}."
-            ),
+            help=(f"Loss metric monitored by early_stopping LR scheduler. Default: {ModelBase.early_stopping_metric!r}."),
         )
         _sh_group.add_argument(
             "--early-stopping-patience",
@@ -991,9 +939,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--reduce-lr-on-plateau-min-lr",
             type=float,
             default=ModelBase.reduce_lr_every_nepochs_min_lr,
-            help=(
-                f"Lower bound on the learning rate. Default: {ModelBase.reduce_lr_every_nepochs_min_lr!r}."
-            ),
+            help=(f"Lower bound on the learning rate. Default: {ModelBase.reduce_lr_every_nepochs_min_lr!r}."),
         )
         _sh_group.add_argument(
             "--reduce-lr-every-nepochs-factor",
@@ -1017,9 +963,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--reduce-lr-every-nepochs-min-lr",
             type=float,
             default=ModelBase.reduce_lr_every_nepochs_min_lr,
-            help=(
-                f"Lower bound on the learning rate. Default: {ModelBase.reduce_lr_every_nepochs_min_lr!r}."
-            ),
+            help=(f"Lower bound on the learning rate. Default: {ModelBase.reduce_lr_every_nepochs_min_lr!r}."),
         )
         _sh_group.add_argument(
             "--stop-at-loss-minimize",
@@ -1034,17 +978,13 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             default=ModelBase.stop_at_loss_metric,
             choices=scheduler_metric,
-            help=(
-                f"Loss metric monitored by stop_at_loss LR scheduler. Default: {ModelBase.stop_at_loss_metric!r}."
-            ),
+            help=(f"Loss metric monitored by stop_at_loss LR scheduler. Default: {ModelBase.stop_at_loss_metric!r}."),
         )
         _sh_group.add_argument(
             "--stop-at-loss-threshold",
             type=float,
             default=ModelBase.stop_at_loss_threshold,
-            help=(
-                f"Metric threshold monitored by stop_at_loss LR scheduler. Default: {ModelBase.stop_at_loss_threshold!r}."
-            ),
+            help=(f"Metric threshold monitored by stop_at_loss LR scheduler. Default: {ModelBase.stop_at_loss_threshold!r}."),
         )
         _sh_group.add_argument(
             "--model-checkpoint-minimize",
@@ -1059,9 +999,7 @@ class ArgumentParser(argparse.ArgumentParser):
             type=str,
             default=ModelBase.model_checkpoint_metric,
             choices=scheduler_metric,
-            help=(
-                f"Loss metric monitored by model_checkpoint LR scheduler. Default: {ModelBase.model_checkpoint_metric!r}."
-            ),
+            help=(f"Loss metric monitored by model_checkpoint LR scheduler. Default: {ModelBase.model_checkpoint_metric!r}."),
         )
         _sh_group.add_argument(
             "--model-checkpoint-save-freq",
@@ -1086,9 +1024,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--parallel-pipeline",
             action=argparse.BooleanOptionalAction,
             default=ModelBase.parallel_pipeline,
-            help=(
-                f"Enable pipeline parallelization modes. Default: {ModelBase.parallel_pipeline!r}."
-            ),
+            help=(f"Enable pipeline parallelization modes. Default: {ModelBase.parallel_pipeline!r}."),
         )
         _pe_group.add_argument(
             "--use-blocking-mpi",
@@ -1166,9 +1102,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--encryption-scale",
             type=int,
             default=ModelBase.encryption_scale,
-            help=(
-                f"Encryption operational scale. 2 ^ 'value'. Default: {ModelBase.encryption_scale!r}."
-            ),
+            help=(f"Encryption operational scale. 2 ^ 'value'. Default: {ModelBase.encryption_scale!r}."),
         )
         _cy_group.add_argument(
             "--encryption-security",
@@ -1194,9 +1128,7 @@ class ArgumentParser(argparse.ArgumentParser):
             "--tracer-output",
             type=str,
             default=ModelBase.tracer_output,
-            help=(
-                f"Output file to store the Simple/Extrae-based traces. Default: {ModelBase.tracer_output!r}."
-            ),
+            help=(f"Output file to store the Simple/Extrae-based traces. Default: {ModelBase.tracer_output!r}."),
         )
         _tr_group.add_argument(
             "--tracer-pmlib-server",
@@ -1225,18 +1157,10 @@ class ArgumentParser(argparse.ArgumentParser):
 
         # Modeling options
         _pm_group = self.add_argument_group("modeling")
-        _pm_group.add_argument(
-            "--cpu-speed", type=float, default=ModelBase.cpu_speed, help=argparse.SUPPRESS
-        )
-        _pm_group.add_argument(
-            "--memory-bw", type=float, default=ModelBase.memory_bw, help=argparse.SUPPRESS
-        )
-        _pm_group.add_argument(
-            "--network-bw", type=float, default=ModelBase.network_bw, help=argparse.SUPPRESS
-        )
-        _pm_group.add_argument(
-            "--network-lat", type=float, default=ModelBase.network_lat, help=argparse.SUPPRESS
-        )
+        _pm_group.add_argument("--cpu-speed", type=float, default=ModelBase.cpu_speed, help=argparse.SUPPRESS)
+        _pm_group.add_argument("--memory-bw", type=float, default=ModelBase.memory_bw, help=argparse.SUPPRESS)
+        _pm_group.add_argument("--network-bw", type=float, default=ModelBase.network_bw, help=argparse.SUPPRESS)
+        _pm_group.add_argument("--network-lat", type=float, default=ModelBase.network_lat, help=argparse.SUPPRESS)
         _pm_group.add_argument(
             "--network-algo",
             type=NetworkAlgoEnum,

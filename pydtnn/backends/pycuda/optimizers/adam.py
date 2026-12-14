@@ -24,8 +24,10 @@ class AdamPycuda(Adam[TensorArray], OptimizerPycuda):
         func_pow = {np.dtype(np.float32): "powf", np.dtype(np.float64): "pow"}
 
         # --- GPU ---
-        parameters_gpu = "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float beta2, float epsilon".format(
-            T=DTYPE2CTYPE[self.model.dtype]
+        parameters_gpu = (
+            "{T} *w, {T} *dw, {T} *m, {T} *v, float it, float lr, float decay, float beta1, float beta2, float epsilon".format(
+                T=DTYPE2CTYPE[self.model.dtype]
+            )
         )
 
         ops_gpu = {
@@ -46,9 +48,7 @@ class AdamPycuda(Adam[TensorArray], OptimizerPycuda):
         self.defines_replaces: dict[str, str] = {
             '"TYPE"': DTYPE2CTYPE[self.model.dtype],
             "powf_or_pow": func_pow[self.model.dtype],
-            "DECOUPLED_DECAY_OPS": "DECOUPLED_DECAY_OPS"
-            if self.decoupled_decay
-            else "NOT_DECOUPLED_DECAY",
+            "DECOUPLED_DECAY_OPS": "DECOUPLED_DECAY_OPS" if self.decoupled_decay else "NOT_DECOUPLED_DECAY",
         }
         self.update_gpudirect = self._get_kernel(func_name_subfix="_gpudirect")
 
@@ -81,7 +81,15 @@ class AdamPycuda(Adam[TensorArray], OptimizerPycuda):
                 )
 
     def update(self, layer: LayerPycuda, update: bool = True, sync: bool = True) -> None:
-        """Perform a single optimization step for the given layer."""
+        """
+        Perform a single optimization step for the given layer.
+
+        Args:
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
+
+        """
         if not layer.grad_vars or not update:
             return
 

@@ -22,7 +22,7 @@ class Base[T: Array]:
     _backend: typing.Self
     _frontend: typing.Self
 
-    _map_backend = {"all": "pydtnn", "cpu": "numpy,cython", "gpu": "pycuda"}
+    _map_backend: typing.ClassVar = {"all": "pydtnn", "cpu": "numpy,cython", "gpu": "pycuda"}
 
     # Base class
     model: Model[T]
@@ -174,8 +174,8 @@ class Base[T: Array]:
     @property
     def canonical_name(self) -> str:
         """Return the class name of the frontend instance."""
-        self = getattr(self, "_frontend", self)
-        return type(self).__name__
+        obj = getattr(self, "_frontend", self)
+        return type(obj).__name__
 
     @property
     def backend_name(self) -> str:

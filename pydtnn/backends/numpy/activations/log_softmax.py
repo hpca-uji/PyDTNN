@@ -42,16 +42,11 @@ class LogSoftmaxNumpy(LogSoftmax[np.ndarray], ActivationNumpy):
 
         self.temp_shape = (self.model.batch_size, *shape_intermediate_ops)
         sum_y_shape = max_x_shape = self.temp_shape
-        self.tmp_memory_used += (
-            int(math.prod(max_x_shape) + math.prod(sum_y_shape)) * self.model.dtype.itemsize
-        )
+        self.tmp_memory_used += int(math.prod(max_x_shape) + math.prod(sum_y_shape)) * self.model.dtype.itemsize
 
         self.exp_y_shape = (self.model.batch_size, *self.shape)
         self.sum_dy_shape = (self.model.batch_size, 1)
-        self.tmp_memory_used += (
-            int(math.prod(self.exp_y_shape) + math.prod(self.sum_dy_shape))
-            * self.model.dtype.itemsize
-        )
+        self.tmp_memory_used += int(math.prod(self.exp_y_shape) + math.prod(self.sum_dy_shape)) * self.model.dtype.itemsize
 
         self.memory_used += self.tmp_memory_used
 

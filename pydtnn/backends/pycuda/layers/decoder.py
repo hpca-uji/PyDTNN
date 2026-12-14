@@ -36,9 +36,7 @@ class DecoderPycuda(DecoderNacho[TensorArray], AbstractBlockLayerPycuda):
         )
         # self.dropout_enc = DropoutPycuda(rate=self.dropout_rate)
         self.layernormalization_enc = LayerNormalization(axis=(3,))
-        self.feedforward = FeedForwardNacho(
-            shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate
-        )
+        self.feedforward = FeedForwardNacho(shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate)
         self.dropout_2 = Dropout(rate=self.dropout_rate)
         self.layernormalization_2 = LayerNormalization(axis=(3,))
         self.paths = [
@@ -73,26 +71,18 @@ class DecoderPycuda(DecoderNacho[TensorArray], AbstractBlockLayerPycuda):
 
         self.multiheadattention._model_init(prev_shape=mha_shape, x=(x_dec, x_dec, x_dec, mask_dec))
         self.layernormalization_1._model_init(prev_shape=self.shape, x=self.multiheadattention.y)
-        self.multiheadattention_enc._model_init(
-            prev_shape=mha_shape, x=(x_dec, x_enc, x_enc, mask_dec)
-        )
-        self.layernormalization_enc._model_init(
-            prev_shape=self.shape, x=self.multiheadattention_enc.y
-        )
+        self.multiheadattention_enc._model_init(prev_shape=mha_shape, x=(x_dec, x_enc, x_enc, mask_dec))
+        self.layernormalization_enc._model_init(prev_shape=self.shape, x=self.multiheadattention_enc.y)
 
         self.layernormalization_enc_y_flatten = self.flatten(self.layernormalization_enc.y)
 
-        self.feedforward._model_init(
-            prev_shape=self.layernormalization_enc.shape, x=self.layernormalization_enc_y_flatten
-        )
+        self.feedforward._model_init(prev_shape=self.layernormalization_enc.shape, x=self.layernormalization_enc_y_flatten)
 
         self.feedforward_y_unflatten = self.unflatten(self.feedforward.y)
 
         self.feedforward_dx_unflatten = self.unflatten(self.feedforward.dx)
 
-        self.dropout_2._model_init(
-            prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten
-        )
+        self.dropout_2._model_init(prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten)
         self.dropout_2_dx_flatten = self.flatten(self.dropout_2.dx)
 
         self.layernormalization_2._model_init(prev_shape=self.dropout_2.shape, x=self.dropout_2.y)
@@ -123,9 +113,7 @@ class DecoderPycuda(DecoderNacho[TensorArray], AbstractBlockLayerPycuda):
         last_dim = x.shape[-1]
         return x.reshape((*self.first_dims, last_dim))
 
-    def forward(
-        self, x: TensorArray, x_enc: TensorArray, mask: TensorArray | None = None
-    ) -> TensorArray:
+    def forward(self, x: TensorArray, x_enc: TensorArray, mask: TensorArray | None = None) -> TensorArray:
         """Performs the forward pass through the decoder block."""
         alpha, beta = 1.0, 1.0
         # Self Attention

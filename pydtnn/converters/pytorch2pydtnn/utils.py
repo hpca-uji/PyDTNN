@@ -8,6 +8,18 @@ import numpy as np
 import torch
 
 from pydtnn.abstract.layerable import Layerable
+from pydtnn.converters.pytorch2pydtnn.const import (
+    ADD,
+    ADP_AVG_POOL,
+    CAT,
+    FLATTEN,
+    LOG_SIGMOID,
+    LOG_SOFTMAX,
+    RELU,
+    SIGMOID,
+    SOFTMAX,
+    TANH,
+)
 from pydtnn.converters.pytorch2pydtnn.layers.activation import (
     LeakyRelu,
     LogSigmoid,
@@ -51,45 +63,6 @@ __all__ = (
 
 logger = logging.getLogger(__name__)
 
-# ---- CONSTANTS ----
-ARGUMENTS = "arguments"
-SHAPE = "shape"
-PARAMETERS = "parameters"
-LAYERS = "layers"
-EQUIVALENT_LAYERS = "equivalent_layers"
-OPERATION_VAR = "operation_var"
-TRANSPOSE_WEIGHTS_LAYERS = [
-    "Linear"
-]  # There are layers that put the weigths in the correct order. Theese layers doesn't do it.
-REMOVE_WIGHTS_DIMENSIONS = [
-    ("Conv2d", (0))
-]  # Name of the layer, tuple of dimensions/axis to remove.
-
-RELU = "relu"
-ADP_AVG_POOL = "adaptive_avg_pool2d"
-
-ADD = "add"
-CONCAT = "concat"
-CAT = "cat"
-FLATTEN = "flatten"
-TANH = "tanh"
-SOFTMAX = "softmax"
-SIGMOID = "sigmoid"
-LOG_SIGMOID = "logsigmoid"
-LOG_SOFTMAX = "log_softmax"
-
-ARGS_SEPARATOR = ","
-PYTORCH_OUTPUT_SIZE = "output_size"
-
-SPECIAL_CASES = ["torchvision_models_googlenet_GoogLeNetOutputs"]
-# SPECIAL CASES:
-# -> torchvision_models_googlenet_GoogLeNetOutputs: is a "named tuple". If both aux layers exist
-#    and it is not expected their outputs, the actual output is only the FC's one.
-# END SPECIAL CASES
-
-
-# ---- FUNCTIONS ----
-
 
 def not_implemented(name: str) -> Callable:
     """
@@ -132,7 +105,7 @@ def prepare_pydtnn_arguments(
     }
 
 
-def switch_pytorch_pydtnn(name: str) -> Callable[[dict[str, Any]], Layerable]:
+def switch_pytorch_pydtnn(name: str) -> Callable[[dict[str, Any]], Layerable]:  # noqa: C901
     """
     Maps a PyTorch layer name to its corresponding PyDTNN layer class or function.
 
@@ -303,9 +276,7 @@ def get_lists_operations_and_outputs(
         enumerated_reversed_inputs
     )  # NOTE: It is necessary to have a set with elements in order to make an intersection.
     for i in range(1, len(layer_inputs)):
-        coincidences = coincidences.intersection(
-            set(enumerate(list(dict_branch[layer_inputs[i]].keys())[::-1]))
-        )
+        coincidences = coincidences.intersection(set(enumerate(list(dict_branch[layer_inputs[i]].keys())[::-1])))
     # "Unenumerating" and sorting the intersection, and getting the first coincidence layer.
     #   ==> NOTE: Due the list was sorting in reverse before,
     #              now it is necessary to sort it be reverse again (that's why the "-x[0]").
@@ -326,9 +297,7 @@ def get_lists_operations_and_outputs(
         layers = list(dict_branch[inpt].values())[::-1]
         outputs = list(dict_branch[inpt].keys())
         lists_operations.append(layers)  # NOTE: Remember, this is a list of lists (one per branch)
-        lists_outputs.extend(
-            outputs
-        )  # NOTE: Remember, this is a list of strings (all branches in one)
+        lists_outputs.extend(outputs)  # NOTE: Remember, this is a list of strings (all branches in one)
     # for inpt in layer_inputs end
     return (lists_operations, lists_outputs, new_previous_layer)
 
@@ -386,7 +355,7 @@ def set_initializer_with_pytorch_values(
 
     Args:
         state_dict (dict[str, Any]): A dictionary with the values.
-        vars_and_initiaizers (dict[str, tuple[str, None | tuple[str, str]]]): Key (str): the name of the variable.
+        vars_initiaizers_transpose (dict[str, tuple[str, None | tuple[str, str]]]): Key (str): the name of the variable.
             Value[0] (str): The name of the initalizer's fuction.
             Value[1] (None | tuple[str, str]): None if it's not necessary to transpose,
                                                tuple([origin shape], [new shape]) if it's necessary to transpose.
@@ -418,9 +387,7 @@ def set_initializer_with_pytorch_values(
             # NOTE: There are some layers (like the fully connected) where the shape
             # in PyDTNN is the transpose of the PyTorch's one.
             if transpose_values is not None:
-                value_to_set = format_transpose(
-                    value_to_set, transpose_values[0], transpose_values[1]
-                )
+                value_to_set = format_transpose(value_to_set, transpose_values[0], transpose_values[1])
 
             def pytorch_value_initializer(
                 shape: tuple,

@@ -1,10 +1,15 @@
 """Cython-accelerated 2D average pooling utilities for NHWC data layout."""
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray4, NDType
 
-def average_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T],
-    y: _npDT_4Dims[T],
+__all__ = (
+    "average_pool_2d_bwd_nhwc_cython",
+    "average_pool_2d_fwd_nhwc_cython",
+)
+
+def average_pool_2d_fwd_nhwc_cython[T: NDType](
+    x: NDArray4[T],
+    y: NDArray4[T],
     kh: int,
     kw: int,
     ho: int,
@@ -38,9 +43,9 @@ def average_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
 
     """
 
-def average_pool_2d_bwd_nhwc_cython[T: _npDT](  # noqa: E302
-    dy: _npDT_4Dims[T],
-    dx: _npDT_4Dims[T],
+def average_pool_2d_bwd_nhwc_cython[T: NDType](
+    dy: NDArray4[T],
+    dx: NDArray4[T],
     n: int,
     h: int,
     w: int,

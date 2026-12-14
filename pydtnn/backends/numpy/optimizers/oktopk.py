@@ -50,17 +50,12 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
             self.all_local_th[layer.id] = dict.fromkeys(layer.grad_vars.values(), 0.0)
             self.all_global_th[layer.id] = dict.fromkeys(layer.grad_vars.values(), 0.0)
 
-            self.all_residuals[layer.id] = {
-                dw_: np.zeros_like(getattr(layer, dw_)) for dw_ in layer.grad_vars.values()
-            }
+            self.all_residuals[layer.id] = {dw_: np.zeros_like(getattr(layer, dw_)) for dw_ in layer.grad_vars.values()}
 
-            self.all_velocity[layer.id] = {
-                dw_: np.zeros_like(getattr(layer, dw_)) for dw_ in layer.grad_vars.values()
-            }
+            self.all_velocity[layer.id] = {dw_: np.zeros_like(getattr(layer, dw_)) for dw_ in layer.grad_vars.values()}
 
             self.all_boundaries[layer.id] = {
-                dw_: np.zeros(self.model.comm_size, dtype=np.int32)
-                for dw_ in layer.grad_vars.values()
+                dw_: np.zeros(self.model.comm_size, dtype=np.int32) for dw_ in layer.grad_vars.values()
             }
 
             for dw_ in layer.grad_vars.values():
@@ -80,9 +75,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
                 case "sparse":
                     self._space_repartition = self._space_repartition_sparse
                 case _:
-                    raise NotImplementedError(
-                        f"Method '{self.model.oktopk_partition_method}' not implemented"
-                    )
+                    raise NotImplementedError(f"Method '{self.model.oktopk_partition_method}' not implemented")
         else:
             self._space_repartition = self._space_repartition_local
 
@@ -98,13 +91,9 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
                 case "p2p_region_wise_reduce_static_destination":
                     self._reduce_topk = self._reduce_topk_p2p_region_wise_reduce_static_destination
                 case "p2p_region_wise_reduce_destination_rotation_and_bucketing":
-                    self._reduce_topk = (
-                        self._reduce_topk_p2p_region_wise_reduce_destination_rotation_and_bucketing
-                    )
+                    self._reduce_topk = self._reduce_topk_p2p_region_wise_reduce_destination_rotation_and_bucketing
                 case _:
-                    raise NotImplementedError(
-                        f"Method '{self.model.oktopk_reduce_method}' not implemented"
-                    )
+                    raise NotImplementedError(f"Method '{self.model.oktopk_reduce_method}' not implemented")
         else:
             self._reduce_topk = self._reduce_topk_local
 
@@ -114,12 +103,14 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         else:
             self._allgather = self._allgather_local
 
-    def update(self, layer: Layerable, update: bool = True, sync: bool = True) -> None:
+    def update(self, layer: Layerable[np.ndarray], update: bool = True, sync: bool = True) -> None:
         """
         Optimizer update step for a given layer.
 
         Args:
-            layer: The layer to update.
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
 
         """
         if not layer.grad_vars:
@@ -153,9 +144,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
 
             # Main part of ok-topk: compute the values
             # that contribute to the update and its indexes
-            sparse_u, indexes = self._ok_sparse_allreduce(
-                acc, self.iterations[layer.id], k, self.tau, self.tau_prime
-            )
+            sparse_u, indexes = self._ok_sparse_allreduce(acc, self.iterations[layer.id], k, self.tau, self.tau_prime)
 
             # Update residuals
             residuals = acc.reshape(-1)
@@ -191,8 +180,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         periodically re-evaluates the thresholds and repartitions the
         gradient space to maintain efficiency and accuracy.
 
-        Parameters
-        ----------
+        Args:
             acc (np.array): 2D dense gradient matrix accumulation values.
             t (int): Current iteration number.
             k (int): Number of top-k gradient to select in current layer.
@@ -201,8 +189,7 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
             thresholds_re_evaluation_t (int):
                 Iterations between threshold evaluation.
 
-        Returns
-        -------
+        Return:
             out (tuple with two elements:):
                 - sparse_u (SparseFlatArray):
                     The updated gradient values in 2D sparse format.
@@ -217,17 +204,13 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         if t % space_repartition_t == 0:
             self.boundaries = self._space_repartition(acc, self.local_th)
 
-        sparse_reduced_region_topk, local_topk_indexes = self._split_and_reduce(
-            acc, self.local_th, self.boundaries
-        )
+        sparse_reduced_region_topk, local_topk_indexes = self._split_and_reduce(acc, self.local_th, self.boundaries)
 
         if t % thresholds_re_evaluation_t == 0:
             sparse_all_reduced_topk = self._allgather(sparse_reduced_region_topk)
             self.global_th = self._th_re_evaluate(sparse_all_reduced_topk.values, k)
 
-        sparse_u, global_topk_indexes = self._balance_and_allgather(
-            sparse_reduced_region_topk, self.global_th
-        )
+        sparse_u, global_topk_indexes = self._balance_and_allgather(sparse_reduced_region_topk, self.global_th)
         indexes = np.intersect1d(local_topk_indexes, global_topk_indexes, assume_unique=True)
         return sparse_u, indexes
 
@@ -285,15 +268,13 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         from the other workers and then
         conducts the reduction locally.
 
-        Parameters
-        ----------
+        Args:
             acc (np.arrray): 2D gradient matrix accumulation in dense format.
             local_th (float): Local threshold for selecting top-k values.
             boundaries (np.array): Boundaries for partitioning the gradient
                 [row_end_p0, row_end_p1, row_end_p2, ...]
 
-        Returns
-        -------
+        Return:
             out (tuple with two elements:):
                 - sparse_reduced_region_topk (SparseFlatArray):
                     The reduced top-k gradient values in SPARSE format.
@@ -448,12 +429,10 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
 
         NOTE: Concat is fine as indexes come from a disjoint split with global order!
 
-        Parameters
-        ----------
+        Args:
             local_data (SparseFlatArray): The local data to be gathered.
 
-        Returns
-        -------
+        Return:
             gathered_data (SparseFlatArray): The gathered global data in the specified format.
 
         """
@@ -473,15 +452,13 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         Performs the allgather of the sparse_reduced_region_topk
         values among workers.
 
-        Parameters
-        ----------
+        Args:
             sparse_reduced_region_topk (SparseFlatArray):
                 a 2D sparse gradient matrix.
             global_th (float):
                 the global threshold to perfrom top selection.
 
-        Returns
-        -------
+        Return:
             out (tuple with two elements):
                 - sparse_allgather_topk (SparseFlatArray):
                     A 2D sparse gradient matrix with
@@ -518,16 +495,14 @@ class OkTopkNumpy(OkTopk[np.ndarray], OptimizerNumpy):
         w -= (u / self.model.comm_size)
         setattr(layer, w_type, w)
 
-        Parameters
-        ----------
+        Args:
             layer (int): layer id
             w_type (string): weight param type (bias, weight, ...)
             w (np.array): N dimensional dense weights matrix/tensor
             sparse_u (SparseFlatArray): Sparse 2D gradient matrix in
                 SPARSE format to update w
 
-        Returns
-        -------
+        Return:
             (void): instead it directly applies the result
                 to the weight layer attribute
 

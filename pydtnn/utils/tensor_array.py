@@ -100,9 +100,7 @@ class TensorArray[S: tuple, D: np.dtype]:
                 from pycuda import driver as pycuda_driver
 
                 gpu_arr = pycuda_driver.aligned_zeros(ary.shape, ary.dtype)
-                gpu_arr = pycuda_driver.register_host_memory(
-                    gpu_arr, flags=pycuda_driver.mem_host_register_flags.DEVICEMAP
-                )
+                gpu_arr = pycuda_driver.register_host_memory(gpu_arr, flags=pycuda_driver.mem_host_register_flags.DEVICEMAP)
                 np.copyto(gpu_arr, ary)
             case MemoryType.DEVICE:
                 from pycuda import gpuarray
@@ -197,9 +195,7 @@ class TensorArray[S: tuple, D: np.dtype]:
             case 4:
                 shape = ary.shape
             case _:
-                raise ValueError(
-                    f"The expected len shape are 1, 2, 3 or 4. Shape received: {len(ary.shape)}."
-                )
+                raise ValueError(f"The expected len shape are 1, 2, 3 or 4. Shape received: {len(ary.shape)}.")
 
         return ary.reshape(shape)
 
@@ -217,9 +213,7 @@ class TensorArray[S: tuple, D: np.dtype]:
     def __repr__(self) -> str:
         """Returns string representation of the TensorArray."""
         data = re.sub(r"[\s\n]+", " ", repr(self.ary))
-        return (
-            f"<{self.__class__.__name__} format={self.fmt_type} memory={self.mem_type} data={data}>"
-        )
+        return f"<{self.__class__.__name__} format={self.fmt_type} memory={self.mem_type} data={data}>"
 
     @property
     def ptr(self) -> ctypes.c_void_p:
@@ -245,9 +239,7 @@ class TensorArray[S: tuple, D: np.dtype]:
                 desc = cudnn.cudnnCreateTensorDescriptor()
                 assert desc
                 self.desc = desc
-                cudnn.cudnnSetTensor4dDescriptor(
-                    self.desc, self.cudnn_tensor_format, self.cudnn_dtype, n, c, h, w
-                )
+                cudnn.cudnnSetTensor4dDescriptor(self.desc, self.cudnn_tensor_format, self.cudnn_dtype, n, c, h, w)
             case FormatType.FILTER:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
 
@@ -255,9 +247,7 @@ class TensorArray[S: tuple, D: np.dtype]:
                 desc = cudnn.cudnnCreateFilterDescriptor()
                 assert desc
                 self.desc = desc
-                cudnn.cudnnSetFilter4dDescriptor(
-                    self.desc, self.cudnn_dtype, self.cudnn_tensor_format, n, c, h, w
-                )
+                cudnn.cudnnSetFilter4dDescriptor(self.desc, self.cudnn_dtype, self.cudnn_tensor_format, n, c, h, w)
             case FormatType.SEQ:
                 from pydtnn.libs import cudnn  # NOTE: differed to allow conditional support
 
@@ -320,9 +310,7 @@ class TensorArray[S: tuple, D: np.dtype]:
         """Returns a flattened view of the TensorArray."""
         return self._view(self.ary.reshape((-1,), order))  # pyright: ignore[reportReturnType]
 
-    def reshape[NS: tuple = ArrayShape](
-        self, shape: NS, order: Literal["C", "F", "A"] = "C"
-    ) -> TensorArray[NS, D]:
+    def reshape[NS: tuple = ArrayShape](self, shape: NS, order: Literal["C", "F", "A"] = "C") -> TensorArray[NS, D]:
         """Returns a reshaped view of the TensorArray."""
         return self._view(self.ary.reshape(shape, order))  # pyright: ignore[reportReturnType]
 
@@ -382,17 +370,13 @@ class TensorArray[S: tuple, D: np.dtype]:
                         case TensorFormat.NCHW:
                             value = np.squeeze(value, axis=(1,))
                         case TensorFormat.NHWC:
-                            raise NotImplementedError(
-                                "Shape padding not implemented for 3-dim shape on NHWC"
-                            )
+                            raise NotImplementedError("Shape padding not implemented for 3-dim shape on NHWC")
                         case tensor_format:
                             raise NotImplementedError(f"Unsupported tensor format {tensor_format}!")
                 case 4:
                     pass
                 case dims:
-                    raise ValueError(
-                        f"The expected len shape are 1, 2, 3 or 4. Shape received: {dims}."
-                    )
+                    raise ValueError(f"The expected len shape are 1, 2, 3 or 4. Shape received: {dims}.")
 
         if ary is None:
             return value
@@ -422,9 +406,7 @@ class TensorArray[S: tuple, D: np.dtype]:
             case mem_type:
                 raise TypeError(f"Invalid memory type {mem_type}")
 
-    def __array__(
-        self, dtype: np.dtype | None = None, *, copy: bool | None = None
-    ) -> np.ndarray[S, D]:
+    def __array__(self, dtype: np.dtype | None = None, *, copy: bool | None = None) -> np.ndarray[S, D]:
         """Converts TensorArray to a NumPy array."""
         if copy is False:
             raise ValueError("Must copy array")

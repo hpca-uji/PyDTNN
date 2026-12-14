@@ -1,6 +1,7 @@
 """Cython implementation of the Logarithmic activation function."""
 
 import logging
+from typing import TYPE_CHECKING
 
 from pydtnn.backends.cython.activations.abstract.activation import ActivationCython
 from pydtnn.backends.cython.utils.log_sigmoid_activation_cython import (
@@ -13,6 +14,10 @@ from pydtnn.libs import numpy as np
 __all__ = ("LogSigmoidCython",)
 
 logger = logging.getLogger(__name__)
+
+
+if TYPE_CHECKING:
+    import numpy as np  # noqa: TC004 (override typing)
 
 
 class LogSigmoidCython(LogSigmoidNumpy, ActivationCython):

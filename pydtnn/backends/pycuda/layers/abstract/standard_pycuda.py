@@ -142,9 +142,7 @@ class AbstractConv2DStandardPycuda(AbstractConv2DPycuda):
     def forward(self, x: TensorArray) -> TensorArray:
         """Perform the forward pass of the convolution."""
         # im2col / im2row
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         self.im2_func(
             x.ary,
             self.weights.ary,
@@ -180,9 +178,7 @@ class AbstractConv2DStandardPycuda(AbstractConv2DPycuda):
 
         self.dx.fill(0)
         # im2col / im2row
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         self._2im_func(
             dy.ary,
             self.im2_x.ary,

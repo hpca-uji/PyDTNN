@@ -31,16 +31,7 @@ class Encoder[T: Array](AbstractBlockLayer[T]):
         heads: int = 10,
         shape: ArrayShape = (),
     ) -> None:
-        """
-        Initializes the Encoder layer with specified hyperparameters.
-
-        Args:
-            embedl (int): Dimension of the input embeddings.
-            dim_keys (int): Dimension of the key/query vectors.
-            dim_feed_forward (int): Dimension of the feed-forward network.
-            heads (int): Number of attention heads.
-
-        """
+        """Initializes the Encoder layer with specified hyperparameters"""
         self.heads = heads
         self.dim_keys = dim_keys
         self.dim_feed_forward = dim_feed_forward
@@ -61,11 +52,10 @@ class Encoder[T: Array](AbstractBlockLayer[T]):
 
         super().__init__(paths=path, shape=shape)
 
-    def backward(self, dy: T) -> T:
-        # NOTE: Remove this method after the implementation.
-        # Nacho did this at the end of the encoder:
-        # dx_3 = self.multiheadattention.backward(dx_3)
-        # dx_3, dx_4, dx_5 = dx_3
-        # self.dx = dx_2 + dx_3 + dx_4 + dx_5
-        # So it's seems necessary to add every output.
-        return super().backward(dy)
+    # def backward(self, dy: T) -> T:
+    # NOTE: Remove this method after the implementation.
+    # Nacho did this at the end of the encoder:
+    # dx_3 = self.multiheadattention.backward(dx_3)
+    # dx_3, dx_4, dx_5 = dx_3
+    # self.dx = dx_2 + dx_3 + dx_4 + dx_5
+    # So it's seems necessary to add every output.

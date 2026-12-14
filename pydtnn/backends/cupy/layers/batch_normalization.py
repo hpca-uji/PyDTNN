@@ -27,9 +27,7 @@ class BatchNormalizationCupy(BatchNormalizationNumpy, LayerCupy):
         self.fwd = self._fwd_kernel()
         self.bwd = self._bwd_kernel()
 
-    def _training_fwd(
-        self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray
-    ) -> None:
+    def _training_fwd(self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray) -> None:
         """Execute the forward pass on GPU."""
         # return super()._training_bwd(dx, dy)
         dim_i, dim_j = x.shape

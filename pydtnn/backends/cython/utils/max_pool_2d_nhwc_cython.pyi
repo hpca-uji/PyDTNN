@@ -2,12 +2,17 @@
 
 import numpy as _np
 
-from pydtnn.backends.cython.utils.base import _npDT, _npDT_4Dims
+from pydtnn.backends.cython.utils.base import NDArray4, NDType
 
-def max_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
-    x: _npDT_4Dims[T],
-    y: _npDT_4Dims[T],
-    idx_max: _npDT_4Dims[_np.int32],
+__all__ = (
+    "max_pool_2d_bwd_nhwc_cython",
+    "max_pool_2d_fwd_nhwc_cython",
+)
+
+def max_pool_2d_fwd_nhwc_cython[T: NDType](
+    x: NDArray4[T],
+    y: NDArray4[T],
+    idx_max: NDArray4[_np.int32],
     kh: int,
     kw: int,
     ho: int,
@@ -18,7 +23,7 @@ def max_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
     hstride: int,
     vdilation: int,
     hdilation: int,
-    minval: _npDT | float,
+    minval: NDType | float,
 ) -> None:
     """
     Performs the forward pass of 2D max pooling for NHWC input.
@@ -45,10 +50,10 @@ def max_pool_2d_fwd_nhwc_cython[T: _npDT](  # noqa: E302
 
     """
 
-def max_pool_2d_bwd_nhwc_cython[T: _npDT](  # noqa: E302
-    dy: _npDT_4Dims[T],
-    idx_max: _npDT_4Dims[_np.int32],
-    dx: _npDT_4Dims[T],
+def max_pool_2d_bwd_nhwc_cython[T: NDType](
+    dy: NDArray4[T],
+    idx_max: NDArray4[_np.int32],
+    dx: NDArray4[T],
     n: int,
     h: int,
     w: int,

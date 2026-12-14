@@ -138,9 +138,7 @@ class Layerable[T: Array](Base[T]):
 
         if len(self.paths) > 0:
             if all(layer.id >= 0 for path in self.paths for layer in path):
-                props["paths"] = ", ".join(
-                    f"{path[0].id}-{path[-1].id}" if path else "Empty" for path in self.paths
-                )
+                props["paths"] = ", ".join(f"{path[0].id}-{path[-1].id}" if path else "Empty" for path in self.paths)
             else:
                 props["paths"] = str(len(self.paths))
 
@@ -211,7 +209,7 @@ class Layerable[T: Array](Base[T]):
         communication.
 
         Args:
-            gradient: If True, reduce gradients; otherwise, reduce weights.
+            mode: If reduce gradients, weights and both.
 
         """
         self._state_reduce(mode, self._state_reduce_async)
@@ -225,11 +223,11 @@ class Layerable[T: Array](Base[T]):
         been communicated and aggregated.
 
         Args:
-            gradient: If True, wait for gradients; otherwise, wait for weights.
+            mode: If wait for gradients, weights or both.
 
         """
 
-        def reducer(key) -> None:
+        def reducer(key: str) -> None:
             try:
                 self._state_reduce_wait(key)
             except KeyError:
@@ -247,7 +245,7 @@ class Layerable[T: Array](Base[T]):
         communication.
 
         Args:
-            gradient: If True, reduce gradients; otherwise, reduce weights.
+            mode: If reduce gradients, weights or both.
 
         """
         self._state_reduce(mode, self._state_reduce_sync)
@@ -275,9 +273,7 @@ class Layerable[T: Array](Base[T]):
         """Method where the values are reduced asynchronously."""
         assert key not in self.reqs_allred, f"MPI request overwritten ({key} not waited)!"
         value: np.ndarray = getattr(self, key)
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_ENCODE
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_ENCODE)
         value = self.model._layer_reduce_encode(value)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         req = self.model._layer_reduce_async(value)
@@ -288,9 +284,7 @@ class Layerable[T: Array](Base[T]):
         req = self.reqs_allred.pop(key)
         value = getattr(self, key)
         value = self.model._layer_reduce_wait(value, req)
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_DECODE
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_DECODE)
         value = self.model._layer_reduce_decode(value)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
         setattr(self, key, value)
@@ -299,9 +293,7 @@ class Layerable[T: Array](Base[T]):
         """Method where the state are reduced synchronously."""
         value: np.ndarray = getattr(self, key)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_ENCODE
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_ENCODE)
         value = self.model._layer_reduce_encode(value)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -312,9 +304,7 @@ class Layerable[T: Array](Base[T]):
         value = self.model._layer_reduce_sync(value)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_DECODE
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.LAYER_DECODE)
         value = self.model._layer_reduce_decode(value)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, PYDTNN_EVENT_FINISHED)
 
@@ -341,9 +331,7 @@ class Layerable[T: Array](Base[T]):
             children += list(path)
         return children
 
-    def update_weights(
-        self, optimizer: Optimizer[T], update: bool = True, sync: bool = True
-    ) -> None:
+    def update_weights(self, optimizer: Optimizer[T], update: bool = True, sync: bool = True) -> None:
         """
         Update layer weights using the provided optimizer.
 
@@ -352,6 +340,8 @@ class Layerable[T: Array](Base[T]):
 
         Args:
             optimizer: The optimizer instance to use for updating the layer's weights.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
 
         """
         optimizer.update(self, update)

@@ -114,9 +114,8 @@ class MaskLang(Dataset):
         self.dictionary = self.get_dictionary(self.lang)
         self.mask = self.dictionary("Mask")[0]
         self.mask = np.zeros(self.mask.vector.shape, dtype=self.dtype)
-        file = open(self.train_path, "r")
-        self.lines = file.readlines()
-        file.close()
+        with open(self.train_path, "r") as file:
+            self.lines = file.readlines()
         self.lines = [line.replace("\n", "") for line in self.lines]
 
         self.train_val_nsamples = len(self.lines)
@@ -154,9 +153,7 @@ class MaskLang(Dataset):
             self.val_nsamples = len(self.val_indices)
             self.test_nsamples = self.val_nsamples
 
-    def _actual_data_generator_normal(
-        self, part: Dataset.Part
-    ) -> Generator[tuple[np.ndarray, np.ndarray], Any]:
+    def _actual_data_generator_normal(self, part: Dataset.Part) -> Generator[tuple[np.ndarray, np.ndarray], Any]:
         """
         Generator for on-the-fly data processing.
 
@@ -169,12 +166,8 @@ class MaskLang(Dataset):
 
         for i in range(self.train_val_nsamples // batch_size):
             window = (i * batch_size + rank * batch_size, i * batch_size + (rank + 1) * batch_size)
-            src_embeddings = np.zeros(
-                (batch_size, 1, self.max_sentence, self.embedl), dtype=self.dtype
-            )
-            tgt_embeddings = np.zeros(
-                (batch_size, 1, self.max_sentence, self.embedl), dtype=self.dtype
-            )
+            src_embeddings = np.zeros((batch_size, 1, self.max_sentence, self.embedl), dtype=self.dtype)
+            tgt_embeddings = np.zeros((batch_size, 1, self.max_sentence, self.embedl), dtype=self.dtype)
             for i, doc in enumerate(self.dictionary.pipe(self.lines[window[0] : window[1]])):
                 mask = self.model.random.integers(0, len(doc))
                 for j, word in enumerate(doc):
@@ -189,9 +182,7 @@ class MaskLang(Dataset):
             y = tgt_embeddings
             yield x, y
 
-    def _actual_data_generator_preprocess(
-        self, part: Dataset.Part
-    ) -> Generator[tuple[np.ndarray, np.ndarray], Any]:
+    def _actual_data_generator_preprocess(self, part: Dataset.Part) -> Generator[tuple[np.ndarray, np.ndarray], Any]:
         """
         Generator for pre-processed data.
 

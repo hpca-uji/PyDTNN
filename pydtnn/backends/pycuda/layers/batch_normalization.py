@@ -70,14 +70,10 @@ class BatchNormalizationPycuda(BatchNormalization[TensorArray], LayerPycuda):
         self.memory_used += self.dx.nbytes
 
         self.spatial = len(self.shape) > 2
-        self.mode = cudnn.cudnnBatchNormMode[
-            "CUDNN_BATCHNORM_SPATIAL" if self.spatial else "CUDNN_BATCHNORM_PER_ACTIVATION"
-        ]
+        self.mode = cudnn.cudnnBatchNormMode["CUDNN_BATCHNORM_SPATIAL" if self.spatial else "CUDNN_BATCHNORM_PER_ACTIVATION"]
 
         self.weights_biases_mean_var_desc = cudnn.cudnnCreateTensorDescriptor()
-        cudnn.cudnnDeriveBNTensorDescriptor(
-            self.weights_biases_mean_var_desc, self.x.desc, self.mode
-        )
+        cudnn.cudnnDeriveBNTensorDescriptor(self.weights_biases_mean_var_desc, self.x.desc, self.mode)
         if self.spatial:
             self.ci, self.hi, self.wi = self.model.decode_shape(prev_shape)
         else:
@@ -157,9 +153,7 @@ class BatchNormalizationPycuda(BatchNormalization[TensorArray], LayerPycuda):
 
         self.factor = 1.0 - self.momentum
 
-        self.nparams = (
-            self.weights.size + self.biases.size + self.running_mean.size + self.running_var.size
-        )
+        self.nparams = self.weights.size + self.biases.size + self.running_mean.size + self.running_var.size
 
         self.memory_used += self.weights.nbytes
 
@@ -223,9 +217,7 @@ class BatchNormalizationPycuda(BatchNormalization[TensorArray], LayerPycuda):
         self.x: TensorArray
 
         alpha_dx, beta_dx, alpha_dgb, beta_dgb = 1.0, 0.0, 1.0, 0.0
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         # Compute dx, dgamma, dbeta
         cudnn.cudnnBatchNormalizationBackward(
             self.model.cudnn_handle,

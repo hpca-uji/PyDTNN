@@ -145,17 +145,13 @@ class MultiHeadAttentionNachoNumpy(MultiHeadAttentionNacho[np.ndarray], Abstract
         """Transposes the last two dimensions of the input."""
         return x.swapaxes(-2, -1)
 
-    def forward(
-        self, query: np.ndarray, key: np.ndarray, value: np.ndarray, mask: np.ndarray | None = None
-    ) -> np.ndarray:
+    def forward(self, query: np.ndarray, key: np.ndarray, value: np.ndarray, mask: np.ndarray | None = None) -> np.ndarray:
         """Performs the forward pass of the multi-head attention mechanism."""
         if self.model.mode == ModelMode.TRAIN:
             # TODO: Check this. (in this case, mask is not None) (I hope)
             self.mask = mask  # pyright: ignore[reportAttributeAccessIssue]
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA_FC_QKV
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA_FC_QKV)
         query = self.transformation_addheads(self.FC_q.forward(query))
         key = self.transformation_addheads(self.FC_k.forward(key))
         value = self.transformation_addheads(self.FC_v.forward(value))
@@ -191,9 +187,7 @@ class MultiHeadAttentionNachoNumpy(MultiHeadAttentionNacho[np.ndarray], Abstract
         score = self.mult_smv.forward(score, value)  # pyright: ignore[reportCallIssue]
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
 
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA_FC_O
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_MHA_FC_O)
         score = self.transformation_removeheads(score)
         score = self.FC_o.forward(score)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)
@@ -202,9 +196,7 @@ class MultiHeadAttentionNachoNumpy(MultiHeadAttentionNacho[np.ndarray], Abstract
 
     def backward(self, dy: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Performs the backward pass of the multi-head attention mechanism."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA_FC_O
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_MHA_FC_O)
         dx = self.FC_o.backward(dy)
         dx = self.transformation_addheads(dx)
         self.model.tracer.emit_event(PYDTNN_OPS_EVENT, 0)

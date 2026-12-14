@@ -493,9 +493,7 @@ def ncclReduce(
     """
 
     assert _libnccl
-    status = _libnccl.ncclReduce(
-        sendbuff, recvbuff, count, datatype.value, op.value, root, comm, stream
-    )
+    status = _libnccl.ncclReduce(sendbuff, recvbuff, count, datatype.value, op.value, root, comm, stream)
     ncclCheckStatus(status)
 
 
@@ -611,9 +609,7 @@ def ncclAllReduce(
     """
 
     assert _libnccl
-    status = _libnccl.ncclAllReduce(
-        sendbuff, recvbuff, count, datatype.value, op.value, comm, stream
-    )
+    status = _libnccl.ncclAllReduce(sendbuff, recvbuff, count, datatype.value, op.value, comm, stream)
     ncclCheckStatus(status)
 
 
@@ -674,9 +670,7 @@ def ncclReduceScatter(
     """
 
     assert _libnccl
-    status = _libnccl.ncclReduceScatter(
-        sendbuff, recvbuff, recvcount, datatype.value, op.value, comm, stream
-    )
+    status = _libnccl.ncclReduceScatter(sendbuff, recvbuff, recvcount, datatype.value, op.value, comm, stream)
     ncclCheckStatus(status)
 
 

@@ -65,13 +65,11 @@ class WarmUp(Scheduler):
 
         """
         if self.epoch_count < self.warmup_epochs:
-            self.model.optimizer.learning_rate = self.base_lr + (
-                (self.epoch_count + 1) / self.warmup_epochs
-            ) * (self.init_lr - self.base_lr)
-            self.epoch_count += 1
-            logger.info(
-                f"Setting learning rate to {self.model.optimizer.learning_rate:.8f} due warm up."
+            self.model.optimizer.learning_rate = self.base_lr + ((self.epoch_count + 1) / self.warmup_epochs) * (
+                self.init_lr - self.base_lr
             )
+            self.epoch_count += 1
+            logger.info(f"Setting learning rate to {self.model.optimizer.learning_rate:.8f} due warm up.")
 
     @classmethod
     def from_model(cls, model: Model) -> WarmUp:

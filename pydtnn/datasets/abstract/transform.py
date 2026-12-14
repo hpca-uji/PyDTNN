@@ -175,9 +175,7 @@ class Augment(Init):
 
         return wrapper
 
-    def _transform_data_generator(
-        self, part: Base.Part
-    ) -> Generator[tuple[np.ndarray, np.ndarray]]:
+    def _transform_data_generator(self, part: Base.Part) -> Generator[tuple[np.ndarray, np.ndarray]]:
         """
         Yield transformed data from the dataset partition.
 
@@ -222,9 +220,7 @@ class Augment(Init):
         np.multiply(data, scale, out=data)
         return data
 
-    def _transform_flip(
-        self, data: np.ndarray, augment_probability: float, axis: int
-    ) -> np.ndarray:
+    def _transform_flip(self, data: np.ndarray, augment_probability: float, axis: int) -> np.ndarray:
         """
         Apply random flip augmentation to images.
 
@@ -271,9 +267,7 @@ class Augment(Init):
                     f"Dataset _do_augment_horizontal_flip is not implemented for {self.model.tensor_format} format."
                 )
 
-        return self._transform_flip(
-            data=data, augment_probability=self.model.augment_horizontal_flip, axis=width_dim
-        )
+        return self._transform_flip(data=data, augment_probability=self.model.augment_horizontal_flip, axis=width_dim)
 
     def _transform_vertical_flip(self, data: np.ndarray) -> np.ndarray:
         """
@@ -302,9 +296,7 @@ class Augment(Init):
                     f"Dataset _do_augment_vertical_flip is not implemented for {self.model.tensor_format} format."
                 )
 
-        return self._transform_flip(
-            data=data, augment_probability=self.model.augment_vertical_flip, axis=height_dim
-        )
+        return self._transform_flip(data=data, augment_probability=self.model.augment_vertical_flip, axis=height_dim)
 
     def _augment_shuffle(self, x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """
@@ -365,12 +357,8 @@ class Augment(Init):
                     raise NotImplementedError(
                         f"Dataset _do_augment_mask is not implemented for {self.model.tensor_format} format."
                     )
-            data[ri, ...] = np.roll(
-                data[ri, ...], self.model.random.integers(-t[i], (h - b)), axis=1
-            )
-            data[ri, ...] = np.roll(
-                data[ri, ...], self.model.random.integers(-ll[i], (w - r)), axis=2
-            )
+            data[ri, ...] = np.roll(data[ri, ...], self.model.random.integers(-t[i], (h - b)), axis=1)
+            data[ri, ...] = np.roll(data[ri, ...], self.model.random.integers(-ll[i], (w - r)), axis=2)
         return data
 
     def _transform_rotate(self, data: np.ndarray) -> np.ndarray:
@@ -434,9 +422,7 @@ class Augment(Init):
         s = np.where(self.model.random.random(_n) <= self.model.augment_blur)[0]
 
         for n in s:
-            data[n] = gaussian_filter(
-                data[n], sigma=(0, self.model.augment_blur_size, self.model.augment_blur_size)
-            )
+            data[n] = gaussian_filter(data[n], sigma=(0, self.model.augment_blur_size, self.model.augment_blur_size))
 
         data = self.model.encode_tensor(data)
 
@@ -480,9 +466,7 @@ class Augment(Init):
 
         return new_data
 
-    def _calculate_crop(
-        self, size: tuple[int, int]
-    ) -> tuple[tuple[int, int, int, int], tuple[int, int]]:
+    def _calculate_crop(self, size: tuple[int, int]) -> tuple[tuple[int, int, int, int], tuple[int, int]]:
         """
         Calculate crop coordinates and resulting size.
 
@@ -687,9 +671,7 @@ class Augment(Init):
         data = self.model.decode_tensor(data)
         _n, _c, _h, _w = data.shape
         # NOTE: _c not included so all channels in a sample rotate by the same amount
-        persepctive: np.ndarray = (
-            self.model.random.random(_n) * self.model.augment_perspective_factor
-        )
+        persepctive: np.ndarray = self.model.random.random(_n) * self.model.augment_perspective_factor
 
         s = np.where(self.model.random.random(_n) <= self.model.augment_perspective)[0]
 
@@ -710,9 +692,7 @@ class Augment(Init):
         return data
 
     @staticmethod
-    def _perspective_coeffs(
-        src_points: np.ndarray | list, dst_points: np.ndarray | list
-    ) -> list[int]:
+    def _perspective_coeffs(src_points: np.ndarray | list, dst_points: np.ndarray | list) -> list[int]:
         """
         Calculate perspective transformation coefficients.
 

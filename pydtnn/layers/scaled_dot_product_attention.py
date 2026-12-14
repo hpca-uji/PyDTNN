@@ -31,17 +31,12 @@ class ScaledDotProductAttention[T: Array](MultiplicationBlock[T]):
         shape: ArrayShape = (),
         **kwargs: Any,
     ) -> None:
-        """
-        Implementation of a Scaled Dot-Product Attention. https://arxiv.org/pdf/1706.03762, Figure 2 (left).
+        """Implementation of a Scaled Dot-Product Attention"""
+        # https://arxiv.org/pdf/1706.03762, Figure 2 (left)
+        #    - mult_layers (tuple[list[list[Layerable[T]]], Layerable[T]]): The multiplication's input layers.
+        #        By default, they will be a "[[Identity()], [Identity()]]" for the first Multiplication and a Identity()
+        #        for the last one (that is, they will be executed without any modifications).
 
-        Parameters
-        ----------
-            - mult_layers (tuple[list[list[Layerable[T]]], Layerable[T]]): The multiplication's input layers.
-                By default, they will be a "[[Identity()], [Identity()]]" for the first Multiplication and a Identity()
-                for the last one (that is, they will be executed without any modifications).
-
-        """
-        # Creating the 1st path: Matmul, Scale, Mask (optional) and Softmax.
         first_path: list[Layerable[T]] = [
             MultiplicationBlock(paths=[*mult_layers[0]], multiple_inputs=True),
             ProductScalar(scale=scale_factor),

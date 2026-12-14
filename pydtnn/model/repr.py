@@ -47,11 +47,7 @@ class Repr[T: Array](Layers[T]):
 
         if self.memory_used > 0:
             memory = utils.convert_size_bytes(self.memory_used) if self.memory_used > 0 else ""
-            tmp_memory = (
-                f"{utils.convert_size_bytes(self.tmp_memory_used)} tmp"
-                if self.tmp_memory_used > 0
-                else ""
-            )
+            tmp_memory = f"{utils.convert_size_bytes(self.tmp_memory_used)} tmp" if self.tmp_memory_used > 0 else ""
             if memory and tmp_memory:
                 memory = f"{memory} ({tmp_memory})"
             elif tmp_memory:
@@ -60,13 +56,9 @@ class Repr[T: Array](Layers[T]):
                 props["memory"] = memory
 
         if self.loss:
-            loss_memory = (
-                utils.convert_size_bytes(self.loss.memory_used) if self.loss.memory_used > 0 else ""
-            )
+            loss_memory = utils.convert_size_bytes(self.loss.memory_used) if self.loss.memory_used > 0 else ""
             loss_tmp_memory = (
-                f"{utils.convert_size_bytes(self.loss.tmp_memory_used)} tmp"
-                if self.loss.tmp_memory_used > 0
-                else ""
+                f"{utils.convert_size_bytes(self.loss.tmp_memory_used)} tmp" if self.loss.tmp_memory_used > 0 else ""
             )
             if loss_memory and loss_tmp_memory:
                 loss_memory = f"{loss_memory} ({loss_tmp_memory})"
@@ -82,11 +74,7 @@ class Repr[T: Array](Layers[T]):
                 metrics_size += metric.memory_used
                 metrics_temp_size += metric.tmp_memory_used
             metrics_memory = utils.convert_size_bytes(metrics_size) if metrics_size > 0 else ""
-            metrics_tmp_memory = (
-                f"{utils.convert_size_bytes(metrics_temp_size)} tmp"
-                if metrics_temp_size > 0
-                else ""
-            )
+            metrics_tmp_memory = f"{utils.convert_size_bytes(metrics_temp_size)} tmp" if metrics_temp_size > 0 else ""
             if metrics_memory and metrics_tmp_memory:
                 metrics_memory = f"{metrics_memory} ({metrics_tmp_memory})"
             elif metrics_tmp_memory:
@@ -95,15 +83,9 @@ class Repr[T: Array](Layers[T]):
                 props["metrics-memory"] = metrics_memory
 
         if self.optimizer:
-            optimizer_memory = (
-                utils.convert_size_bytes(self.optimizer.memory_used)
-                if self.optimizer.memory_used > 0
-                else ""
-            )
+            optimizer_memory = utils.convert_size_bytes(self.optimizer.memory_used) if self.optimizer.memory_used > 0 else ""
             optimizer_tmp_memory = (
-                f"{utils.convert_size_bytes(self.optimizer.tmp_memory_used)} tmp"
-                if self.optimizer.tmp_memory_used > 0
-                else ""
+                f"{utils.convert_size_bytes(self.optimizer.tmp_memory_used)} tmp" if self.optimizer.tmp_memory_used > 0 else ""
             )
             if optimizer_memory and optimizer_tmp_memory:
                 optimizer_memory = f"{optimizer_memory} ({optimizer_tmp_memory})"
@@ -118,14 +100,8 @@ class Repr[T: Array](Layers[T]):
             for scheduler in self.schedulers:
                 schedulers_size += scheduler.memory_used
                 schedulers_temp_size += scheduler.tmp_memory_used
-            schedulers_memory = (
-                utils.convert_size_bytes(schedulers_size) if schedulers_size > 0 else ""
-            )
-            schedulers_tmp_memory = (
-                f"{utils.convert_size_bytes(schedulers_temp_size)} tmp"
-                if schedulers_temp_size > 0
-                else ""
-            )
+            schedulers_memory = utils.convert_size_bytes(schedulers_size) if schedulers_size > 0 else ""
+            schedulers_tmp_memory = f"{utils.convert_size_bytes(schedulers_temp_size)} tmp" if schedulers_temp_size > 0 else ""
             if schedulers_memory and schedulers_tmp_memory:
                 schedulers_memory = f"{schedulers_memory} ({schedulers_tmp_memory})"
             elif schedulers_tmp_memory:
@@ -168,9 +144,7 @@ class Repr[T: Array](Layers[T]):
         _show.append(tsep)
         _show.append("")
         for key, size in struct.items():
-            _show[-1] += (
-                f"{term.BOX_V}{term.BOLD}{key.replace('-', ' ').capitalize():^{size}s}{term.RESET}"
-            )
+            _show[-1] += f"{term.BOX_V}{term.BOLD}{key.replace('-', ' ').capitalize():^{size}s}{term.RESET}"
         _show[-1] += term.BOX_V
 
         # Show layers

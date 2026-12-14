@@ -114,14 +114,7 @@ class ConvDirectTestCase(ConvTestCase):
             logger.info("---")
             logger.info(
                 f"Maximum difference: {
-                    max(
-                        [
-                            abs(x - y)
-                            for x, y in zip(
-                                conv_direct_result.flatten(), im2row_mm_result.flatten()
-                            )
-                        ]
-                    )
+                    max([abs(x - y) for x, y in zip(conv_direct_result.flatten(), im2row_mm_result.flatten())])
                 }"
             )
             logger.info("---")

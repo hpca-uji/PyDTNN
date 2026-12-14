@@ -4,7 +4,7 @@ import logging
 import math
 from typing import TYPE_CHECKING
 
-from pydtnn.backends.numpy.layers.abstract.layer import LayerNumpy
+from pydtnn.abstract.layerable import Layerable
 from pydtnn.backends.numpy.optimizers.abstract.optimizer import OptimizerNumpy
 from pydtnn.libs import numpy as np
 from pydtnn.optimizers.adam import Adam
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
     """Numpy-based Adam optimizer implementation."""
 
-    def _model_init(self, layers: list[LayerNumpy]) -> None:
+    def _model_init(self, layers: list[Layerable[np.ndarray]]) -> None:
         """Initializes the optimizer state for the given layers."""
         super()._model_init(layers)  # pyright: ignore[reportArgumentType]
 
@@ -75,12 +75,18 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
                     # if w_ is not None:
 
                     w_shape = self.context[layer_id][f"m_{w_}"].shape  # pyright: ignore[reportAttributeAccessIssue]
-                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(
-                        w_shape, dtype=self.model.dtype
-                    )
+                    w_shape = self.context[layer_id][key] = self.model.memory.ndarray(w_shape, dtype=self.model.dtype)
 
-    def update(self, layer: LayerNumpy, update: bool = True, sync: bool = True) -> None:
-        """Performs a single optimization step for the given layer."""
+    def update(self, layer: Layerable[np.ndarray], update: bool = True, sync: bool = True) -> None:
+        """
+        Performs a single optimization step for the given layer.
+
+        Args:
+            layer (Layerable): The layer to update.
+            update (bool): Gradients where updated.
+            sync (bool): Syncronize with other clients.
+
+        """
         if not layer.grad_vars or not update:
             return
 
@@ -99,20 +105,13 @@ class AdamNumpy(Adam[np.ndarray], OptimizerNumpy):
             vt_temp_w: np.ndarray = self.context[layer.id][f"temp_w_{w_}"]  # pyright: ignore[reportAssignmentType]
             mt_temp_dw: np.ndarray = self.context[layer.id][f"temp_dw_{w_}"]  # pyright: ignore[reportAssignmentType]
 
-            if not (
-                self.are_all_zeros(w)
-                and self.are_all_zeros(dw)
-                and self.are_all_zeros(m)
-                and self.are_all_zeros(v)
-            ):
+            if not (self.are_all_zeros(w) and self.are_all_zeros(dw) and self.are_all_zeros(m) and self.are_all_zeros(v)):
                 # NOTE: The operations are unrolled in order to reduce the memory consumed by intermediate
                 #  copies of the variables during the operations.
 
                 if self.decoupled_decay:
                     # w = w - lr * decay * w = (1 - lr * decay) * w
-                    np.multiply(
-                        (1 - (self.learning_rate * self.decay)), w, dtype=self.model.dtype, out=w
-                    )
+                    np.multiply((1 - (self.learning_rate * self.decay)), w, dtype=self.model.dtype, out=w)
                 else:
                     # dw += self.decay * w
                     np.multiply(self.decay, w, dtype=self.model.dtype, out=mt_temp_dw)

@@ -46,6 +46,7 @@ class EncoderNacho[T: Array](AbstractBlockLayer[T]):
             d_ff (int): Dimension of the feed-forward network.
             heads (int): Number of attention heads.
             dropout_rate (float): Dropout probability.
+            shape (ArrayShape): Input shape.
 
         """
         super().__init__(shape)

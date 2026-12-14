@@ -92,9 +92,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
 
     def forward(self, x: TensorArray) -> TensorArray:
         """Performs the forward pass of the dropout layer."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.FORWARD_CUDNN)
         cudnn.cudnnDropoutForward(
             self.model.cudnn_handle,
             self.drop_desc,
@@ -110,9 +108,7 @@ class DropoutPycuda(Dropout[TensorArray], LayerPycuda):
 
     def backward(self, dy: TensorArray) -> TensorArray:
         """Performs the backward pass of the dropout layer."""
-        self.model.tracer.emit_event(
-            PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX
-        )
+        self.model.tracer.emit_event(PYDTNN_OPS_EVENT, self.id * PYDTNN_OPS_EVENTS + OpsEventEnum.BACKWARD_CUDNN_DX)
         # Compute dx
         cudnn.cudnnDropoutBackward(
             self.model.cudnn_handle,

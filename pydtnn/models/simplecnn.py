@@ -30,11 +30,7 @@ def simplecnn(input_shape: ArrayShape, output_shape: ArrayShape) -> Sequence[Lay
     model = list[Layerable]()
     _ = model.append
 
-    _(
-        Conv2D(
-            nfilters=4, filter_shape=(3, 3), padding=1, stride=1, activation=Relu, shape=input_shape
-        )
-    )
+    _(Conv2D(nfilters=4, filter_shape=(3, 3), padding=1, stride=1, activation=Relu, shape=input_shape))
     _(Conv2D(nfilters=8, filter_shape=(3, 3), padding=1, stride=1, activation=Relu))
     _(MaxPool2D(pool_shape=(2, 2), stride=2))
     _(Flatten())

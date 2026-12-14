@@ -95,9 +95,7 @@ logger = logging.getLogger(__name__)
 
 
 # Load library:
-_libcudnn = load_library(
-    "cudnn", ver="9.24.0.43,9.20.0.48", src="nvidia-cudnn-cu13,nvidia-cudnn-cu12"
-)
+_libcudnn = load_library("cudnn", ver="9.24.0.43,9.20.0.48", src="nvidia-cudnn-cu13,nvidia-cudnn-cu12")
 
 
 # cuDNN error
@@ -320,9 +318,7 @@ cudnnConvolutionFwdAlgo = {
     "CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_GEMM": 0,  # This algorithm expresses the convolution
     # as a matrix product without actually explicitly forming the matrix
     # that holds the input tensor data.
-    "CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM": (
-        1
-    ),  # This algorithm expresses the convolution
+    "CUDNN_CONVOLUTION_FWD_ALGO_IMPLICIT_PRECOMP_GEMM": (1),  # This algorithm expresses the convolution
     # as a matrix product without actually explicitly forming the matrix
     # that holds the input tensor data, but still needs some memory
     # workspace to precompute some indices in order to facilitate the
@@ -672,9 +668,7 @@ _libcudnn.cudnnSetTensor4dDescriptor.argtypes = [
 ]
 
 
-def cudnnSetTensor4dDescriptor(
-    tensor_desc: int, tensor_format: int, data_type: int, n: int, c: int, h: int, w: int
-) -> None:
+def cudnnSetTensor4dDescriptor(tensor_desc: int, tensor_format: int, data_type: int, n: int, c: int, h: int, w: int) -> None:
     """
     Initialize a previously created Tensor 4D object.
 
@@ -767,9 +761,7 @@ def cudnnSetTensor4dDescriptorEx(
     """
 
     assert _libcudnn
-    status = _libcudnn.cudnnSetTensor4dDescriptorEx(
-        tensor_desc, data_type, n, c, h, w, n_stride, c_stride, h_stride, w_stride
-    )
+    status = _libcudnn.cudnnSetTensor4dDescriptorEx(tensor_desc, data_type, n, c, h, w, n_stride, c_stride, h_stride, w_stride)
     cudnnCheckStatus(status)
 
 
@@ -946,9 +938,7 @@ def cudnnTransformTensor(
         beta_ref = ctypes.byref(ctypes.c_float(beta))
 
     assert _libcudnn
-    status = _libcudnn.cudnnTransformTensor(
-        handle, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data
-    )
+    status = _libcudnn.cudnnTransformTensor(handle, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data)
     cudnnCheckStatus(status)
 
 
@@ -1011,9 +1001,7 @@ def cudnnAddTensor(
         beta_ref = ctypes.byref(ctypes.c_float(beta))
 
     assert _libcudnn
-    status = _libcudnn.cudnnAddTensor(
-        handle, alpha_ref, bias_desc, bias_data, beta_ref, src_dest_desc, src_dest_data
-    )
+    status = _libcudnn.cudnnAddTensor(handle, alpha_ref, bias_desc, bias_data, beta_ref, src_dest_desc, src_dest_data)
     cudnnCheckStatus(status)
 
 
@@ -1135,9 +1123,7 @@ _libcudnn.cudnnSetFilter4dDescriptor.argtypes = [
 ]
 
 
-def cudnnSetFilter4dDescriptor(
-    w_desc: int, data_type: int, tensor_format: int, k: int, c: int, h: int, w: int
-) -> None:
+def cudnnSetFilter4dDescriptor(w_desc: int, data_type: int, tensor_format: int, k: int, c: int, h: int, w: int) -> None:
     """
     Initialize a filter descriptor.
 
@@ -1431,9 +1417,7 @@ _libcudnn.cudnnGetConvolution2dForwardOutputDim.argtypes = [
 ]
 
 
-def cudnnGetConvolution2dForwardOutputDim(
-    conv_desc: int, input_tensor_desc: int, w_desc: int
-) -> tuple[int, int, int, int]:
+def cudnnGetConvolution2dForwardOutputDim(conv_desc: int, input_tensor_desc: int, w_desc: int) -> tuple[int, int, int, int]:
     """
     Return the dimensions of the output tensor given a convolution descriptor.
 
@@ -1959,9 +1943,7 @@ def cudnnConvolutionBackwardBias(
         beta_ref = ctypes.byref(ctypes.c_float(beta))
 
     assert _libcudnn
-    status = _libcudnn.cudnnConvolutionBackwardBias(
-        handle, alpha_ref, dy_desc, dy_data, beta_ref, db_desc, db_data
-    )
+    status = _libcudnn.cudnnConvolutionBackwardBias(handle, alpha_ref, dy_desc, dy_data, beta_ref, db_desc, db_data)
     cudnnCheckStatus(status)
 
 
@@ -2588,9 +2570,7 @@ def cudnnSoftmaxForward(
         beta_ref = ctypes.byref(ctypes.c_float(beta))
 
     assert _libcudnn
-    status = _libcudnn.cudnnSoftmaxForward(
-        handle, algorithm, mode, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data
-    )
+    status = _libcudnn.cudnnSoftmaxForward(handle, algorithm, mode, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data)
     cudnnCheckStatus(status)
 
 
@@ -2749,9 +2729,7 @@ def cudnnSetDropoutDescriptor(
 
     """
     assert _libcudnn
-    status = _libcudnn.cudnnSetDropoutDescriptor(
-        drop_desc, handle, dropout, states, state_size_in_bytes, seed
-    )
+    status = _libcudnn.cudnnSetDropoutDescriptor(drop_desc, handle, dropout, states, state_size_in_bytes, seed)
     cudnnCheckStatus(status)
 
 
@@ -3118,9 +3096,7 @@ _libcudnn.cudnnGetPooling2dForwardOutputDim.argtypes = [
 ]
 
 
-def cudnnGetPooling2dForwardOutputDim(
-    pooling_desc: int, input_desc: int
-) -> tuple[int, int, int, int]:
+def cudnnGetPooling2dForwardOutputDim(pooling_desc: int, input_desc: int) -> tuple[int, int, int, int]:
     """
     This function provides the output dimensions of a tensor after 2d pooling has been applied.
 
@@ -3223,9 +3199,7 @@ def cudnnPoolingForward(
         beta_ref = ctypes.byref(ctypes.c_float(beta))
 
     assert _libcudnn
-    status = _libcudnn.cudnnPoolingForward(
-        handle, pooling_desc, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data
-    )
+    status = _libcudnn.cudnnPoolingForward(handle, pooling_desc, alpha_ref, x_desc, x_data, beta_ref, y_desc, y_data)
     cudnnCheckStatus(status)
 
 

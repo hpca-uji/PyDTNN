@@ -113,9 +113,7 @@ class Eval[T: Array](Sync[T]):
 
         return ", ".join(string)
 
-    def _evaluate_batch(
-        self, x_batch: np.ndarray, y_batch: np.ndarray, sync_model: bool = True
-    ) -> np.ndarray:
+    def _evaluate_batch(self, x_batch: np.ndarray, y_batch: np.ndarray, sync_model: bool = True) -> np.ndarray:
         """
         Performs a forward pass and metric computation for a single batch.
 
@@ -147,9 +145,7 @@ class Eval[T: Array](Sync[T]):
             loss, _ = self.loss.compute(x, y_targ)
         else:
             if y_targ.shape[0] != x.shape[0]:
-                raise ValueError(
-                    f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value."
-                )
+                raise ValueError(f"y_targ.shape[0] ({y_targ.shape[0]}) and x.shape[0] ({x.shape[0]}) must have the same value.")
             loss, _ = 0.0, y_targ
 
         metrics = None
@@ -225,9 +221,7 @@ class Eval[T: Array](Sync[T]):
                 y_batch = y_batch[:0]
             local_batch_size = x_batch.shape[0]
 
-            sync_model = (self.model_sync_freq <= 0) or (
-                self._model_sync_count % self.model_sync_freq == 0
-            )
+            sync_model = (self.model_sync_freq <= 0) or (self._model_sync_count % self.model_sync_freq == 0)
 
             if sync_model:
                 sync_epoch = True
@@ -237,11 +231,7 @@ class Eval[T: Array](Sync[T]):
             if i_batch < batches_min:
                 rank_mask = [1] * self.comm_size
             else:
-                rank_mask = (
-                    self.comm.allgather(min(1, local_batch_size))
-                    if self.comm
-                    else [min(1, local_batch_size)]
-                )
+                rank_mask = self.comm.allgather(min(1, local_batch_size)) if self.comm else [min(1, local_batch_size)]
             rank_avail = sum(rank_mask)
 
             if rank_avail <= 0:
@@ -307,19 +297,11 @@ class Eval[T: Array](Sync[T]):
         self._ensure_runnable()
 
         self.comm_nsamples = tuple(
-            zip(
-                *(
-                    self.comm.allgather(self.dataset._local_nsamples)
-                    if self.comm
-                    else [self.dataset._local_nsamples]
-                )
-            )
+            zip(*(self.comm.allgather(self.dataset._local_nsamples) if self.comm else [self.dataset._local_nsamples]))
         )
 
         test_batch_generator = self.dataset.get_test_generator()
-        test_batches_min: float = min(self.comm_nsamples[Dataset.Part.TEST]) / (
-            self.batch_size * self.nprocs
-        )
+        test_batches_min: float = min(self.comm_nsamples[Dataset.Part.TEST]) / (self.batch_size * self.nprocs)
 
         # Synchronize model
         if self.initial_model_sync:
@@ -333,9 +315,7 @@ class Eval[T: Array](Sync[T]):
         test_local_loss = np.zeros(len(self.metric_funcs) + 2, np.object_)
         test_global_loss = np.zeros(len(self.metric_funcs) + 2, np.object_)
 
-        pbar = self._create_progress_bar(
-            total=sum(self.comm_nsamples[Dataset.Part.TEST]), desc="Testing"
-        )
+        pbar = self._create_progress_bar(total=sum(self.comm_nsamples[Dataset.Part.TEST]), desc="Testing")
 
         test_sync_epoch, delta = self._evaluate_round(
             pbar=pbar,

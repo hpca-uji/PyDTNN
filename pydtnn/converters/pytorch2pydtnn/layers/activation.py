@@ -1,4 +1,4 @@
-"""This module provides converters to translate PyTorch activation layers to their PyDTNN equivalents."""
+"""Provides converters to translate PyTorch activation layers to their PyDTNN equivalents."""
 
 from typing import Any
 

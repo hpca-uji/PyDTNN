@@ -50,30 +50,14 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
         o_weights_shape = (self.heads * self.d_k, self.embedl)
         o_biases_shape = (1, self.embedl)
 
-        self.q_weights_cpu = self.weights_initializer(
-            weights_shape, self.model.param_dtype, self.model.random
-        )
-        self.k_weights_cpu = self.weights_initializer(
-            weights_shape, self.model.param_dtype, self.model.random
-        )
-        self.v_weights_cpu = self.weights_initializer(
-            weights_shape, self.model.param_dtype, self.model.random
-        )
-        self.q_biases_cpu = self.biases_initializer(
-            biases_shape, self.model.param_dtype, self.model.random
-        )
-        self.k_biases_cpu = self.biases_initializer(
-            biases_shape, self.model.param_dtype, self.model.random
-        )
-        self.v_biases_cpu = self.biases_initializer(
-            biases_shape, self.model.param_dtype, self.model.random
-        )
-        self.o_weights_cpu = self.weights_initializer(
-            o_weights_shape, self.model.param_dtype, self.model.random
-        )
-        self.o_biases_cpu = self.biases_initializer(
-            o_biases_shape, self.model.param_dtype, self.model.random
-        )
+        self.q_weights_cpu = self.weights_initializer(weights_shape, self.model.param_dtype, self.model.random)
+        self.k_weights_cpu = self.weights_initializer(weights_shape, self.model.param_dtype, self.model.random)
+        self.v_weights_cpu = self.weights_initializer(weights_shape, self.model.param_dtype, self.model.random)
+        self.q_biases_cpu = self.biases_initializer(biases_shape, self.model.param_dtype, self.model.random)
+        self.k_biases_cpu = self.biases_initializer(biases_shape, self.model.param_dtype, self.model.random)
+        self.v_biases_cpu = self.biases_initializer(biases_shape, self.model.param_dtype, self.model.random)
+        self.o_weights_cpu = self.weights_initializer(o_weights_shape, self.model.param_dtype, self.model.random)
+        self.o_biases_cpu = self.biases_initializer(o_biases_shape, self.model.param_dtype, self.model.random)
         self.nparams = 0
         _weights = [
             self.q_weights_cpu,
@@ -138,14 +122,12 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
         )
 
         # GPU Memory Allocation
-        self.weights_size, self.workspace_size, self.reserve_backward_size = (
-            cudnn.cudnnGetMultiHeadAttnBuffers(self.model.cudnn_handle, self.attn_desc)
+        self.weights_size, self.workspace_size, self.reserve_backward_size = cudnn.cudnnGetMultiHeadAttnBuffers(
+            self.model.cudnn_handle, self.attn_desc
         )
         self.model.backend._ensure_memory_pool(self.workspace_size)
         weights_size = self.weights_size // np.dtype(self.model.dtype).itemsize
-        reserve_backward_size = (
-            self.reserve_backward_size // np.dtype(self.model.dtype).itemsize + 1
-        )
+        reserve_backward_size = self.reserve_backward_size // np.dtype(self.model.dtype).itemsize + 1
         self.weights = TensorArray.zeros(
             (weights_size,),
             self.model.dtype,
@@ -230,12 +212,8 @@ class MultiHeadAttentionPycuda(MultiHeadAttentionNacho[TensorArray], LayerPycuda
         self.memory_used += self.dvalue.nbytes
 
         self.current_index = -1  # Training
-        self.low_window_index = np.full(
-            shape=(self.batch, self.beam, self.seq), fill_value=0, dtype=np.int32
-        )
-        self.high_window_index = np.full(
-            shape=(self.batch, self.beam, self.seq), fill_value=self.seq, dtype=np.int32
-        )
+        self.low_window_index = np.full(shape=(self.batch, self.beam, self.seq), fill_value=0, dtype=np.int32)
+        self.high_window_index = np.full(shape=(self.batch, self.beam, self.seq), fill_value=self.seq, dtype=np.int32)
         # self.dev_seq_lengths_QO = np.full(shape=(self.batch*self.beam), fill_value=self.seq, dtype=np.int32)
         self.dev_seq_lengths_qo = TensorArray.asarray(
             self.y.seq_length_array,

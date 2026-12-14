@@ -32,9 +32,7 @@ class EncoderPycuda(EncoderNacho[TensorArray], AbstractBlockLayerPycuda):
         )
         # self.dropout_1 = Dropout(rate=self.dropout_rate)
         self.layernormalization_1 = LayerNormalization(axis=(3,))
-        self.feedforward = FeedForwardNacho(
-            shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate
-        )
+        self.feedforward = FeedForwardNacho(shape=(self.embedl,), d_ff=self.d_ff, dropout_rate=self.dropout_rate)
         self.dropout_2 = Dropout(rate=self.dropout_rate)
         self.layernormalization_2 = LayerNormalization(axis=(3,))
         self.paths = [
@@ -57,7 +55,7 @@ class EncoderPycuda(EncoderNacho[TensorArray], AbstractBlockLayerPycuda):
         self.y = self.x
         if type(x) is tuple:
             x_enc, mask_enc = x
-            x_enc_shape, mask_enc_shape = prev_shape  # noqa: F841
+            x_enc_shape, mask_enc_shape = prev_shape
         else:
             x_enc = self.x
             x_enc_shape = prev_shape
@@ -71,24 +69,18 @@ class EncoderPycuda(EncoderNacho[TensorArray], AbstractBlockLayerPycuda):
         for layer in self.children:
             layer._init_backend_with_model(self.model)
 
-        self.multiheadattention._model_init(
-            prev_shape=prev_shape, x=(x_enc, x_enc, x_enc, mask_enc)
-        )
+        self.multiheadattention._model_init(prev_shape=prev_shape, x=(x_enc, x_enc, x_enc, mask_enc))
         # self.dropout_1.initialize(prev_shape=self.multiheadattention.shape, x=self.multiheadattention.y)
         self.layernormalization_1._model_init(prev_shape=self.shape, x=self.multiheadattention.y)
 
         self.layernormalization_1_y_flatten = self.flatten(self.layernormalization_1.y)
 
-        self.feedforward._model_init(
-            prev_shape=self.layernormalization_1.shape, x=self.layernormalization_1_y_flatten
-        )
+        self.feedforward._model_init(prev_shape=self.layernormalization_1.shape, x=self.layernormalization_1_y_flatten)
 
         self.feedforward_y_unflatten = self.unflatten(self.feedforward.y)
         self.feedforward_dx_unflatten = self.unflatten(self.feedforward.dx)
 
-        self.dropout_2._model_init(
-            prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten
-        )
+        self.dropout_2._model_init(prev_shape=self.feedforward.shape, x=self.feedforward_y_unflatten)
         self.dropout_2_dx_flatten = self.flatten(self.dropout_2.dx)
 
         self.layernormalization_2._model_init(prev_shape=self.dropout_2.shape, x=self.dropout_2.y)
@@ -96,12 +88,8 @@ class EncoderPycuda(EncoderNacho[TensorArray], AbstractBlockLayerPycuda):
         self.y = self.layernormalization_2.y
         self.dx = self.multiheadattention.dquery
 
-        self.flatten(
-            self.feedforward.y
-        )  # FeedForward uses shape while LayerNormalization and Dropout dont
-        self.flatten(
-            self.feedforward.dx
-        )  # FeedForward uses shape while LayerNormalization and Dropout dont
+        self.flatten(self.feedforward.y)  # FeedForward uses shape while LayerNormalization and Dropout dont
+        self.flatten(self.feedforward.dx)  # FeedForward uses shape while LayerNormalization and Dropout dont
 
         for layer in self.children:
             self.fwd_time += layer.fwd_time

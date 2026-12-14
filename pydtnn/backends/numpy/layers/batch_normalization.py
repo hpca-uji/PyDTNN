@@ -53,16 +53,10 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
 
         self.weights = np.asarray(self.weights_initializer(shape_, self.model.dtype), order="C")
         self.biases = np.asarray(self.biases_initializer(shape_, self.model.dtype), order="C")
-        self.running_mean = np.asarray(
-            self.running_mean_initializer(shape_, self.model.dtype), order="C"
-        )
-        self.running_var = np.asarray(
-            self.running_var_initializer(shape_, self.model.dtype), order="C"
-        )
+        self.running_mean = np.asarray(self.running_mean_initializer(shape_, self.model.dtype), order="C")
+        self.running_var = np.asarray(self.running_var_initializer(shape_, self.model.dtype), order="C")
 
-        self.nparams = (
-            self.weights.size + self.biases.size + self.running_mean.size + self.running_var.size
-        )
+        self.nparams = self.weights.size + self.biases.size + self.running_mean.size + self.running_var.size
 
         # NOTE: These attributes only store data, their value before the operation
         # doesn't matter; they're initalized due avoid warnings in
@@ -79,8 +73,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
         self.memory_used += self.std.nbytes
 
         self.tmp_memory_used += (
-            int(math.prod(self._mean_inv_shape) + math.prod(self._var_inv_shape))
-            * self.model.dtype.itemsize
+            int(math.prod(self._mean_inv_shape) + math.prod(self._var_inv_shape)) * self.model.dtype.itemsize
         )
 
         # self.dx: np.ndarray = np.zeros(shape=vars_shape, dtype=self.model.dtype)
@@ -94,11 +87,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
         self._var_shape = (self.ci,)
         self.dy_xn_shape = vars_shape
         self.tmp_memory_used += (
-            int(
-                math.prod(self._mean_shape)
-                + math.prod(self._var_shape)
-                + math.prod(self.dy_xn_shape)
-            )
+            int(math.prod(self._mean_shape) + math.prod(self._var_shape) + math.prod(self.dy_xn_shape))
             * self.model.dtype.itemsize
         )
 
@@ -114,9 +103,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
             self._var = self.model.memory.ndarray(self._var_shape, dtype=self.model.dtype)
             self.dy_xn = self.model.memory.ndarray(self.dy_xn_shape, dtype=self.model.dtype)
 
-    def _training_fwd(
-        self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray
-    ) -> None:
+    def _training_fwd(self, x: np.ndarray, _mean: np.ndarray, _var: np.ndarray, y: np.ndarray) -> None:
         """Performs the forward pass during training."""
         # y = ((x - mean(x)) / sqrt(var(x) + epsilon)) * gamma + beta
         np.subtract(x, _mean, out=self.xn, dtype=self.model.dtype)
@@ -154,9 +141,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
         # else: x = x (no reshape needed)
 
         y: np.ndarray = np.asarray(self.y_dx[: x.shape[0], :], dtype=self.model.dtype, order="C")
-        self.xn: np.ndarray = np.asarray(
-            self._xn[: x.shape[0], :], dtype=self.model.dtype, order="C"
-        )
+        self.xn: np.ndarray = np.asarray(self._xn[: x.shape[0], :], dtype=self.model.dtype, order="C")
 
         if self.model.mode is ModelMode.EVALUATE:
             _mean = self.running_mean
@@ -168,9 +153,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
 
             inv_momentum = 1.0 - self.momentum
             # self.running_mean = self.momentum * self.running_mean + inv_momentum * _mean
-            np.multiply(
-                self.momentum, self.running_mean, out=self.running_mean, dtype=self.model.dtype
-            )
+            np.multiply(self.momentum, self.running_mean, out=self.running_mean, dtype=self.model.dtype)
             np.multiply(inv_momentum, _mean, out=self._mean_inv, dtype=self.model.dtype)
             np.add(self.running_mean, self._mean_inv, out=self.running_mean, dtype=self.model.dtype)
             self.running_mean = np.asarray(self.running_mean, dtype=self.model.dtype, order="C")
@@ -180,9 +163,7 @@ class BatchNormalizationNumpy(BatchNormalization[np.ndarray], LayerNumpy):
             np.var(x, axis=0, dtype=self.model.dtype, ddof=1, out=_var)
 
             # self.running_var = self.momentum * self.running_var + inv_momentum * _var
-            np.multiply(
-                self.momentum, self.running_var, out=self.running_var, dtype=self.model.dtype
-            )
+            np.multiply(self.momentum, self.running_var, out=self.running_var, dtype=self.model.dtype)
             np.multiply(inv_momentum, _var, out=self._var_inv, dtype=self.model.dtype)
             np.add(self.running_var, self._var_inv, out=self.running_var, dtype=self.model.dtype)
             self.running_var = np.asarray(self.running_var, dtype=self.model.dtype, order="C")

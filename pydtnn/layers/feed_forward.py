@@ -30,7 +30,7 @@ class FeedForward[T: Array](AbstractBlockLayer[T]):
 
         Args:
             shape (ArrayShape): The input shape of the layer.
-            d_ff (int): The dimensionality of the hidden feed-forward layer.
+            dim_hidden_layers (int): The dimensionality of the hidden feed-forward layer.
 
         """
         self.dim_hidden_layers = dim_hidden_layers

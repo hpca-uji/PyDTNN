@@ -87,9 +87,7 @@ class SparseFlatArray[S: tuple, I: np.dtype, V: np.dtype]:  # pyright: ignore[re
         ary.values = copy.deepcopy(self.values, memo)
         return ary
 
-    def __array__(
-        self, dtype: np.dtype | None = None, *, copy: bool | None = None
-    ) -> np.ndarray[S, V]:
+    def __array__(self, dtype: np.dtype | None = None, *, copy: bool | None = None) -> np.ndarray[S, V]:
         """Converts TensorArray to a NumPy array."""
         if copy is False:
             raise ValueError("Must copy array")
