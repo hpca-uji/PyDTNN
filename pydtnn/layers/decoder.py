@@ -28,7 +28,7 @@ class Decoder[T: Array](AbstractBlockLayer[T]):
         dim_feed_forward: int = 256,
         heads: int = 10,
         mask: T | None = None,
-        shape: ArrayShape = ()
+        shape: ArrayShape = (),
     ) -> None:
         """Initializes the Encoder layer with specified hyperparameters"""
         self.encoder_y: T = encoder_y
@@ -49,13 +49,9 @@ class Decoder[T: Array](AbstractBlockLayer[T]):
         path: list[list[Layerable[T]]] = [
             [
                 # Masked multi-head attention block
-                AdditionBlock([
-                    [MultiHeadAttention(scale_factor=scale_factor,
-                                        with_masked_layer=True,
-                                        heads=self.heads,
-                                        mask=mask)],
-                    []
-                ]),
+                AdditionBlock(
+                    [[MultiHeadAttention(scale_factor=scale_factor, with_masked_layer=True, heads=self.heads, mask=mask)], []]
+                ),
                 LayerNormalization(),
             ],
             [

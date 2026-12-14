@@ -95,7 +95,6 @@ class EncoderDecoderNumpy(EncoderDecoder[np.ndarray], AbstractBlockLayerNumpy):
                 #  - i: 1ª salida de "enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])"
                 #  - j: 1ª salida de "enumerate(doc)", siendo "doc" la 2ª salida del enumerate de arriba.
 
-
                 x, x_mask, y, y_mask = x
             except Exception as e:  # noqa: BLE001
                 # print(e)

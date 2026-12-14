@@ -190,14 +190,14 @@ class IWSLT(Dataset):
             src_mask = np.zeros((batch_size, 1, self.max_sentence), dtype=bool)
             tgt_mask = np.zeros((batch_size, self.max_sentence, self.max_sentence), dtype=bool)
             # NOTE: pipe has "batch_size" parameter.
-            for i, doc in enumerate(self.dictionary1.pipe(lines1[window[0]: window[1]])):
+            for i, doc in enumerate(self.dictionary1.pipe(lines1[window[0] : window[1]])):
                 for j, word in enumerate(doc):
                     src_embeddings[i, j] = word.vector
                     src_mask[i, 0, j] = 1
             for i, doc in enumerate(self.dictionary2.pipe(lines2[window[0] : window[1]])):
                 for j, word in enumerate(doc):
                     tgt_embeddings[i, j] = word.vector
-                    tgt_mask[i, j, 0: j + 1] = [1] * (j + 1)
+                    tgt_mask[i, j, 0 : j + 1] = [1] * (j + 1)
             # NOTE: x = [x_enc, mask_enc, x_decoder, mask_decoder]
             x = [src_embeddings[0], src_mask[0], tgt_embeddings[0], tgt_mask[0]]
             y = tgt_embeddings[0]

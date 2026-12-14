@@ -215,7 +215,7 @@ class Train[T: Array](Eval[T]):
                 sched.on_epoch_begin()
 
             # --- TRAIN ---
-            fmt = f"%%0{len(str(self.num_epochs))}d"
+            fmt = f"%0{len(str(self.num_epochs))}d"
             epoch_string = f"Training   ({fmt}/{fmt})"
             pbar = self._create_progress_bar(
                 total=sum(self.comm_nsamples[Dataset.Part.TRAIN]),
@@ -247,7 +247,7 @@ class Train[T: Array](Eval[T]):
             )
 
             # --- VAL ---
-            fmt = f"%%0{len(str(self.num_epochs))}d"
+            fmt = f"%0{len(str(self.num_epochs))}d"
             epoch_string = f"Validating ({fmt}/{fmt})"
             pbar = self._create_progress_bar(
                 total=sum(self.comm_nsamples[Dataset.Part.VAL]),

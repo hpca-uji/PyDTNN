@@ -112,8 +112,6 @@ class Base[T: Array]:
     pycuda_stream: Stream
     tmp_memory_used: int
     tracer: Tracer
-    use_gpudirect: bool
-    use_memory_pool: bool
     dataset: Dataset
     profiler: cProfile.Profile
 
@@ -233,6 +231,7 @@ class Base[T: Array]:
     model_checkpoint_minimize: bool = False
     parallel_data: bool = False
     parallel_pipeline: bool = False
+    use_gpudirect: bool = False
     use_blocking_mpi: bool = True
     use_mpi_buffers: bool = None  # pyright: ignore[reportAssignmentType]
     use_mpi_cuda: bool = False

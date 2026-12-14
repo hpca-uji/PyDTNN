@@ -40,9 +40,7 @@ class Transformer[T: Array](AbstractBlockLayer[T]):
         self.scale_factor = self.dim_keys ** (1 / 2)
 
         self.encoder = Encoder(scale_factor=self.scale_factor)
-        self.decoder = Decoder(scale_factor=self.scale_factor,
-                               encoder_y=self.encoder.y,
-                               mask=None)
+        self.decoder = Decoder(scale_factor=self.scale_factor, encoder_y=self.encoder.y, mask=None)
 
         # NOTE: Nacho ponía como primera entrada del decoder la salida esperada en la primera iteración.
 

@@ -33,12 +33,14 @@ class MultiHeadAttention[T: Array](AbstractBlockLayer[T]):
         paths = list[list[Layerable[T]]]()
         for _ in range(self.heads):
             paths.append(
-                [ScaledDotProductAttention(
-                    scale_factor=scale_factor,
-                    with_masked_layer=with_masked_layer,
-                    mult_layers=([[FC(), FC()]], FC()),
-                    mask=mask
-                )]
+                [
+                    ScaledDotProductAttention(
+                        scale_factor=scale_factor,
+                        with_masked_layer=with_masked_layer,
+                        mult_layers=([[FC(), FC()]], FC()),
+                        mask=mask,
+                    )
+                ]
             )
         multi_head_attention_paths.append(ConcatenationBlock[T](paths, multiple_inputs=True))
         multi_head_attention_paths.append(FC())

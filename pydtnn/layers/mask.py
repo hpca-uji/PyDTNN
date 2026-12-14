@@ -33,8 +33,4 @@ class MaskLayer[T: Array](Layerable[T]):
         else:
             for j in range(self.heads):
                 x[:, j] = x[:, j] * mask[:]
-<<<<<<< HEAD
         return x
-=======
-        return x
->>>>>>> 0015b6fa (ruff)
