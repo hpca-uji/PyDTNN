@@ -12,7 +12,6 @@ from typing import Any
 
 import numpy as np
 
-from pydtnn.libs import cudart as cuda
 from pydtnn.utils.libs import load_library
 
 __all__ = (
@@ -332,6 +331,28 @@ class _types:
 
     handle = ctypes.c_void_p
     stream = ctypes.c_void_p
+
+
+class cuFloatComplex(ctypes.Structure):
+    """CUDA cuFloatComplex structure."""
+
+    _fields_ = [("x", ctypes.c_float), ("y", ctypes.c_float)]
+
+    @property
+    def value(self) -> complex:
+        """Return the complex representation of the structure."""
+        return complex(self.x, self.y)
+
+
+class cuDoubleComplex(ctypes.Structure):
+    """CUDA cuDoubleComplex structure."""
+
+    _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double)]
+
+    @property
+    def value(self) -> complex:
+        """Return the complex representation of the structure."""
+        return complex(self.x, self.y)
 
 
 def cublasCheckStatus(status: int) -> None:
@@ -1278,7 +1299,7 @@ def cublasCaxpy(
     status = _libcublas.cublasCaxpy_v2(
         handle,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -1322,7 +1343,7 @@ def cublasZaxpy(
     status = _libcublas.cublasZaxpy_v2(
         handle,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -1611,7 +1632,7 @@ _libcublas.cublasCdotu_v2.argtypes = [
 
 def cublasCdotu(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex64:
     """Computes the dot product of two vectors (single precision complex, non-conjugate)."""
-    result = cuda.cuFloatComplex()
+    result = cuFloatComplex()
     assert _libcublas
     status = _libcublas.cublasCdotu_v2(handle, n, x, incx, y, incy, ctypes.byref(result))
     cublasCheckStatus(status)
@@ -1641,7 +1662,7 @@ _libcublas.cublasCdotc_v2.argtypes = [
 
 def cublasCdotc(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex64:
     """Computes the dot product of two vectors (single precision complex, conjugate)."""
-    result = cuda.cuFloatComplex()
+    result = cuFloatComplex()
     assert _libcublas
     status = _libcublas.cublasCdotc_v2(handle, n, x, incx, y, incy, ctypes.byref(result))
     cublasCheckStatus(status)
@@ -1671,7 +1692,7 @@ _libcublas.cublasZdotu_v2.argtypes = [
 
 def cublasZdotu(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex128:
     """Computes the dot product of two vectors (double precision complex, non-conjugate)."""
-    result = cuda.cuDoubleComplex()
+    result = cuDoubleComplex()
     assert _libcublas
     status = _libcublas.cublasZdotu_v2(handle, n, x, incx, y, incy, ctypes.byref(result))
     cublasCheckStatus(status)
@@ -1701,7 +1722,7 @@ _libcublas.cublasZdotc_v2.argtypes = [
 
 def cublasZdotc(handle: int, n: int, x: ctypes.c_void_p, incx: int, y: ctypes.c_void_p, incy: int) -> np.complex128:
     """Computes the dot product of two vectors (double precision complex, conjugate)."""
-    result = cuda.cuDoubleComplex()
+    result = cuDoubleComplex()
     assert _libcublas
     status = _libcublas.cublasZdotc_v2(handle, n, x, incx, y, incy, ctypes.byref(result))
     cublasCheckStatus(status)
@@ -2050,7 +2071,7 @@ def cublasCrot(
         y,
         incy,
         ctypes.byref(ctypes.c_float(c)),  # pyright: ignore[reportArgumentType]
-        ctypes.byref(cuda.cuFloatComplex(s.real, s.imag)),
+        ctypes.byref(cuFloatComplex(s.real, s.imag)),
     )
     cublasCheckStatus(status)
 
@@ -2148,7 +2169,7 @@ def cublasZrot(
         y,
         incy,
         ctypes.byref(ctypes.c_double(c)),
-        ctypes.byref(cuda.cuDoubleComplex(s.real, s.imag)),
+        ctypes.byref(cuDoubleComplex(s.real, s.imag)),
     )
     cublasCheckStatus(status)
 
@@ -2340,10 +2361,10 @@ _libcublas.cublasCrotg_v2.argtypes = [
 
 def cublasCrotg(handle: int, a: np.complex64, b: np.complex64) -> tuple[np.complex64, np.float32, np.complex64]:
     """Constructs a Givens rotation matrix (single precision complex)."""
-    _a = cuda.cuFloatComplex(a.real, a.imag)
-    _b = cuda.cuFloatComplex(b.real, b.imag)
+    _a = cuFloatComplex(a.real, a.imag)
+    _b = cuFloatComplex(b.real, b.imag)
     _c = ctypes.c_float()
-    _s = cuda.cuFloatComplex()
+    _s = cuFloatComplex()
     assert _libcublas
     status = _libcublas.cublasCrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
@@ -2373,10 +2394,10 @@ _libcublas.cublasZrotg_v2.argtypes = [
 
 def cublasZrotg(handle: int, a: np.complex128, b: np.complex128) -> tuple[np.complex128, np.float64, np.complex128]:
     """Constructs a Givens rotation matrix (double precision complex)."""
-    _a = cuda.cuDoubleComplex(a.real, a.imag)
-    _b = cuda.cuDoubleComplex(b.real, b.imag)
+    _a = cuDoubleComplex(a.real, a.imag)
+    _b = cuDoubleComplex(b.real, b.imag)
     _c = ctypes.c_double()
-    _s = cuda.cuDoubleComplex()
+    _s = cuDoubleComplex()
     assert _libcublas
     status = _libcublas.cublasZrotg_v2(handle, ctypes.byref(_a), ctypes.byref(_b), ctypes.byref(_c), ctypes.byref(_s))
     cublasCheckStatus(status)
@@ -2719,7 +2740,7 @@ _libcublas.cublasCscal_v2.argtypes = [
 def cublasCscal(handle: int, n: int, alpha: np.complex64, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a vector by a scalar (single precision complex)."""
     assert _libcublas
-    status = _libcublas.cublasCscal_v2(handle, n, ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)), x, incx)
+    status = _libcublas.cublasCscal_v2(handle, n, ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -2779,7 +2800,7 @@ _libcublas.cublasZscal_v2.argtypes = [
 def cublasZscal(handle: int, n: int, alpha: np.complex128, x: ctypes.c_void_p, incx: int) -> None:
     """Scales a vector by a scalar (double precision complex)."""
     assert _libcublas
-    status = _libcublas.cublasZscal_v2(handle, n, ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)), x, incx)
+    status = _libcublas.cublasZscal_v2(handle, n, ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)), x, incx)
     cublasCheckStatus(status)
 
 
@@ -3163,12 +3184,12 @@ def cublasCgbmv(
         n,
         kl,
         ku,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -3229,12 +3250,12 @@ def cublasZgbmv(
         n,
         kl,
         ku,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -3427,12 +3448,12 @@ def cublasCgemv(
         _CUBLAS_OP[trans],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -3479,12 +3500,12 @@ def cublasZgemv(
         _CUBLAS_OP[trans],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -3643,7 +3664,7 @@ def cublasCgerc(
         handle,
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -3689,7 +3710,7 @@ def cublasCgeru(
         handle,
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -3735,7 +3756,7 @@ def cublasZgerc(
         handle,
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -3781,7 +3802,7 @@ def cublasZgeru(
         handle,
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -4474,12 +4495,12 @@ def cublasCsymv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -4523,12 +4544,12 @@ def cublasZsymv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -4680,7 +4701,7 @@ def cublasCsyr(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         A,
@@ -4720,7 +4741,7 @@ def cublasZsyr(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         A,
@@ -4895,7 +4916,7 @@ def cublasCsyr2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -4941,7 +4962,7 @@ def cublasZsyr2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -6297,12 +6318,12 @@ def cublasChemv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6346,12 +6367,12 @@ def cublasZhemv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6440,12 +6461,12 @@ def cublasChbmv(
         _CUBLAS_FILL_MODE[uplo],
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6492,12 +6513,12 @@ def cublasZhbmv(
         _CUBLAS_FILL_MODE[uplo],
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6577,11 +6598,11 @@ def cublasChpmv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         AP,
         x,
         incx,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6623,11 +6644,11 @@ def cublasZhpmv(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         AP,
         x,
         incx,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         y,
         incy,
     )
@@ -6803,7 +6824,7 @@ def cublasCher2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -6849,7 +6870,7 @@ def cublasZher2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -7035,7 +7056,7 @@ def cublasChpr2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -7078,7 +7099,7 @@ def cublasZhpr2(
         handle,
         _CUBLAS_FILL_MODE[uplo],
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         x,
         incx,
         y,
@@ -7242,12 +7263,12 @@ def cublasCgemm(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -7358,12 +7379,12 @@ def cublasZgemm(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -7570,10 +7591,10 @@ def cublasCsymm(
         _CUBLAS_FILL_MODE[uplo],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         B,
         ldb,
         C,
@@ -7625,10 +7646,10 @@ def cublasZsymm(
         _CUBLAS_FILL_MODE[uplo],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         B,
         ldb,
         C,
@@ -7818,10 +7839,10 @@ def cublasCsyrk(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -7867,10 +7888,10 @@ def cublasZsyrk(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -8078,12 +8099,12 @@ def cublasCsyr2k(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -8134,12 +8155,12 @@ def cublasZsyr2k(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -8366,7 +8387,7 @@ def cublasCtrmm(
         _CUBLAS_DIAG[diag],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
@@ -8424,7 +8445,7 @@ def cublasZtrmm(
         _CUBLAS_DIAG[diag],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
@@ -8634,7 +8655,7 @@ def cublasCtrsm(
         _CUBLAS_DIAG[diag],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
@@ -8686,7 +8707,7 @@ def cublasZtrsm(
         _CUBLAS_DIAG[diag],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
@@ -8788,12 +8809,12 @@ def cublasChemm(
         _CUBLAS_FILL_MODE[uplo],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -8843,12 +8864,12 @@ def cublasZhemm(
         _CUBLAS_FILL_MODE[uplo],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -9086,12 +9107,12 @@ def cublasCher2k(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -9144,12 +9165,12 @@ def cublasZher2k(
         _CUBLAS_OP[trans],
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
     )
@@ -9416,10 +9437,10 @@ def cublasCgeam(
         _CUBLAS_OP[transb],
         m,
         n,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         B,
         ldb,
         C,
@@ -9486,10 +9507,10 @@ def cublasZgeam(
         _CUBLAS_OP[transb],
         m,
         n,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         B,
         ldb,
         C,
@@ -9746,12 +9767,12 @@ def cublasCgemmBatched(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
         batchCount,
@@ -9814,12 +9835,12 @@ def cublasZgemmBatched(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         B,
         ldb,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
         batchCount,
@@ -11242,14 +11263,14 @@ def cublasCgemmStridedBatched(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuFloatComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuFloatComplex(alpha.real, alpha.imag)),
         A,
         lda,
         strideA,
         B,
         ldb,
         strideB,
-        ctypes.byref(cuda.cuFloatComplex(beta.real, beta.imag)),
+        ctypes.byref(cuFloatComplex(beta.real, beta.imag)),
         C,
         ldc,
         strideC,
@@ -11296,14 +11317,14 @@ def cublasZgemmStridedBatched(
         m,
         n,
         k,
-        ctypes.byref(cuda.cuDoubleComplex(alpha.real, alpha.imag)),
+        ctypes.byref(cuDoubleComplex(alpha.real, alpha.imag)),
         A,
         lda,
         strideA,
         B,
         ldb,
         strideB,
-        ctypes.byref(cuda.cuDoubleComplex(beta.real, beta.imag)),
+        ctypes.byref(cuDoubleComplex(beta.real, beta.imag)),
         C,
         ldc,
         strideC,

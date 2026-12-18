@@ -620,7 +620,7 @@ pmlib-clean:
 pydtnn: pydtnn-build
 
 pydtnn-deps:
-	$(APT) install -y python3 nodejs gcc patchelf
+	$(APT) install -y python3 gcc patchelf
 	$(PIP) install build auditwheel twine
 
 pydtnn-src: $(PYDTNN_SRC)/.git

@@ -147,14 +147,9 @@ if cupy_driver:
 
 if cupy_count > 0:
     assert cupy_driver
-    cupy_device = rank % cupy_count
-    if cupy_driver.runtime.is_hip:
-        os.environ["HIP_VISIBLE_DEVICES"] = str(cupy_device)
-    else:
-        os.environ["CUDA_VISIBLE_DEVICES"] = str(cupy_device)
-
     from cupy.cuda import Stream as CupyStream
 
+    cupy_device = rank % cupy_count
     cupy_driver.runtime.setDevice(cupy_device)
     cupy_stream: CupyStream = cupy_driver.get_current_stream()
     # stream_handle = stream.ptr
@@ -175,16 +170,12 @@ if pycuda_driver is not None:
 
 if pycuda_count > 0:
     assert pycuda_driver
+    from pycuda.driver import Stream as PycudaStream
 
     pycuda_device = rank % pycuda_count
-    os.environ["CUDA_VISIBLE_DEVICES"] = str(pycuda_device)
-
     _device = pycuda_driver.Device(pycuda_device)
     _context = _device.retain_primary_context()
     _context.push()
-
-    from pycuda.driver import Stream as PycudaStream
-
     pycuda_stream: PycudaStream = pycuda_driver.Stream()
     # stream_handle = stream.handle
 
